@@ -1730,6 +1730,17 @@
       const lblEl = document.getElementById('currentLangLabel');
       if (lblEl) lblEl.innerText = label;
 
+      // Sync Quotation Table language with Website Language (English -> en, Hindi & all other Indian languages -> hi base for Google Translate)
+      currentPdfLang = (langCode === 'en') ? 'en' : 'hi';
+      const indEl = document.getElementById('pdfLangIndicator');
+      if (indEl) indEl.innerText = (langNames[langCode] || langCode).toUpperCase();
+      const btnHi = document.getElementById('langBtnHi');
+      const btnEn = document.getElementById('langBtnEn');
+      if (btnHi && btnEn) {
+        btnHi.className = currentPdfLang === 'hi' ? 'px-2.5 py-1 rounded-lg bg-brand-gold text-brand-dark transition font-bold' : 'px-2.5 py-1 rounded-lg text-white hover:bg-white/10 transition font-bold';
+        btnEn.className = currentPdfLang === 'en' ? 'px-2.5 py-1 rounded-lg bg-brand-gold text-brand-dark transition font-bold' : 'px-2.5 py-1 rounded-lg text-white hover:bg-white/10 transition font-bold';
+      }
+
       if (langCode === 'hi') {
         const iframe = document.querySelector('iframe.goog-te-banner-frame');
         if (iframe) {
@@ -1745,6 +1756,9 @@
           select.value = langCode;
           select.dispatchEvent(new Event('change'));
         }
+      }
+      if (activeQuotationData && typeof renderQuotationContent === 'function') {
+        renderQuotationContent();
       }
       closeSiteLanguageModal();
     }
@@ -1875,34 +1889,394 @@ function switchMainTab(tab) {
     }
 
     const officialLifeSchemes = [
-      { id: 'jeevan_labh', company: 'LIC', planNo: '736', name: "LIC's Jeevan Labh Plan (736)", nameHi: "एलआईसी जीवन लाभ (736)", tagline: 'Kam varsh bharein: 10 pay/16 term, 15 pay/21 term, 16 pay/25 term.', category: 'endowment', minSumAssured: 200000, allowedCombinations: [{ term: 16, ppt: 10 }, { term: 21, ppt: 15 }, { term: 25, ppt: 16 }], enforceRules: (term) => (term <= 18 ? { term: 16, ppt: 10 } : (term <= 23 ? { term: 21, ppt: 15 } : { term: 25, ppt: 16 })) },
-      { id: 'new_endowment_plan', company: 'LIC', planNo: '714', name: "LIC's New Endowment Plan (714)", nameHi: "एलआईसी न्यू एंडोमेंट प्लान (714)", tagline: 'Niyamit bachat aur financial security ka classic plan.', category: 'endowment', minSumAssured: 100000, isFlexible: true, minTerm: 12, maxTerm: 35, enforceRules: (term, ppt) => { const t = Math.max(12, Math.min(35, term || 20)); return { term: t, ppt: t }; } },
-      { id: 'jeevan_anand', company: 'LIC', planNo: '715', name: "LIC's New Jeevan Anand (715)", nameHi: "एलआईसी न्यू जीवन आनंद (715)", tagline: 'Zindagi ke sath bhi, zindagi ke baad bhi - Lifelong cover.', category: 'endowment', minSumAssured: 100000, isFlexible: true, minTerm: 15, maxTerm: 35, enforceRules: (term, ppt) => ({ term: Math.max(15, Math.min(35, term || 25)), ppt: Math.min(term, Math.max(5, ppt || term)) }) },
-      { id: 'jeevan_lakshya', company: 'LIC', planNo: '733', name: "LIC's Jeevan Lakshya (733)", nameHi: "एलआईसी जीवन लक्ष्य (733)", tagline: 'Bachho ki padhai ke liye, PPT hamesha (Term - 3) saal.', category: 'endowment', minSumAssured: 100000, isFlexible: true, minTerm: 13, maxTerm: 25, enforceRules: (term) => { const t = Math.max(13, Math.min(25, term || 21)); return { term: t, ppt: t - 3 }; } },
-      { id: 'jeevan_umang', company: 'LIC', planNo: '745', name: "LIC's Jeevan Umang (745)", nameHi: "एलआईसी जीवन उमंग (745)", tagline: '100 saal tak saalana 8% niyamit aamdani (Survival Benefit).', category: 'whole_life', minSumAssured: 200000, isWholeLifeIncome: true, incomePercent: 0.08, allowedPptOptions: [15, 20, 25], enforceRules: (term, ppt, age) => { let p = ppt <= 17 ? 15 : (ppt <= 22 ? 20 : 25); return { term: Math.min(100, Math.max(p + 5, 100 - (age || 30))), ppt: p }; } },
-      { id: 'jeevan_utsav', company: 'LIC', planNo: '771', name: "LIC's Jeevan Utsav (771)", nameHi: "एलआईसी जीवन उत्सव (771)", tagline: 'Lifetime guaranteed 10% regular income benefit har saal.', category: 'whole_life', minSumAssured: 500000, isWholeLifeIncome: true, incomePercent: 0.10, allowedPptOptions: [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], enforceRules: (term, ppt, age) => ({ term: Math.min(100, 100 - (age || 30)), ppt: Math.max(5, Math.min(16, ppt || 10)) }) },
-      { id: 'single_premium_endowment', company: 'LIC', planNo: '717', name: "LIC's Single Premium Endowment (717)", nameHi: "एलआईसी सिंगल प्रीमियम एंडोमेंट (717)", tagline: 'Ek baari me premium jama karein aur lambe samay tak suraksha paayein.', category: 'endowment', minSumAssured: 50000, allowedPptOptions: [1], minTerm: 10, maxTerm: 25, enforceRules: (term) => ({ term: Math.max(10, Math.min(25, term || 15)), ppt: 1 }) },
-      { id: 'money_back_20', company: 'LIC', planNo: '720', name: "LIC's New Money Back - 20 Yrs (720)", nameHi: "एलआईसी 20 वर्ष मनी बैक (720)", tagline: '15 saal bharein, 5ve, 10ve aur 15ve saal 20% cashback + Maturity.', category: 'money_back', minSumAssured: 100000, allowedCombinations: [{ term: 20, ppt: 15 }], enforceRules: () => ({ term: 20, ppt: 15 }) },
-      { id: 'money_back_25', company: 'LIC', planNo: '721', name: "LIC's New Money Back - 25 Yrs (721)", nameHi: "एलआईसी 25 वर्ष मनी बैक (721)", tagline: '20 saal bharein, 5ve, 10ve, 15ve, 20ve saal 15% cashback + Maturity.', category: 'money_back', minSumAssured: 100000, allowedCombinations: [{ term: 25, ppt: 20 }], enforceRules: () => ({ term: 25, ppt: 20 }) },
-      { id: 'amritbaal', company: 'LIC', planNo: '774', name: "LIC's Amritbaal (774)", nameHi: "एलआईसी अमृतबाल (774)", tagline: 'Chhote bachhon ke liye guaranteed additions ke sath.', category: 'endowment', minSumAssured: 200000, isFlexible: true, minTerm: 10, maxTerm: 25, enforceRules: (term, ppt) => ({ term: Math.max(10, Math.min(25, term || 20)), ppt: Math.min(term, Math.max(5, ppt || 10)) }) },
-      { id: 'new_bima_jyoti', company: 'LIC', planNo: '890', name: "LIC's New Bima Jyoti (890)", nameHi: "एलआईसी न्यू बीमा ज्योति (890)", tagline: 'Guaranteed additions (₹50 prati hazaar SA prati varsh).', category: 'endowment', minSumAssured: 100000, isFlexible: true, minTerm: 15, maxTerm: 20, enforceRules: (term) => { const t = Math.max(15, Math.min(20, term || 20)); return { term: t, ppt: t - 5 }; } },
-      { id: 'digi_term', company: 'LIC', planNo: '876', name: "LIC's Digi Term (876)", nameHi: "एलआईसी डिजी टर्म (876)", tagline: 'Direct pure term plan, high financial protection at nominal cost.', category: 'term', minSumAssured: 5000000, isPureTerm: true, isFlexible: true, minTerm: 10, maxTerm: 40, enforceRules: (term, ppt) => ({ term: Math.max(10, Math.min(40, term || 30)), ppt: Math.min(term, ppt || term) }) },
-      { id: 'jeevan_raksha', company: 'LIC', planNo: '894', name: "LIC's Jeevan Raksha (894)", nameHi: "एलआईसी जीवन रक्षा (894)", tagline: 'Affordable pure term insurance suraksha cover standard terms ke sath.', category: 'term', minSumAssured: 200000, isPureTerm: true, isFlexible: true, minTerm: 10, maxTerm: 40, enforceRules: (term, ppt) => ({ term: Math.max(10, Math.min(40, term || 25)), ppt: Math.min(term, ppt || term) }) },
-      { id: 'new_pension_plus', company: 'LIC', planNo: '867', name: "LIC's New Pension Plus (867)", nameHi: "एलआईसी न्यू पेंशन प्लस (867)", tagline: 'Retirement corpus build karne hetu pension product.', category: 'pension', minSumAssured: 100000, isAnnuity: true, isFlexible: true, minTerm: 10, maxTerm: 42, enforceRules: (term, ppt) => ({ term: Math.max(10, Math.min(42, term || 20)), ppt: Math.min(term, ppt || 15) }) },
-      { id: 'bima_ratna', company: 'LIC', planNo: '864', name: "LIC's Bima Ratna (864)", tagline: 'Guaranteed additions + Guaranteed money back benefits.', category: 'money_back', minSumAssured: 500000, allowedCombinations: [{ term: 15, ppt: 11 }, { term: 20, ppt: 16 }, { term: 25, ppt: 21 }], enforceRules: (t) => (t <= 18 ? { term: 15, ppt: 11 } : (t <= 22 ? { term: 20, ppt: 16 } : { term: 25, ppt: 21 })) },
-      { id: 'dhan_rekha', company: 'LIC', planNo: '863', name: "LIC's Dhan Rekha (863)", tagline: 'Special women rates + Regular survival cashbacks.', category: 'money_back', minSumAssured: 200000, allowedCombinations: [{ term: 20, ppt: 10 }, { term: 30, ppt: 15 }, { term: 40, ppt: 20 }], enforceRules: (t) => (t <= 25 ? { term: 20, ppt: 10 } : (t <= 35 ? { term: 30, ppt: 15 } : { term: 40, ppt: 20 })) },
-      { id: 'dhan_vriddhi', company: 'LIC', planNo: '869', name: "LIC's Dhan Vriddhi (869)", tagline: 'Single premium, guaranteed maturity additions.', category: 'endowment', minSumAssured: 125000, allowedPptOptions: [1], minTerm: 10, maxTerm: 18, enforceRules: (t) => ({ term: Math.max(10, Math.min(18, t || 15)), ppt: 1 }) },
-      { id: 'jeevan_azad', company: 'LIC', planNo: '868', name: "LIC's Jeevan Azad (868)", tagline: 'Limited premium payment: Pay for (Term - 8) years.', category: 'endowment', minSumAssured: 200000, minTerm: 15, maxTerm: 20, enforceRules: (t) => { let term = Math.max(15, Math.min(20, t || 18)); return { term, ppt: term - 8 }; } },
-      { id: 'micro_bachat', company: 'LIC', planNo: '851', name: "LIC's Micro Bachat (851)", tagline: 'Low premium micro-insurance savings for rural families.', category: 'endowment', minSumAssured: 50000, minTerm: 10, maxTerm: 15, enforceRules: (t, p) => ({ term: Math.max(10, Math.min(15, t || 12)), ppt: Math.min(t, p || t) }) },
-      { id: 'index_plus_873', company: 'LIC', planNo: '873', name: "LIC's Index Plus (873)", tagline: 'Nifty 50 / 100 Index linked wealth growth with life cover.', category: 'ulip', minSumAssured: 300000, isFlexible: true, minTerm: 10, maxTerm: 25, enforceRules: (t, p) => ({ term: Math.max(10, Math.min(25, t || 15)), ppt: Math.min(t, p || 10) }) },
-      { id: 'siip_752', company: 'LIC', planNo: '752', name: "LIC's SIIP (752)", tagline: 'Monthly SIP style unit linked plan + Guaranteed additions.', category: 'ulip', minSumAssured: 400000, isFlexible: true, minTerm: 10, maxTerm: 25, enforceRules: (t, p) => ({ term: Math.max(10, Math.min(25, t || 20)), ppt: Math.min(t, p || t) }) },
-      { id: 'nivesh_plus_749', company: 'LIC', planNo: '749', name: "LIC's Nivesh Plus (749)", tagline: 'Single premium share market investment + 10x life cover.', category: 'ulip', minSumAssured: 125000, allowedPptOptions: [1], minTerm: 10, maxTerm: 25, enforceRules: (t) => ({ term: Math.max(10, Math.min(25, t || 15)), ppt: 1 }) },
-      { id: 'cancer_cover_908', company: 'LIC', planNo: '908', name: "LIC's New Cancer Cover (908)", tagline: 'Early stage 25% SA & Major stage 100% SA + 10 yrs income benefit.', category: 'health_cancer', minSumAssured: 1000000, isPureTerm: true, isFlexible: true, minTerm: 10, maxTerm: 30, enforceRules: (t, p) => ({ term: Math.max(10, Math.min(30, t || 20)), ppt: Math.max(10, Math.min(30, t || 20)) }) },
-      { id: 'health_shield_907', company: 'LIC', planNo: '907', name: "LIC's Health Shield (907)", tagline: 'Comprehensive medical & critical illness health protection.', category: 'health_cancer', minSumAssured: 500000, isPureTerm: true, isFlexible: true, minTerm: 10, maxTerm: 30, enforceRules: (t, p) => ({ term: Math.max(10, Math.min(30, t || 20)), ppt: Math.max(10, Math.min(30, t || 20)) }) },
-      { id: 'jeevan_shanti_858', company: 'LIC', planNo: '858', name: "LIC's New Jeevan Shanti (858)", tagline: 'Single premium deferred annuity - Guaranteed lifetime fixed pension.', category: 'pension', minSumAssured: 150000, allowedPptOptions: [1], minTerm: 5, maxTerm: 12, enforceRules: (t) => ({ term: Math.max(5, Math.min(12, t || 5)), ppt: 1 }) },
-      { id: 'jeevan_akshay_857', company: 'LIC', planNo: '857', name: "LIC's Jeevan Akshay VII (857)", tagline: 'Immediate lifetime annuity - Immediate guaranteed monthly pension.', category: 'pension', minSumAssured: 100000, allowedPptOptions: [1], minTerm: 1, maxTerm: 1, enforceRules: () => ({ term: 1, ppt: 1 }) },
-	{ id: 'jeevan_sathi_905', company: 'LIC', planNo: '905', name: "LIC's New Jeevan Sathi Limited Premium (905)", tagline: 'Joint life endowment plan for couples with life protection on both lives.', category: 'endowment', minSumAssured: 200000, allowedCombinations: [{ term: 16, ppt: 10 }, { term: 20, ppt: 12 }, { term: 24, ppt: 15 }], enforceRules: (t) => (t <= 18 ? { term: 16, ppt: 10 } : (t <= 22 ? { term: 20, ppt: 12 } : { term: 24, ppt: 15 })) },	
-	
+      // ===================== OFFICIAL LIC PLANS (CALIBRATED TO OFFICIAL LIC BENEFIT ILLUSTRATIONS 2026) =====================
+      // 1. LIC's Jeevan Labh (Plan 736) - UIN: 512N304V03
+      {
+        id: 'jeevan_labh', company: 'LIC', planNo: '736', uin: '512N304V03',
+        name: "LIC's Jeevan Labh Plan (736)", nameHi: "एलआईसी जीवन लाभ (736)",
+        tagline: 'Limited Pay Par Endowment: 16/10, 21/15, 25/16 yrs. Bonus + FAB.',
+        planTypeLabel: 'Par, Non-Linked Endowment (Limited Pay)',
+        category: 'endowment', minSumAssured: 200000, minAge: 8, maxAge: 59, maxMaturityAge: 75,
+        licFormat: 'par', deathCoverFactor: 1.0,
+        bonusRate4: 0.0040, bonusRate8: 0.0300, fabRate8: 0.10,
+        surrenderStartYear: 1, loanStartYear: 1,
+        allowedCombinations: [{ term: 16, ppt: 10 }, { term: 21, ppt: 15 }, { term: 25, ppt: 16 }],
+        benefitSummaryHi: 'गारंटीड मृत्यु लाभ: बेसिक बीमाधन (या 7x वार्षिक प्रीमियम)। नॉन-गारंटीड लाभ: सिंपल रिवर्शनरी बोनस + फाइनल एडिशनल बोनस (FAB), यदि कोई हो।',
+        benefitSummaryEn: 'Guaranteed Death Benefit: Higher of Basic SA or 7x Annualised Premium. Non-Guaranteed: Simple Reversionary Bonus + Final Additional Bonus (FAB), if any.',
+        enforceRules: (term) => (term <= 18 ? { term: 16, ppt: 10 } : (term <= 23 ? { term: 21, ppt: 15 } : { term: 25, ppt: 16 }))
+      },
+      // 2. LIC's New Endowment Plan (Plan 714) - UIN: 512N277V03
+      {
+        id: 'new_endowment_plan', company: 'LIC', planNo: '714', uin: '512N277V03',
+        name: "LIC's New Endowment Plan (714)", nameHi: "एलआईसी न्यू एंडोमेंट प्लान (714)",
+        tagline: 'Regular Pay Par Endowment (12–35 yrs). Classic savings + life cover.',
+        planTypeLabel: 'Par, Non-Linked Endowment (Regular Pay)',
+        category: 'endowment', minSumAssured: 100000, minAge: 8, maxAge: 55, maxMaturityAge: 75,
+        licFormat: 'par', deathCoverFactor: 1.0,
+        bonusRate4: 0.0115, bonusRate8: 0.0290, fabRate8: 0.10,
+        surrenderStartYear: 1, loanStartYear: 1,
+        isFlexible: true, minTerm: 12, maxTerm: 35,
+        benefitSummaryHi: 'गारंटीड मृत्यु लाभ: बेसिक बीमाधन (या 7x प्रीमियम)। नॉन-गारंटीड लाभ (@4% व @8%): रिवर्शनरी बोनस + फाइनल एडिशनल बोनस (FAB), यदि कोई हो।',
+        benefitSummaryEn: 'Guaranteed Death Benefit: Higher of Basic SA or 7x Annualised Premium. Non-Guaranteed (@4% & @8%): Reversionary Bonus + Final Additional Bonus (FAB), if any.',
+        enforceRules: (term, ppt) => { const t = Math.max(12, Math.min(35, term || 20)); return { term: t, ppt: t }; }
+      },
+      // 3. LIC's New Jeevan Anand (Plan 715) - UIN: 512N279V03
+      {
+        id: 'jeevan_anand', company: 'LIC', planNo: '715', uin: '512N279V03',
+        name: "LIC's New Jeevan Anand (715)", nameHi: "एलआईसी न्यू जीवन आनंद (715)",
+        tagline: '125% Death Cover during term + Maturity + Lifelong Free Basic SA Cover!',
+        planTypeLabel: 'Par Whole-Life Endowment (Post-Maturity Cover)',
+        category: 'endowment', minSumAssured: 100000, minAge: 18, maxAge: 50, maxMaturityAge: 75,
+        licFormat: 'par', deathCoverFactor: 1.25, postMaturityWholeLifeCover: true,
+        bonusRate4: 0.0080, bonusRate8: 0.0300, fabRate8: 0.10,
+        surrenderStartYear: 2, loanStartYear: 2,
+        isFlexible: true, minTerm: 15, maxTerm: 35,
+        benefitSummaryHi: 'विशेष लाभ: अवधि के दौरान गारंटीड 125% बीमाधन + नॉन-गारंटीड बोनस/FAB; परिपक्वता पर पूरा भुगतान और उसके बाद भी आजीवन फ्री बेसिक बीमाधन कवर!',
+        benefitSummaryEn: 'Unique Benefit: Guaranteed 125% Basic SA + Non-Guaranteed Bonus/FAB during term; full Maturity payout PLUS lifelong free Basic SA cover after maturity!',
+        enforceRules: (term, ppt) => { const t = Math.max(15, Math.min(35, term || 25)); return { term: t, ppt: t }; }
+      },
+      // 4. LIC's Single Premium Endowment (Plan 717) - UIN: 512N283V03
+      {
+        id: 'single_premium_endowment', company: 'LIC', planNo: '717', uin: '512N283V03',
+        name: "LIC's Single Premium Endowment (717)", nameHi: "एलआईसी सिंगल प्रीमियम एंडोमेंट (717)",
+        tagline: 'One-time Lump Sum Payment + Bonus & FAB + Loan after 1 year.',
+        planTypeLabel: 'Par Single-Premium Endowment (10–25 Yrs)',
+        category: 'endowment', minSumAssured: 50000, minAge: 0, maxAge: 65, maxMaturityAge: 75,
+        licFormat: 'par', deathCoverFactor: 1.0,
+        bonusRate4: 0.0000, bonusRate8: 0.0370, fabRate8: 0.10,
+        surrenderStartYear: 1, loanStartYear: 2,
+        allowedPptOptions: [1], minTerm: 10, maxTerm: 25,
+        benefitSummaryHi: 'सिंगल प्रीमियम लाभ: 1 बार एकमुश्त भुगतान; वर्ष 1 से सरेंडर (75%/90% GSV), 1 वर्ष बाद लोन। गारंटीड बेसिक SA + नॉन-गारंटीड बोनस व FAB।',
+        benefitSummaryEn: 'Single Premium: One-time deposit; surrender from Year 1 (75%/90% GSV), loan after 1 policy year. Guaranteed Basic SA + Non-Guaranteed Bonus & FAB.',
+        enforceRules: (term) => ({ term: Math.max(10, Math.min(25, term || 25)), ppt: 1 })
+      },
+      // 5. LIC's New Money Back - 20 Years (Plan 720) - UIN: 512N280V03
+      {
+        id: 'money_back_20', company: 'LIC', planNo: '720', uin: '512N280V03',
+        name: "LIC's New Money Back - 20 Yrs (720)", nameHi: "एलआईसी 20 वर्ष मनी बैक (720)",
+        tagline: 'Pay 15 Yrs: 20% SA at Yr 5, 10, 15 + 40% SA & Full Bonus at Yr 20!',
+        planTypeLabel: 'Par 20-Year Money Back (PPT 15 Yrs)',
+        category: 'money_back', minSumAssured: 100000, minAge: 13, maxAge: 50, maxMaturityAge: 70,
+        licFormat: 'par', deathCoverFactor: 1.25, isMoneyBack20: true, hasSurvivalCol: true,
+        bonusRate4: 0.0070, bonusRate8: 0.0280, fabRate8: 0.025,
+        surrenderStartYear: 1, loanStartYear: 1,
+        allowedCombinations: [{ term: 20, ppt: 15 }],
+        benefitSummaryHi: 'गारंटीड मनी-बैक: 5वें, 10वें, 15वें वर्ष में 20%-20% SA + 20वें वर्ष पर 40% SA; मृत्यु पर 125% SA। नॉन-गारंटीड: बोनस + FAB।',
+        benefitSummaryEn: 'Guaranteed Money-Back: 20% SA at Yrs 5, 10, 15 + 40% SA at Yr 20; 125% SA death cover. Non-Guaranteed: Vested Bonus + FAB.',
+        enforceRules: () => ({ term: 20, ppt: 15 })
+      },
+      // 6. LIC's New Money Back - 25 Years (Plan 721) - UIN: 512N278V03
+      {
+        id: 'money_back_25', company: 'LIC', planNo: '721', uin: '512N278V03',
+        name: "LIC's New Money Back - 25 Yrs (721)", nameHi: "एलआईसी 25 वर्ष मनी बैक (721)",
+        tagline: 'Pay 20 Yrs: 15% SA at Yr 5, 10, 15, 20 + 40% SA & Full Bonus at Yr 25!',
+        planTypeLabel: 'Par 25-Year Money Back (PPT 20 Yrs)',
+        category: 'money_back', minSumAssured: 100000, minAge: 13, maxAge: 45, maxMaturityAge: 70,
+        licFormat: 'par', deathCoverFactor: 1.25, isMoneyBack25: true, hasSurvivalCol: true,
+        bonusRate4: 0.0070, bonusRate8: 0.0300, fabRate8: 0.10,
+        surrenderStartYear: 1, loanStartYear: 1,
+        allowedCombinations: [{ term: 25, ppt: 20 }],
+        benefitSummaryHi: 'गारंटीड मनी-बैक: 5वें, 10वें, 15वें, 20वें वर्ष में 15%-15% SA + 25वें वर्ष पर 40% SA; मृत्यु पर 125% SA। नॉन-गारंटीड: बोनस + FAB।',
+        benefitSummaryEn: 'Guaranteed Money-Back: 15% SA at Yrs 5, 10, 15, 20 + 40% SA at Yr 25; 125% SA death cover. Non-Guaranteed: Vested Bonus + FAB.',
+        enforceRules: () => ({ term: 25, ppt: 20 })
+      },
+      // 7. LIC's Jeevan Lakshya (Plan 733) - UIN: 512N297V03
+      {
+        id: 'jeevan_lakshya', company: 'LIC', planNo: '733', uin: '512N297V03',
+        name: "LIC's Jeevan Lakshya (733)", nameHi: "एलआईसी जीवन लक्ष्य (733)",
+        tagline: 'On Death: 10% SA Yearly Income till Maturity + 110% SA & Bonus at Maturity!',
+        planTypeLabel: 'Par Endowment with Family Income Benefit (PPT = Term - 3)',
+        category: 'endowment', minSumAssured: 100000, minAge: 18, maxAge: 50, maxMaturityAge: 65,
+        licFormat: 'par', deathCoverFactor: 1.10, isJeevanLakshya: true,
+        bonusRate4: 0.0070, bonusRate8: 0.0320, fabRate8: 0.10,
+        surrenderStartYear: 2, loanStartYear: 2,
+        isFlexible: true, minTerm: 13, maxTerm: 25,
+        benefitSummaryHi: 'विशेष मृत्यु लाभ: प्रीमियम माफ + परिपक्वता तक हर वर्ष 10% SA गारंटीड वार्षिक आय + परिपक्वता तिथि पर 110% SA व नॉन-गारंटीड बोनस/FAB!',
+        benefitSummaryEn: 'Special Death Benefit: Premiums waived + 10% Basic SA Annual Income till maturity + 110% Basic SA & Non-Guaranteed Bonus/FAB on Maturity Date!',
+        enforceRules: (term) => { const t = Math.max(13, Math.min(25, term || 25)); return { term: t, ppt: t - 3 }; }
+      },
+      // 8. LIC's Jeevan Umang (Plan 745) - UIN: 512N312V03
+      {
+        id: 'jeevan_umang', company: 'LIC', planNo: '745', uin: '512N312V03',
+        name: "LIC's Jeevan Umang (745)", nameHi: "एलआईसी जीवन उमंग (745)",
+        tagline: 'PPT ke baad 100 saal ki umar tak har saal 8% SA Survival Income + Maturity.',
+        planTypeLabel: 'Par Whole-Life Income Plan (Till Age 100)',
+        category: 'whole_life', minSumAssured: 200000, minAge: 0, maxAge: 55, maxMaturityAge: 100,
+        licFormat: 'par', deathCoverFactor: 1.0, isWholeLifeIncome: true, incomePercent: 0.08, hasSurvivalCol: true,
+        bonusRate4: 0.0000, bonusRate8Ppt: 0.0520, bonusRate8Post: 0.0260,
+        surrenderStartYear: 2, loanStartYear: 2,
+        allowedPptOptions: [15, 20, 25, 30],
+        benefitSummaryHi: 'गारंटीड लाभ: PPT (15/20/25/30 वर्ष) के बाद 100 वर्ष तक हर वर्ष 8% SA आय + 100 वर्ष पर बेसिक SA। नॉन-गारंटीड: रिवर्शनरी बोनस + FAB।',
+        benefitSummaryEn: 'Guaranteed: After PPT (15/20/25/30 yrs), 8% Basic SA yearly till age 100 + Basic SA at maturity. Non-Guaranteed: Vested Bonus + FAB.',
+        enforceRules: (term, ppt, age) => {
+          let p = ppt <= 17 ? 15 : (ppt <= 22 ? 20 : (ppt <= 27 ? 25 : 30));
+          return { term: Math.max(p + 5, 100 - (age || 30)), ppt: p };
+        }
+      },
+      // 9. LIC's Bima Shree (Plan 748) - UIN: 512N316V03
+      {
+        id: 'bima_shree_748', company: 'LIC', planNo: '748', uin: '512N316V03',
+        name: "LIC's Bima Shree (748)", nameHi: "एलआईसी बीमा श्री (748)",
+        tagline: 'HNI Money-Back (Min SA ₹10L): Guaranteed Additions (₹50-55‰) + 2 Survival Payouts + Loyalty Addition.',
+        planTypeLabel: 'Par HNI Limited-Pay Money-Back (PPT = Term - 4)',
+        category: 'money_back', minSumAssured: 1000000, minAge: 8, maxAge: 55, maxMaturityAge: 69,
+        licFormat: 'par', deathCoverFactor: 1.25, isBimaShree: true, hasSurvivalCol: true,
+        surrenderStartYear: 2, loanStartYear: 2,
+        allowedCombinations: [{ term: 14, ppt: 10 }, { term: 16, ppt: 12 }, { term: 18, ppt: 14 }, { term: 20, ppt: 16 }, { term: 24, ppt: 20 }, { term: 28, ppt: 24 }],
+        benefitSummaryHi: 'गारंटीड लाभ: 125% SA मृत्यु कवर + ₹50-55/1000 SA गारंटीड एडिशन + अंतिम वर्षों में 2 बार मनी-बैक। नॉन-गारंटीड: लॉयल्टी एडिशन (LA)।',
+        benefitSummaryEn: 'Guaranteed: 125% Basic SA death cover + ₹50-55‰ Guaranteed Additions + 2 Survival Payouts (at T-4 & T-2 yrs). Non-Guaranteed: Loyalty Addition (LA).',
+        enforceRules: (term) => (term <= 15 ? { term: 14, ppt: 10 } : (term <= 17 ? { term: 16, ppt: 12 } : (term <= 19 ? { term: 18, ppt: 14 } : (term <= 22 ? { term: 20, ppt: 16 } : (term <= 26 ? { term: 24, ppt: 20 } : { term: 28, ppt: 24 })))))
+      },
+      // 10. LIC's Nivesh Plus (Plan 749) - UIN: 512L317V02
+      {
+        id: 'nivesh_plus_749', company: 'LIC', planNo: '749', uin: '512L317V02',
+        name: "LIC's Nivesh Plus (749)", nameHi: "एलआईसी निवेश प्लस (749)",
+        tagline: 'Single Premium ULIP + Guaranteed Additions (3%–7%) + 10x Life Cover.',
+        planTypeLabel: 'Non-Par, Linked Single-Premium ULIP (5-Yr Lock-in)',
+        category: 'ulip', minSumAssured: 125000, minAge: 0, maxAge: 70, maxMaturityAge: 85,
+        licFormat: 'ulip', isUlip: true, allowedPptOptions: [1], minTerm: 10, maxTerm: 25,
+        benefitSummaryHi: 'सिंगल प्रीमियम ULIP: एकमुश्त निवेश पर 6वें, 10वें, 15वें, 20वें, 25वें वर्ष गारंटीड एडिशन (3%–7%) + @4% व @8% अनुमानित फंड मूल्य। 5 वर्ष लॉक-इन।',
+        benefitSummaryEn: 'Single-Premium ULIP: Guaranteed Additions (3%–7%) at yrs 6, 10, 15, 20, 25 + Non-Guaranteed Unit Fund Value (@4% & @8%). 5-year lock-in.',
+        enforceRules: (term) => ({ term: Math.max(10, Math.min(25, term || 10)), ppt: 1 })
+      },
+      // 11. LIC's SIIP (Plan 752) - UIN: 512L334V02
+      {
+        id: 'siip_752', company: 'LIC', planNo: '752', uin: '512L334V02',
+        name: "LIC's SIIP (752)", nameHi: "एलआईसी एसआईआईपी (752)",
+        tagline: 'Regular Pay ULIP + Guaranteed Additions (5%–25%) + Mortality Charge Refund.',
+        planTypeLabel: 'Non-Par, Linked Regular ULIP (5-Yr Lock-in)',
+        category: 'ulip', minSumAssured: 400000, minAge: 0, maxAge: 65, maxMaturityAge: 85,
+        licFormat: 'ulip', isUlip: true, isFlexible: true, minTerm: 10, maxTerm: 25,
+        benefitSummaryHi: 'SIIP ULIP: परिपक्वता पर @4% व @8% फंड मूल्य + गारंटीड एडिशन (5%–25%) + Mortality Charges की वापसी। 5 वर्ष लॉक-इन।',
+        benefitSummaryEn: 'SIIP ULIP: Unit Fund Value (@4% & @8%) + Guaranteed Additions (5%–25%) + Refund of Mortality Charges at Maturity. 5-year lock-in.',
+        enforceRules: (term, ppt) => ({ term: Math.max(10, Math.min(25, term || 10)), ppt: Math.max(10, Math.min(25, term || 10)) })
+      },
+      // 12. LIC's Bima Platinum (Plan 770) - UIN: 512N397V01 (NEW from Official PDF!)
+      {
+        id: 'bima_platinum_770', company: 'LIC', planNo: '770', uin: '512N397V01',
+        name: "LIC's Bima Platinum (770)", nameHi: "एलआईसी बीमा प्लैटिनम (770)",
+        tagline: 'Non-Par Guaranteed: 10% Regular Income + 70% Booster Income + 9% Cumulative GA + Maturity!',
+        planTypeLabel: 'Non-Par, Non-Linked Guaranteed Income & Savings',
+        category: 'money_back', minSumAssured: 300000, minAge: 0, maxAge: 55, maxMaturityAge: 75,
+        licFormat: 'nonpar', isNonPar: true, isBimaPlatinum: true, deathCoverFactor: 1.0,
+        surrenderStartYear: 1, loanStartYear: 2,
+        isFlexible: true, minTerm: 15, maxTerm: 30,
+        benefitSummaryHi: '100% गारंटीड लाभ (Non-Par): PPT के दौरान कुल जमा प्रीमियम पर 9% वार्षिक गारंटीड एडिशन + नियमित आय (10% SA) + बूस्टर आय (70% SA) + परिपक्वता पर SA व कुल GA!',
+        benefitSummaryEn: '100% Guaranteed (Non-Par): 9% Guaranteed Addition on cumulative premiums during PPT + 10% SA Regular Income + 70% SA Booster Income + SA & Accrued GA at Maturity!',
+        enforceRules: (term, ppt) => { const t = Math.max(15, Math.min(30, term || 28)); const p = Math.max(8, Math.min(t - 5, ppt || Math.max(10, t - 10))); return { term: t, ppt: p }; }
+      },
+      // 13. LIC's Jeevan Utsav (Plan 771) - UIN: 512N363V02
+      {
+        id: 'jeevan_utsav', company: 'LIC', planNo: '771', uin: '512N363V02',
+        name: "LIC's Jeevan Utsav (771)", nameHi: "एलआईसी जीवन उत्सव (771)",
+        tagline: 'Non-Par Whole Life: Guaranteed Additions ₹40/1000 + Lifelong 10% SA Regular Income.',
+        planTypeLabel: 'Non-Par Whole-Life Guaranteed Income (5–16 Yrs PPT)',
+        category: 'whole_life', minSumAssured: 500000, minAge: 0, maxAge: 65, maxMaturityAge: 100,
+        licFormat: 'nonpar', isNonPar: true, isWholeLifeIncome: true, incomePercent: 0.10, isJeevanUtsav: true, deathCoverFactor: 1.0,
+        surrenderStartYear: 1, loanStartYear: 2,
+        allowedPptOptions: [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16],
+        benefitSummaryHi: '100% गारंटीड (Non-Par): PPT (5–16 वर्ष) के दौरान ₹40/1000 SA गारंटीड एडिशन + निर्धारित प्रतीक्षा के बाद आजीवन प्रति वर्ष 10% बेसिक SA गारंटीड आय। (परिपक्वता लाभ लागू नहीं)।',
+        benefitSummaryEn: '100% Guaranteed (Non-Par): ₹40‰ SA Guaranteed Additions during PPT (5–16 yrs) + Lifelong 10% Basic SA Guaranteed Regular Income. (No maturity value).',
+        enforceRules: (term, ppt, age) => ({ term: Math.max(20, 100 - (age || 30)), ppt: Math.max(5, Math.min(16, ppt || 16)) })
+      },
+      // 14. LIC's Amritbaal (Plan 774) - UIN: 512N365V02
+      {
+        id: 'amritbaal', company: 'LIC', planNo: '774', uin: '512N365V02',
+        name: "LIC's Amritbaal (774)", nameHi: "एलआईसी अमृतबाल (774)",
+        tagline: 'Child Education Plan: Guaranteed Additions ₹80 per ₹1,000 SA every year!',
+        planTypeLabel: 'Non-Par Child Savings Plan (Single / 5, 6, 7 Yrs PPT)',
+        category: 'endowment', minSumAssured: 200000, minAge: 0, maxAge: 13, maxMaturityAge: 25,
+        licFormat: 'nonpar', isNonPar: true, isAmritbaal: true, deathCoverFactor: 1.0,
+        surrenderStartYear: 1, loanStartYear: 2,
+        allowedPptOptions: [1, 5, 6, 7], minTerm: 10, maxTerm: 25,
+        benefitSummaryHi: '100% गारंटीड (Non-Par): हर पॉलिसी वर्ष ₹80 प्रति ₹1,000 SA गारंटीड एडिशन + परिपक्वता पर बेसिक SA।',
+        benefitSummaryEn: '100% Guaranteed (Non-Par): Guaranteed Additions @ ₹80 per ₹1,000 Basic SA every policy year + Basic SA at maturity.',
+        enforceRules: (term, ppt) => {
+          const validPpt = [1, 5, 6, 7].includes(ppt) ? ppt : (ppt <= 2 ? 1 : (ppt <= 5 ? 5 : (ppt === 6 ? 6 : 7)));
+          return { term: Math.max(10, Math.min(25, term || 18)), ppt: validPpt };
+        }
+      },
+      // 15. LIC's New Pension Plus (Plan 867) - UIN: 512L347V01
+      {
+        id: 'new_pension_plus', company: 'LIC', planNo: '867', uin: '512L347V01',
+        name: "LIC's New Pension Plus (867)", nameHi: "एलआईसी न्यू पेंशन प्लस (867)",
+        tagline: 'Unit-Linked Retirement Plan with Guaranteed Additions (5%–15.5% of Premium) & Lifelong Annuity.',
+        planTypeLabel: 'Non-Par, Linked Pension Plan (4% / 8% Market Linked)',
+        category: 'pension', minSumAssured: 100000, minAge: 25, maxAge: 75, maxMaturityAge: 85,
+        licFormat: 'ulip', isUlip: true, isAnnuity: true, isFlexible: true, minTerm: 10, maxTerm: 42,
+        benefitSummaryHi: 'मार्केट-लिंक्ड पेंशन फंड: @4% व @8% अनुमानित फंड ग्रोथ + गारंटीड एडिशन। वेस्टिंग पर संचित फंड से आजीवन वार्षिक पेंशन (Annuity)।',
+        benefitSummaryEn: 'Market-Linked Pension: Non-Guaranteed Fund Value @4% & @8% + Guaranteed Additions. Accumulated vesting fund converts to lifelong Annuity.',
+        enforceRules: (term, ppt) => ({ term: Math.max(10, Math.min(42, term || 25)), ppt: Math.min(term || 25, ppt || term || 25) })
+      },
+      // 16. LIC's Index Plus (Plan 873) - UIN: 512L354V01
+      {
+        id: 'index_plus_873', company: 'LIC', planNo: '873', uin: '512L354V01',
+        name: "LIC's Index Plus (873)", nameHi: "एलआईसी इंडेक्स प्लस (873)",
+        tagline: 'Nifty 50 / Nifty 100 Index ULIP + Guaranteed Additions (3%–18%) + Mortality Charge Refund.',
+        planTypeLabel: 'Non-Par, Linked Index ULIP (5-Yr Lock-in)',
+        category: 'ulip', minSumAssured: 300000, minAge: 0, maxAge: 60, maxMaturityAge: 85,
+        licFormat: 'ulip', isUlip: true, isFlexible: true, minTerm: 10, maxTerm: 25,
+        benefitSummaryHi: 'इंडेक्स ULIP: Nifty 50 / 100 में निवेश + गारंटीड एडिशन (3%–18%) + परिपक्वता पर Mortality Charges की वापसी। 5 वर्ष लॉक-इन।',
+        benefitSummaryEn: 'Index ULIP: Investment in Nifty 50 / 100 + Guaranteed Additions (3%–18%) + Refund of Mortality Charges at Maturity. 5-year lock-in.',
+        enforceRules: (term, ppt) => ({ term: Math.max(10, Math.min(25, term || 25)), ppt: Math.min(term || 25, ppt || term || 25) })
+      },
+      // 17. LIC's Jeevan Utsav - Single Premium (Plan 883) - UIN: 512N392V01 (NEW from Official PDF!)
+      {
+        id: 'jeevan_utsav_sp_883', company: 'LIC', planNo: '883', uin: '512N392V01',
+        name: "LIC's Jeevan Utsav - Single Premium (883)", nameHi: "एलआईसी जीवन उत्सव - सिंगल प्रीमियम (883)",
+        tagline: 'Single Premium Whole Life: ₹40‰ GA (7–17 yrs) + Lifelong 10% SA Guaranteed Regular Income!',
+        planTypeLabel: 'Non-Par Single-Premium Whole Life (Guaranteed Income)',
+        category: 'whole_life', minSumAssured: 500000, minAge: 0, maxAge: 65, maxMaturityAge: 100,
+        licFormat: 'nonpar', isNonPar: true, isWholeLifeIncome: true, isJeevanUtsavSp: true, incomePercent: 0.10, deathCoverFactor: 1.0,
+        surrenderStartYear: 1, loanStartYear: 2,
+        allowedPptOptions: [1], minTerm: 10, maxTerm: 100,
+        benefitSummaryHi: '100% गारंटीड (सिंगल प्रीमियम): एकमुश्त भुगतान; GA अवधि (17 वर्ष तक) ₹40/1000 SA गारंटीड एडिशन + उसके बाद आजीवन प्रति वर्ष 10% SA गारंटीड आय + मृत्यु पर SA व GA!',
+        benefitSummaryEn: '100% Guaranteed (Single Premium): One-time deposit; ₹40‰ SA Guaranteed Additions during GA period + Lifelong 10% SA Guaranteed Regular Income + Death Benefit = SA + Accrued GA!',
+        enforceRules: (term, ppt, age) => ({ term: Math.max(20, 100 - (age || 30)), ppt: 1 })
+      },
+      // 18. LIC's Protection Plus (Plan 886) - UIN: 512L361V01 (NEW from Official PDF!)
+      {
+        id: 'protection_plus_886', company: 'LIC', planNo: '886', uin: '512L361V01',
+        name: "LIC's Protection Plus (886)", nameHi: "एलआईसी प्रोटेक्शन प्लस (886)",
+        tagline: 'Linked Savings + 7x Life Protection + Refund of Mortality Charges at Maturity!',
+        planTypeLabel: 'Non-Par, Linked ULIP (7x Cover + Mortality Refund)',
+        category: 'ulip', minSumAssured: 420000, minAge: 18, maxAge: 65, maxMaturityAge: 85,
+        licFormat: 'ulip', isUlip: true, isProtectionPlus: true, isFlexible: true, minTerm: 10, maxTerm: 25,
+        benefitSummaryHi: 'लिंक्ड सुरक्षा व बचत (ULIP): वार्षिक प्रीमियम का 7 गुना जीवन कवर + @4% व @8% अनुमानित फंड मूल्य + परिपक्वता पर Mortality Charges की वापसी।',
+        benefitSummaryEn: 'Linked Savings & Protection (ULIP): 7x Annualized Premium life cover + Non-Guaranteed Fund Value (@4% & @8%) + Refund of Mortality Charges at Maturity.',
+        enforceRules: (term, ppt) => ({ term: Math.max(10, Math.min(25, term || 10)), ppt: Math.min(term || 10, ppt || term || 10) })
+      },
+      // 19. LIC's New Bima Jyoti (Plan 890) - UIN: 512N395V01
+      {
+        id: 'new_bima_jyoti', company: 'LIC', planNo: '890', uin: '512N395V01',
+        name: "LIC's New Bima Jyoti (890)", nameHi: "एलआईसी न्यू बीमा ज्योति (890)",
+        tagline: 'Non-Par Guaranteed Additions (7.5% of Cumulative Premiums/yr) + 125% Death Cover.',
+        planTypeLabel: 'Non-Par Guaranteed Savings (PPT = Term - 5)',
+        category: 'endowment', minSumAssured: 125000, minAge: 0, maxAge: 60, maxMaturityAge: 75,
+        licFormat: 'nonpar', isNonPar: true, isBimaJyoti: true, deathCoverFactor: 1.25,
+        surrenderStartYear: 1, loanStartYear: 2,
+        isFlexible: true, minTerm: 15, maxTerm: 20,
+        benefitSummaryHi: '100% गारंटीड (Non-Par): हर वर्ष संचित प्रीमियम पर 7.5% गारंटीड एडिशन + परिपक्वता पर बेसिक SA व कुल GA; मृत्यु कवर 125% बेसिक SA + संचित GA।',
+        benefitSummaryEn: '100% Guaranteed (Non-Par): Guaranteed Addition @ 7.5% of cumulative premiums paid each year + Basic SA & Accrued GA at maturity; Death Cover = 125% SA + Accrued GA.',
+        enforceRules: (term) => { const t = Math.max(15, Math.min(20, term || 20)); return { term: t, ppt: t - 5 }; }
+      },
+      // 20. LIC's Nav Jeevan Shree (Plan 912) - UIN: 512N387V02 (NEW from Official PDF!)
+      {
+        id: 'nav_jeevan_shree_912', company: 'LIC', planNo: '912', uin: '512N387V02',
+        name: "LIC's Nav Jeevan Shree (912)", nameHi: "एलआईसी नव जीवन श्री (912)",
+        tagline: 'Non-Par Guaranteed: 9.5% Annual Guaranteed Additions on Cumulative Premiums + Maturity!',
+        planTypeLabel: 'Non-Par, Non-Linked Guaranteed Endowment (Min SA ₹5L)',
+        category: 'endowment', minSumAssured: 500000, minAge: 0, maxAge: 60, maxMaturityAge: 75,
+        licFormat: 'nonpar', isNonPar: true, isNavJeevanShree: true, deathCoverFactor: 1.0,
+        surrenderStartYear: 1, loanStartYear: 2,
+        isFlexible: true, minTerm: 10, maxTerm: 20,
+        benefitSummaryHi: '100% गारंटीड (Non-Par): हर वर्ष कुल जमा प्रीमियम पर 9.5% गारंटीड एडिशन + परिपक्वता पर बेसिक SA व संचित GA; मृत्यु पर बेसिक SA + संचित GA।',
+        benefitSummaryEn: '100% Guaranteed (Non-Par): 9.5% Guaranteed Addition on cumulative premiums every year + Basic SA & Accrued GA on Maturity or Death!',
+        enforceRules: (term, ppt) => { const t = Math.max(10, Math.min(20, term || 20)); const p = Math.max(6, Math.min(t - 2, ppt || Math.max(6, t - 5))); return { term: t, ppt: p }; }
+      },
+      // 21. LIC's Digi Term (Plan 876) - UIN: 512N356V02
+      {
+        id: 'digi_term', company: 'LIC', planNo: '876', uin: '512N356V02',
+        name: "LIC's Digi Term (876)", nameHi: "एलआईसी डिजी टर्म (876)",
+        tagline: 'Pure Term Life Protection (Min SA ₹50 Lakh) — High cover at low premium.',
+        planTypeLabel: 'Non-Par Pure Risk Term Plan (No Maturity/Loan)',
+        category: 'term', minSumAssured: 5000000, minAge: 18, maxAge: 45, maxMaturityAge: 75,
+        licFormat: 'term', isPureTerm: true, isNonPar: true, deathCoverFactor: 1.0, isFlexible: true, minTerm: 10, maxTerm: 40,
+        benefitSummaryHi: 'शुद्ध टर्म सुरक्षा: न्यूनतम ₹50 लाख का गारंटीड जीवन कवर। कोई परिपक्वता, बोनस, सरेंडर या लोन नहीं।',
+        benefitSummaryEn: 'Pure Risk Cover: Guaranteed life protection starting ₹50 Lakh. No maturity, bonus, surrender, or loan benefit.',
+        enforceRules: (term, ppt) => ({ term: Math.max(10, Math.min(40, term || 30)), ppt: Math.min(term || 30, ppt || term || 30) })
+      },
+      // 22. LIC's Jeevan Raksha (Plan 894) - UIN: 512N392V01
+      {
+        id: 'jeevan_raksha', company: 'LIC', planNo: '894', uin: '512N392V01',
+        name: "LIC's Jeevan Raksha (894)", nameHi: "एलआईसी जीवन रक्षा (894)",
+        tagline: 'Affordable Pure Term Life Cover starting ₹2 Lakh SA.',
+        planTypeLabel: 'Non-Par Pure Risk Term Plan (No Maturity/Loan)',
+        category: 'term', minSumAssured: 200000, minAge: 18, maxAge: 55, maxMaturityAge: 70,
+        licFormat: 'term', isPureTerm: true, isNonPar: true, deathCoverFactor: 1.0, isFlexible: true, minTerm: 10, maxTerm: 40,
+        benefitSummaryHi: 'किफायती टर्म बीमा: ₹2 लाख से शुरू होने वाला गारंटीड जीवन सुरक्षा कवर। कोई परिपक्वता या लोन लाभ नहीं।',
+        benefitSummaryEn: 'Affordable Pure Term Cover: Guaranteed pure risk life protection starting ₹2 Lakh SA. No maturity or loan benefit.',
+        enforceRules: (term, ppt) => ({ term: Math.max(10, Math.min(40, term || 25)), ppt: Math.min(term || 25, ppt || term || 25) })
+      },
+      // 23. LIC's New Cancer Cover (Plan 908) - UIN: 512N370V01
+      {
+        id: 'cancer_cover_908', company: 'LIC', planNo: '908', uin: '512N370V01',
+        name: "LIC's New Cancer Cover (908)", nameHi: "एलआईसी न्यू कैंसर कवर (908)",
+        tagline: 'Early Stage 25% SA + 3 Yrs PWB | Major Stage 100% SA + 1% Monthly Income for 10 Yrs!',
+        planTypeLabel: 'Non-Par Health Protection Plan (No Maturity/Loan)',
+        category: 'health_cancer', minSumAssured: 1000000, minAge: 18, maxAge: 65, maxMaturityAge: 75,
+        licFormat: 'cancer', isHealthPlan: true, isNonPar: true, deathCoverFactor: 0, isFlexible: true, minTerm: 10, maxTerm: 30,
+        benefitSummaryHi: 'कैंसर सुरक्षा लाभ: प्रारंभिक चरण पर 25% SA + 3 वर्ष प्रीमियम माफ; गंभीर चरण पर 100% SA + 10 वर्षों तक 1% SA मासिक आय + सभी भविष्य के प्रीमियम माफ!',
+        benefitSummaryEn: 'Cancer Protection: Early Stage = 25% SA + 3 yrs Premium Waiver; Major Stage = 100% SA + 1% SA Monthly Income for 10 yrs + all future premiums waived!',
+        enforceRules: (term) => { const t = Math.max(10, Math.min(30, term || 20)); return { term: t, ppt: t }; }
+      },
+      // 24. LIC's Health Shield (Plan 907) - UIN: 512N369V01
+      {
+        id: 'health_shield_907', company: 'LIC', planNo: '907', uin: '512N369V01',
+        name: "LIC's Health Shield (907)", nameHi: "एलआईसी हेल्थ शील्ड (907)",
+        tagline: 'Fixed Daily Hospital Cash + Major Surgical Benefit + Critical Illness Lump Sum.',
+        planTypeLabel: 'Non-Par Fixed-Benefit Family Health Plan (No Maturity)',
+        category: 'health_cancer', minSumAssured: 500000, minAge: 18, maxAge: 65, maxMaturityAge: 80,
+        licFormat: 'term', isHealthPlan: true, isNonPar: true, deathCoverFactor: 0, isFlexible: true, minTerm: 10, maxTerm: 30,
+        benefitSummaryHi: 'स्वास्थ्य सुरक्षा लाभ: अस्पताल में भर्ती होने पर निश्चित दैनिक हॉस्पिटल कैश + मेजर सर्जरी बेनिफिट + गंभीर बीमारी पर एकमुश्त भुगतान।',
+        benefitSummaryEn: 'Health Protection: Fixed Daily Hospital Cash Benefit + Major Surgical Benefit lump sum + Critical Illness payout (no maturity/loan).',
+        enforceRules: (term) => { const t = Math.max(10, Math.min(30, term || 15)); return { term: t, ppt: t }; }
+      },
+      // 25. LIC's New Jeevan Shanti (Plan 858) - UIN: 512N338V06
+      {
+        id: 'jeevan_shanti_858', company: 'LIC', planNo: '858', uin: '512N338V06',
+        name: "LIC's New Jeevan Shanti (858)", nameHi: "एलआईसी न्यू जीवन शांति (858)",
+        tagline: 'Single Premium Deferred Annuity: Lock guaranteed lifetime pension after 1–12 yrs.',
+        planTypeLabel: 'Non-Par Single-Premium Deferred Annuity (Lifetime Pension)',
+        category: 'pension', minSumAssured: 150000, minAge: 30, maxAge: 79, maxMaturityAge: 100,
+        licFormat: 'annuity', isAnnuity: true, isNonPar: true, deathCoverFactor: 1.05, allowedPptOptions: [1], minTerm: 1, maxTerm: 12,
+        benefitSummaryHi: '100% गारंटीड पेंशन: 1 से 12 वर्ष के डिफरमेंट के बाद आजीवन निश्चित गारंटीड पेंशन + मृत्यु पर निवेश राशि नॉमिनी को वापस।',
+        benefitSummaryEn: '100% Guaranteed Pension: After 1–12 yrs deferment period, receive fixed guaranteed pension for life + Purchase Price return on death.',
+        enforceRules: (term) => ({ term: Math.max(1, Math.min(12, term || 5)), ppt: 1 })
+      },
+      // 26. LIC's Jeevan Akshay VII (Plan 857) - UIN: 512N337V06
+      {
+        id: 'jeevan_akshay_857', company: 'LIC', planNo: '857', uin: '512N337V06',
+        name: "LIC's Jeevan Akshay VII (857)", nameHi: "एलआईसी जीवन अक्षय VII (857)",
+        tagline: 'Immediate Lifetime Annuity: Start receiving guaranteed pension from next month/year!',
+        planTypeLabel: 'Non-Par Single-Premium Immediate Annuity (10 Options)',
+        category: 'pension', minSumAssured: 100000, minAge: 30, maxAge: 85, maxMaturityAge: 100,
+        licFormat: 'annuity', isAnnuity: true, isNonPar: true, deathCoverFactor: 1.0, allowedPptOptions: [1], minTerm: 1, maxTerm: 1,
+        benefitSummaryHi: '100% गारंटीड तत्काल पेंशन: एकमुश्त राशि जमा करते ही आजीवन निश्चित गारंटीड पेंशन शुरू (10 विकल्प उपलब्ध)।',
+        benefitSummaryEn: '100% Guaranteed Immediate Pension: Guaranteed lifetime pension starts immediately with 10 annuity options.',
+        enforceRules: () => ({ term: 1, ppt: 1 })
+      },
+      // 27. LIC's New Jeevan Sathi Limited Premium (Plan 905)
+      {
+        id: 'jeevan_sathi_905', company: 'LIC', planNo: '905', uin: '512N367V01',
+        name: "LIC's New Jeevan Sathi Limited Premium (905)", nameHi: "एलआईसी न्यू जीवन साथी (905)",
+        tagline: 'Joint Life Couple Endowment: Life cover for both husband & wife + PWB on first death.',
+        planTypeLabel: 'Joint-Life Limited-Pay Endowment (16/10, 20/12, 24/15)',
+        category: 'endowment', minSumAssured: 200000, minAge: 18, maxAge: 50, maxMaturityAge: 70,
+        licFormat: 'par', deathCoverFactor: 1.0, isJointLife: true,
+        bonusRate4: 0.0080, bonusRate8: 0.0285, fabRate8: 0.08,
+        surrenderStartYear: 2, loanStartYear: 2,
+        allowedCombinations: [{ term: 16, ppt: 10 }, { term: 20, ppt: 12 }, { term: 24, ppt: 15 }],
+        benefitSummaryHi: 'जॉइंट लाइफ कपल लाभ: पति-पत्नी दोनों पर जीवन कवर; पहले की मृत्यु पर गारंटीड SA भुगतान + प्रीमियम माफ + परिपक्वता पर पूरा लाभ (बोनस/FAB सहित)!',
+        benefitSummaryEn: 'Joint-Life Couple Benefit: Covers both spouses; on first death, Guaranteed SA paid + premiums waived + full Maturity Benefit with Bonus/FAB!',
+        enforceRules: (t) => (t <= 18 ? { term: 16, ppt: 10 } : (t <= 22 ? { term: 20, ppt: 12 } : { term: 24, ppt: 15 }))
+      },
+      // 28. LIC's Dhan Rekha (Plan 863) - UIN: 512N343V01
+      {
+        id: 'dhan_rekha', company: 'LIC', planNo: '863', uin: '512N343V01',
+        name: "LIC's Dhan Rekha (863)", nameHi: "एलआईसी धन रेखा (863)",
+        tagline: 'Non-Par Money-Back (20/10, 30/15, 40/20): 125% Death Cover + Guaranteed Additions.',
+        planTypeLabel: 'Non-Par Limited-Pay Money-Back (PPT = Half of Term)',
+        category: 'money_back', minSumAssured: 200000, minAge: 8, maxAge: 55, maxMaturityAge: 75,
+        licFormat: 'nonpar', isNonPar: true, isDhanRekha: true, deathCoverFactor: 1.25,
+        surrenderStartYear: 2, loanStartYear: 2,
+        allowedCombinations: [{ term: 20, ppt: 10 }, { term: 30, ppt: 15 }, { term: 40, ppt: 20 }],
+        benefitSummaryHi: '100% गारंटीड (Non-Par): आधी अवधि प्रीमियम; नियमित अंतराल पर 10%/15%/20% मनी-बैक + परिपक्वता पर पूरा 100% SA व गारंटीड एडिशन!',
+        benefitSummaryEn: '100% Guaranteed (Non-Par): Pay for half the term; periodic 10%/15%/20% survival payouts + full 100% Basic SA with Guaranteed Additions at Maturity!',
+        enforceRules: (t) => (t <= 25 ? { term: 20, ppt: 10 } : (t <= 35 ? { term: 30, ppt: 15 } : { term: 40, ppt: 20 }))
+      },
+
+      // ===================== CSC / PARTNER LIFE PLANS (100% UNCHANGED FROM LIVE FILE) =====================
       { id: 'sbi_platina_plus', company: 'SBI Life', planNo: 'SBI-01', name: "SBI Life - Smart Platina Plus", nameHi: "एसबीआई लाइफ - स्मार्ट प्लेटिना प्लस", tagline: 'Guaranteed regular income post PPT + 110% Return of Premium at maturity.', category: 'whole_life', minSumAssured: 250000, isWholeLifeIncome: true, incomePercent: 0.09, allowedPptOptions: [7, 8, 10, 12, 15, 20], enforceRules: (term, ppt) => ({ term: Math.max(15, Math.min(35, term || 25)), ppt: Math.min(20, ppt || 15) }) },
       { id: 'sbi_platina_supreme', company: 'SBI Life', planNo: 'SBI-02', name: "SBI Life - Smart Platina Supreme", nameHi: "एसबीआई लाइफ - स्मार्ट प्लेटिना सुप्रीम", tagline: 'High financial corpus generation with guaranteed maturity additions.', category: 'endowment', minSumAssured: 300000, allowedPptOptions: [7, 8, 10, 12, 15, 20], isFlexible: true, minTerm: 10, maxTerm: 30, enforceRules: (term, ppt) => ({ term: Math.max(10, Math.min(30, term || 20)), ppt: Math.min(20, ppt || 15) }) },
       { id: 'indiafirst_gold', company: 'IndiaFirst', planNo: 'CSC-02', name: "IndiaFirst G.O.L.D (Guarantee of Life Dreams)", nameHi: "इंडियाफर्स्ट गोल्ड (लाइफ ड्रीम्स)", tagline: 'Pay for limited years and get guaranteed regular income + 100% premium back.', category: 'whole_life', minSumAssured: 150000, isWholeLifeIncome: true, incomePercent: 0.085, allowedPptOptions: [5, 6, 8, 10, 12, 15, 20], enforceRules: (term, ppt) => ({ term: Math.max(20, Math.min(40, term || 30)), ppt: Math.min(20, ppt || 15) }) },
@@ -1940,6 +2314,97 @@ function switchMainTab(tab) {
     ];
 
     let currentSchemesList = [];
+
+    // Official LIC Tabular Rate Estimator (per Rs. 1,000 SA) — calibrated to ALL 15 official LIC PDFs in lic official benifit all plans.pdf
+    function estimateLicTabularRatePer1000(scheme, age, term, ppt) {
+      const a = Math.max(0, Math.min(80, age || 30));
+      const ageLoad = Math.max(0, a - 25) * 0.28;
+
+      if (scheme.isPureTerm) return 2.4 + Math.max(0, a - 25) * 0.22;
+      if (scheme.isHealthPlan) return 3.8 + Math.max(0, a - 25) * 0.25;
+      if (scheme.id === 'single_premium_endowment') {
+        // Official LIC 717 PDF: Age 30, Term 25 -> Rs. 50,695 for 1L SA = 506.95 per 1000 SA
+        return Math.max(460, Math.min(790, 506.95 + ((25 - term) * 14.5) + ((a - 30) * 1.5)));
+      }
+      if (scheme.id === 'new_endowment_plan') {
+        // Official LIC 714 PDF: Age 30, Term 25 -> 42.485 per 1000 SA (Rs. 8,497 = 2L SA)
+        return (1000 / term) + 1.085 + ageLoad;
+      }
+      if (scheme.id === 'jeevan_anand') {
+        // Official LIC 715 PDF: Age 30, Term 25 -> 49.05 per 1000 SA (Rs. 9,810 = 2L SA)
+        return (1000 / term) + 7.30 + (Math.max(0, a - 25) * 0.35);
+      }
+      if (scheme.id === 'jeevan_labh') {
+        // Official LIC 736 PDF: Age 30, 25/16 = 50.125 (Rs. 10,025 = 2L SA); 21/15 = 58.51; 16/10 = 88.84
+        const base30 = term <= 16 ? 88.84 : (term <= 21 ? 58.51 : 50.125);
+        const ageDiff = a - 30;
+        const slope = ageDiff > 0 ? (term <= 16 ? 0.24 : (term <= 21 ? 0.35 : 0.42)) : 0.05;
+        return Math.max(46, base30 + (ageDiff * slope));
+      }
+      if (scheme.id === 'jeevan_lakshya') {
+        // Official LIC 733 PDF: Age 30, Term 25, PPT 22 -> 46.11 per 1000 SA (Rs. 9,222 = 2L SA)
+        return (1000 / ppt) * 0.985 + 0.08 + (Math.max(0, a - 25) * 0.25);
+      }
+      if (scheme.id === 'money_back_20') {
+        // Official LIC 720 PDF: Age 30, Term 20, PPT 15 -> 80.41 per 1000 SA (Rs. 16,082 = 2L SA)
+        return 78.91 + (Math.max(0, a - 25) * 0.30);
+      }
+      if (scheme.id === 'money_back_25') {
+        // Official LIC 721 PDF: Age 30, Term 25, PPT 20 -> 62.865 per 1000 SA (Rs. 12,573 = 2L SA)
+        return 61.365 + (Math.max(0, a - 25) * 0.30);
+      }
+      if (scheme.id === 'jeevan_umang') {
+        // Official LIC 745 PDF: Age 30, PPT 15 -> 82.71 per 1000 SA (Rs. 16,542 = 2L SA)
+        const base30 = ppt <= 15 ? 82.71 : (ppt <= 20 ? 61.50 : (ppt <= 25 ? 49.20 : 41.80));
+        return base30 + (Math.max(0, a - 30) * 0.18);
+      }
+      if (scheme.isBimaShree) {
+        // Official LIC 748 PDF: Age 30, Term 28/PPT 24 -> 46.501 per 1000 SA (Rs. 46,501 = 10L SA)
+        const base30 = term <= 14 ? 108.0 : (term <= 16 ? 92.0 : (term <= 18 ? 79.0 : (term <= 20 ? 69.0 : (term <= 24 ? 56.0 : 46.501))));
+        return base30 + (Math.max(0, a - 30) * 0.35);
+      }
+      if (scheme.isBimaPlatinum) {
+        // Official LIC 770 PDF: Age 30, Term 28, PPT 18 -> 84.05 per 1000 SA (Rs. 25,215 = 3L SA)
+        return (1000 / ppt) * 1.48 + 0.60 + (Math.max(0, a - 25) * 0.25);
+      }
+      if (scheme.id === 'jeevan_utsav') {
+        // Official LIC 771 PDF: Age 30, PPT 16 -> 54.044 per 1000 SA (Rs. 27,022 = 5L SA)
+        return (1000 / ppt) * 0.848 + 0.10 + (Math.max(0, a - 25) * 0.19);
+      }
+      if (scheme.isJeevanUtsavSp) {
+        // Official LIC 883 PDF: Age 30, GA 17 yrs -> 543.65 per 1000 SA (Rs. 2,71,825 = 5L SA)
+        return 543.65 + ((a - 30) * 2.5);
+      }
+      if (scheme.isBimaJyoti) {
+        // Official LIC 890 PDF: Age 30, Term 20, PPT 15 -> 83.40 per 1000 SA (Rs. 10,425 = 1.25L SA)
+        return (1000 / ppt) * 1.23 + 0.40 + (Math.max(0, a - 25) * 0.20);
+      }
+      if (scheme.isNavJeevanShree) {
+        // Official LIC 912 PDF: Age 30, Term 20, PPT 15 -> 82.80 per 1000 SA (Rs. 41,400 = 5L SA)
+        return (1000 / ppt) * 1.22 + 0.45 + (Math.max(0, a - 25) * 0.20);
+      }
+      if (scheme.id === 'amritbaal') {
+        return (1000 / ppt) * 1.15 + 3.00 + (Math.max(0, a - 25) * 0.20);
+      }
+      if (scheme.isDhanRekha) {
+        return (1000 / ppt) * 1.08 + 3.00 + ageLoad;
+      }
+      return (1000 / ppt) + 2.50 + ageLoad;
+    }
+
+    // Official LIC Guaranteed Surrender Value (GSV) factor by policy year & term
+    function getOfficialGsvFactor(y, term, isSinglePremium) {
+      if (isSinglePremium) {
+        return (y <= 3) ? 0.75 : 0.90;
+      }
+      if (y < 2) return 0;
+      if (y === 2) return 0.30;
+      if (y === 3) return 0.35;
+      if (y >= 4 && y <= 7) return 0.50;
+      if (y >= term - 1) return 0.90;
+      const progress = (y - 7) / Math.max(1, (term - 1) - 7);
+      return 0.50 + (progress * 0.30);
+    }
 
     function autoApplyRiders() {
       const age = Number(document.getElementById('calcAgeInput').value) || 28;
@@ -2006,12 +2471,11 @@ function switchMainTab(tab) {
                                        'px-3.5 py-1.5 rounded-xl text-xs font-bold transition border bg-white text-slate-700 border-slate-300 hover:border-brand-gold';
       });
       window.activeQuickCat = cat;
-	  if (cat !== 'all') {
+      if (cat !== 'all') {
         currentViewMode = 'all';
       }
       applyPolicyFilters();
     }
-
 
     function getAnnualBudget() {
       const raw = Number(document.getElementById('calcBudgetInput').value) || 5000;
@@ -2053,26 +2517,25 @@ function switchMainTab(tab) {
     }
 
     function getPlanRiderLimits(scheme, baseSumAssured, userAge) {
-      const allowTR = !scheme.isPureTerm && userAge >= 18 && userAge <= 50;
-      const allowADDB = !scheme.isPureTerm && userAge >= 18 && userAge <= 65;
-      const allowCIR = userAge >= 18 && userAge <= 55;
-
+      if (scheme.company !== 'LIC') {
+        // 100% UNCHANGED ORIGINAL LOGIC FOR CSC / NON-LIC
+        const allowTR = !scheme.isPureTerm && userAge >= 18 && userAge <= 50;
+        const allowADDB = !scheme.isPureTerm && userAge >= 18 && userAge <= 65;
+        const allowCIR = userAge >= 18 && userAge <= 55;
+        return {
+          addb: { allowed: allowADDB, min: 100000, max: Math.min(baseSumAssured, 10000000) },
+          tr: { allowed: allowTR, min: 100000, max: Math.min(baseSumAssured, 5000000) },
+          cir: { allowed: allowCIR, min: 100000, max: Math.min(baseSumAssured, 2500000) }
+        };
+      }
+      const noRiders = scheme.isPureTerm || scheme.isHealthPlan || scheme.isAnnuity || scheme.id === 'single_premium_endowment';
+      const allowTR = !noRiders && !scheme.isUlip && scheme.id !== 'bima_shree_748' && userAge >= 18 && userAge <= 50;
+      const allowADDB = !noRiders && userAge >= 18 && userAge <= 65;
+      const allowCIR = !scheme.isHealthPlan && !scheme.isAnnuity && userAge >= 18 && userAge <= 55;
       return {
-        addb: {
-          allowed: allowADDB,
-          min: 100000,
-          max: Math.min(baseSumAssured, 10000000)
-        },
-        tr: {
-          allowed: allowTR,
-          min: 100000,
-          max: Math.min(baseSumAssured, 5000000)
-        },
-        cir: {
-          allowed: allowCIR,
-          min: 100000,
-          max: Math.min(baseSumAssured, 2500000)
-        }
+        addb: { allowed: allowADDB, min: 100000, max: Math.min(baseSumAssured, 10000000) },
+        tr: { allowed: allowTR, min: 100000, max: Math.min(baseSumAssured, 5000000) },
+        cir: { allowed: allowCIR, min: 100000, max: Math.min(baseSumAssured, 2500000) }
       };
     }
 
@@ -2083,15 +2546,16 @@ function switchMainTab(tab) {
       let validated = scheme.enforceRules ? scheme.enforceRules(reqTerm, reqPpt, userAge) : { term: reqTerm, ppt: reqPpt };
       let term = validated.term;
       let ppt = validated.ppt;
-
       let totalInvestment = annualBudget * ppt;
-      let sumAssured = 0;
-      let estimatedMaturity = 0;
-      let regularAnnualIncome = 0;
-      let totalMaturityRefund = 0;
 
+      // =========================================================================
+      // BRANCH 1: NON-LIC / CSC LIFE PLANS (100% EXACT ORIGINAL LIVE FILE LOGIC!)
+      // =========================================================================
       if (scheme.company !== 'LIC') {
-        sumAssured = Math.max(scheme.minSumAssured || 100000, Math.round((annualBudget * 10) / 25000) * 25000);
+        let sumAssured = Math.max(scheme.minSumAssured || 100000, Math.round((annualBudget * 10) / 25000) * 25000);
+        let estimatedMaturity = 0;
+        let regularAnnualIncome = 0;
+        let totalMaturityRefund = 0;
 
         if (scheme.isWholeLifeIncome || scheme.id.includes('platina_plus') || scheme.id.includes('gold') || scheme.id.includes('income')) {
           regularAnnualIncome = Math.round(annualBudget * 0.92);
@@ -2105,50 +2569,95 @@ function switchMainTab(tab) {
         } else {
           estimatedMaturity = Math.round(totalInvestment * 2.05);
         }
-      } else {
-        let saFactor = (term >= 25) ? 1.20 : (term >= 20 ? 1.10 : 0.95);
-        sumAssured = Math.max(scheme.minSumAssured || 100000, Math.round((annualBudget * ppt * saFactor) / 25000) * 25000);
 
-        if (scheme.id === 'jeevan_labh') {
-          let annualBonusRate = 0.046;
-          let bonusTotal = sumAssured * annualBonusRate * term;
-          let fab = (term >= 25) ? (sumAssured * 0.45) : (term >= 21 ? sumAssured * 0.25 : sumAssured * 0.12);
-          estimatedMaturity = Math.round(sumAssured + bonusTotal + fab);
-	} else if (scheme.id === 'cancer_cover_908' || scheme.id === 'health_shield_907') {
-          estimatedMaturity = 0;
-	} else if (scheme.id === 'amritbaal') {
-          // Plan 774: Guaranteed Addition of Rs. 80 per thousand SA per year
-          let guaranteedAdditions = (sumAssured * 0.08) * term;
-          estimatedMaturity = Math.round(sumAssured + guaranteedAdditions);
-        } else if (scheme.id === 'index_plus_873' || scheme.id === 'siip_752' || scheme.id === 'nivesh_plus_749') {
-          // ULIP (Share Market Linked) Growth Projection (~10-12% Compounding)
-          estimatedMaturity = Math.round(totalInvestment * 2.10);
-        } else if (scheme.id === 'jeevan_shanti_858') {
-          // Guaranteed Lifetime Annuity (Deferred)
-          regularAnnualIncome = Math.round(totalInvestment * 0.082);
-          estimatedMaturity = totalInvestment;
-        } else if (scheme.id === 'jeevan_akshay_857') {
-          // Immediate Guaranteed Annuity
-          regularAnnualIncome = Math.round(totalInvestment * 0.068);
-          estimatedMaturity = totalInvestment;
-        } else if (scheme.id === 'jeevan_umang') {
-          regularAnnualIncome = Math.round(sumAssured * 0.08);
-          estimatedMaturity = Math.round(sumAssured * 2.85);
-        } else if (scheme.id === 'jeevan_utsav') {
-          regularAnnualIncome = Math.round(sumAssured * 0.10);
-          estimatedMaturity = sumAssured;
-        } else if (scheme.isPureTerm) {
-          estimatedMaturity = 0;
-        } else {
-          let bonusRate = 0.043;
-          let totalBonus = sumAssured * bonusRate * term;
-          let fab = (term >= 20) ? (sumAssured * 0.15) : 0;
-          estimatedMaturity = Math.round(sumAssured + totalBonus + fab);
+        const riderLimits = getPlanRiderLimits(scheme, sumAssured, userAge);
+        const addbActive = document.getElementById('riderAddbCheck').checked && riderLimits.addb.allowed;
+        const inputAddb = Number(document.getElementById('riderAddbValue').value) || sumAssured;
+        const addbCover = addbActive ? Math.max(riderLimits.addb.min, Math.min(inputAddb, riderLimits.addb.max)) : 0;
+
+        const trActive = document.getElementById('riderTrCheck').checked && riderLimits.tr.allowed;
+        const inputTr = Number(document.getElementById('riderTrValue').value) || sumAssured;
+        const trCover = trActive ? Math.max(riderLimits.tr.min, Math.min(inputTr, riderLimits.tr.max)) : 0;
+
+        const cirActive = document.getElementById('riderCirCheck').checked && riderLimits.cir.allowed;
+        const inputCir = Number(document.getElementById('riderCirValue').value) || 250000;
+        const cirCover = cirActive ? Math.max(riderLimits.cir.min, Math.min(inputCir, riderLimits.cir.max)) : 0;
+
+        const yearRows = [];
+        let cumulativePaid = 0;
+        for (let y = 1; y <= term; y++) {
+          const clientAge = userAge + y - 1;
+          const premiumThisYear = (y <= ppt) ? annualBudget : 0;
+          cumulativePaid += premiumThisYear;
+
+          let normalCover = scheme.isPureTerm ? sumAssured : (sumAssured + trCover);
+          let accidentalCoverWithAddb = scheme.isPureTerm ? sumAssured : (sumAssured + trCover + addbCover);
+
+          let loanValue = 0;
+          let surrenderValue = 0;
+          if (!scheme.isPureTerm && y >= 2 && cumulativePaid > 0) {
+            const surrenderFactor = Math.min(0.85, 0.35 + ((y - 2) * 0.028));
+            surrenderValue = Math.round(cumulativePaid * surrenderFactor);
+            loanValue = Math.round(surrenderValue * 0.90);
+          }
+
+          let cashInflow = 0;
+          let returnNote = '-';
+          if (regularAnnualIncome > 0 && y > ppt) {
+            cashInflow = regularAnnualIncome;
+            returnNote = `Income: ₹${cashInflow.toLocaleString('en-IN')}`;
+            if (y === term) {
+              cashInflow += totalMaturityRefund;
+              returnNote = `Income + 110% Refund: ₹${cashInflow.toLocaleString('en-IN')}`;
+            }
+          } else if (scheme.category === 'money_back') {
+            if (y % 5 === 0 && y < term) {
+              cashInflow = Math.round(sumAssured * 0.20);
+              returnNote = `Cash Back: ₹${cashInflow.toLocaleString('en-IN')}`;
+            } else if (y === term) {
+              cashInflow = Math.round(sumAssured * 0.40);
+              returnNote = `Maturity: ₹${cashInflow.toLocaleString('en-IN')}`;
+            }
+          } else if (y === term && !scheme.isPureTerm) {
+            cashInflow = estimatedMaturity;
+            returnNote = `Maturity: ₹${cashInflow.toLocaleString('en-IN')}`;
+          }
+
+          yearRows.push({
+            year: y, age: clientAge, premium: premiumThisYear, cumulativePaid: cumulativePaid,
+            normalCover: normalCover, accidentalCover: accidentalCoverWithAddb,
+            loanValue: loanValue, surrenderValue: surrenderValue,
+            cashInflow: cashInflow, returnNote: returnNote,
+            irdai4Return: scheme.isPureTerm ? 0 : Math.round(totalInvestment * 1.35),
+            irdai8Return: scheme.isPureTerm ? 0 : Math.round(estimatedMaturity)
+          });
         }
+
+        return {
+          scheme, userAge, term, ppt, annualBudget, totalInvestment, sumAssured,
+          addbCover, trCover, cirCover, estimatedMaturity, estimatedMaturity4: Math.round(totalInvestment * 1.35),
+          estimatedMaturity8: estimatedMaturity, regularAnnualIncome, totalMaturityRefund, totalSurvivalCashbacks: 0, yearRows
+        };
       }
 
-      const riderLimits = getPlanRiderLimits(scheme, sumAssured, userAge);
+      // =========================================================================
+      // BRANCH 2: OFFICIAL LIC PLANS ENGINE (CALIBRATED TO OFFICIAL LIC PDFs)
+      // =========================================================================
+      const ratePer1000 = estimateLicTabularRatePer1000(scheme, userAge, term, ppt);
+      const stepSize = scheme.id === 'bima_shree_748' ? 100000 : (scheme.isPureTerm ? 100000 : 5000);
+      let sumAssured = 0;
 
+      if (scheme.isUlip) {
+        const mult = scheme.isProtectionPlus ? 7 : 10;
+        sumAssured = (scheme.id === 'new_pension_plus') ? 0 : Math.max(scheme.minSumAssured || 125000, annualBudget * mult);
+      } else if (scheme.isAnnuity) {
+        sumAssured = Math.max(scheme.minSumAssured || 100000, totalInvestment);
+      } else {
+        const rawSA = (annualBudget / ratePer1000) * 1000;
+        sumAssured = Math.max(scheme.minSumAssured || 100000, Math.round(rawSA / stepSize) * stepSize);
+      }
+
+      const riderLimits = getPlanRiderLimits(scheme, sumAssured || totalInvestment, userAge);
       const addbActive = document.getElementById('riderAddbCheck').checked && riderLimits.addb.allowed;
       const inputAddb = Number(document.getElementById('riderAddbValue').value) || sumAssured;
       const addbCover = addbActive ? Math.max(riderLimits.addb.min, Math.min(inputAddb, riderLimits.addb.max)) : 0;
@@ -2160,83 +2669,370 @@ function switchMainTab(tab) {
       const cirActive = document.getElementById('riderCirCheck').checked && riderLimits.cir.allowed;
       const inputCir = Number(document.getElementById('riderCirValue').value) || 250000;
       const cirCover = cirActive ? Math.max(riderLimits.cir.min, Math.min(inputCir, riderLimits.cir.max)) : 0;
+
       const yearRows = [];
       let cumulativePaid = 0;
+      let cumulativeSurvivalPaid = 0;
+      let accruedGA = 0;
+      let ulipFund4 = 0, ulipFund8 = 0;
+      let totalMort4 = 0, totalMort8 = 0;
+      let regularAnnualIncome = 0;
+      let totalSurvivalCashbacks = 0;
+      let estimatedMaturity4 = 0, estimatedMaturity8 = 0;
+      let vestingAnnuity4 = 0, vestingAnnuity8 = 0;
+
+      const isSinglePrem = (ppt === 1);
+      const utsavStartYear = scheme.isJeevanUtsavSp ? 18 : (ppt <= 8 ? 11 : (ppt + 3));
+      const utsavGaYears = scheme.isJeevanUtsavSp ? 17 : ppt;
+
+      if (scheme.id === 'jeevan_umang') regularAnnualIncome = Math.round(sumAssured * 0.08);
+      else if (scheme.isJeevanUtsav || scheme.isJeevanUtsavSp || scheme.isBimaPlatinum) regularAnnualIncome = Math.round(sumAssured * 0.10);
+      else if (scheme.id === 'jeevan_shanti_858') regularAnnualIncome = Math.round(totalInvestment * (0.065 + Math.min(12, term) * 0.0040));
+      else if (scheme.id === 'jeevan_akshay_857') regularAnnualIncome = Math.round(totalInvestment * 0.065);
 
       for (let y = 1; y <= term; y++) {
         const clientAge = userAge + y - 1;
         const premiumThisYear = (y <= ppt) ? annualBudget : 0;
         cumulativePaid += premiumThisYear;
+        const min105Floor = Math.round(cumulativePaid * 1.05);
 
-        let accruedBonus = (scheme.company === 'LIC' && !scheme.isPureTerm) ? Math.round(sumAssured * 0.045 * y) : 0;
-        let normalCover = scheme.isPureTerm ? sumAssured : (sumAssured + trCover + accruedBonus);
-        let accidentalCoverWithAddb = scheme.isPureTerm ? sumAssured : (sumAssured + trCover + addbCover + accruedBonus);
+        // --- A. ULIP PLANS (749, 752, 867, 873, 886) calibrated to official Part A & Part B PDFs ---
+        if (scheme.isUlip) {
+          let pacRate = 0;
+          if (scheme.id === 'nivesh_plus_749') pacRate = (y === 1) ? 0.015 : 0;
+          else if (scheme.id === 'new_pension_plus') pacRate = (y === 1) ? 0.025 : (y <= 5 ? 0.015 : 0.010);
+          else if (scheme.id === 'index_plus_873') pacRate = (y === 1) ? 0.030 : (y <= 5 ? 0.020 : 0.015);
+          else pacRate = (y === 1) ? 0.030 : (y <= 5 ? 0.020 : 0.010);
 
-        let loanValue = 0;
-        let surrenderValue = 0;
-        if (!scheme.isPureTerm && scheme.id !== 'cancer_cover_908' && scheme.id !== 'health_shield_907' && y >= 2 && cumulativePaid > 0) {
-          const surrenderFactor = Math.min(0.85, 0.35 + ((y - 2) * 0.028));
-          surrenderValue = Math.round(cumulativePaid * surrenderFactor);
-          loanValue = Math.round(surrenderValue * 0.90);
-        }
+          const netPrem = premiumThisYear * (1 - pacRate);
+          const fmcRate = 0.0135;
+          let adminChg = 0;
+          if (scheme.id === 'new_pension_plus') adminChg = (y <= 5) ? Math.max(0, 684 - (y - 1) * 24) : 0;
+          else if (scheme.id === 'siip_752') adminChg = (y >= 6) ? Math.round(1800 * Math.pow(1.05, y - 6)) : 0;
+          else if (scheme.id === 'index_plus_873') adminChg = (y >= 6) ? Math.round(975 * Math.pow(1.05, y - 6)) : 0;
+          else if (scheme.id === 'protection_plus_886') adminChg = (y >= 6) ? Math.round(1200 * Math.pow(1.05, y - 6)) : 0;
 
-        let cashInflow = 0;
-        let returnNote = '-';
+          const mortRate = (scheme.id === 'new_pension_plus') ? 0 : (0.00125 + Math.max(0, clientAge - 30) * 0.00009);
+          const sar4 = Math.max(0, sumAssured - (ulipFund4 + netPrem));
+          const sar8 = Math.max(0, sumAssured - (ulipFund8 + netPrem));
+          const m4 = Math.round(sar4 * mortRate);
+          const m8 = Math.round(sar8 * mortRate);
+          totalMort4 += m4;
+          totalMort8 += m8;
 
-        if (scheme.company !== 'LIC' && regularAnnualIncome > 0 && y > ppt) {
-          cashInflow = regularAnnualIncome;
-          returnNote = `Income: ₹${cashInflow.toLocaleString('en-IN')}`;
+          // Guaranteed Additions for LIC ULIPs per official PDFs
+          let gaUlip = 0;
+          if (scheme.id === 'nivesh_plus_749') {
+            if (y === 6) gaUlip = Math.round(annualBudget * 0.03);
+            else if (y === 10) gaUlip = Math.round(annualBudget * 0.04);
+            else if (y === 15) gaUlip = Math.round(annualBudget * 0.05);
+            else if (y === 20) gaUlip = Math.round(annualBudget * 0.06);
+            else if (y === 25) gaUlip = Math.round(annualBudget * 0.07);
+          } else if (scheme.id === 'siip_752') {
+            if (y === 6) gaUlip = Math.round(annualBudget * 0.05);
+            else if (y === 10) gaUlip = Math.round(annualBudget * 0.10);
+            else if (y === 15) gaUlip = Math.round(annualBudget * 0.15);
+            else if (y === 20) gaUlip = Math.round(annualBudget * 0.20);
+            else if (y === 25) gaUlip = Math.round(annualBudget * 0.25);
+          } else if (scheme.id === 'index_plus_873') {
+            if (y === 6) gaUlip = Math.round(annualBudget * 0.03);
+            else if (y === 10) gaUlip = Math.round(annualBudget * 0.06);
+            else if (y === 15) gaUlip = Math.round(annualBudget * 0.12);
+            else if (y === 20) gaUlip = Math.round(annualBudget * 0.15);
+            else if (y === 25) gaUlip = Math.round(annualBudget * 0.18);
+          } else if (scheme.id === 'new_pension_plus') {
+            if (y === 6) gaUlip = Math.round(annualBudget * 0.05);
+            else if (y === 10) gaUlip = Math.round(annualBudget * 0.10);
+            else if (y >= 11 && y <= 15) gaUlip = Math.round(annualBudget * 0.04);
+            else if (y >= 16 && y <= 20) gaUlip = Math.round(annualBudget * 0.055);
+            else if (y >= 21) gaUlip = Math.round(annualBudget * 0.07);
+          }
+
+          ulipFund4 = Math.max(0, (ulipFund4 + netPrem - m4 - adminChg) * 1.04 * (1 - fmcRate)) + gaUlip;
+          ulipFund8 = Math.max(0, (ulipFund8 + netPrem - m8 - adminChg) * 1.08 * (1 - fmcRate)) + gaUlip;
+
+          // Mortality refund at maturity for 752, 873, 886
+          if (y === term && (scheme.id === 'siip_752' || scheme.id === 'index_plus_873' || scheme.id === 'protection_plus_886')) {
+            ulipFund4 += totalMort4;
+            ulipFund8 += totalMort8;
+          }
+
+          const fv4 = Math.round(ulipFund4);
+          const fv8 = Math.round(ulipFund8);
+          const discChg = y === 1 ? Math.min(6000, Math.round(annualBudget * 0.06)) : (y === 2 ? Math.min(5000, Math.round(annualBudget * 0.04)) : (y === 3 ? Math.min(4000, Math.round(annualBudget * 0.03)) : (y === 4 ? Math.min(2000, Math.round(annualBudget * 0.02)) : 0)));
+          const sv4 = Math.max(0, fv4 - discChg);
+          const sv8 = Math.max(0, fv8 - discChg);
+          const db4 = (scheme.id === 'new_pension_plus') ? Math.max(fv4, min105Floor) : Math.max(sumAssured, fv4, min105Floor);
+          const db8 = (scheme.id === 'new_pension_plus') ? Math.max(fv8, min105Floor) : Math.max(sumAssured, fv8, min105Floor);
+
           if (y === term) {
-            cashInflow += totalMaturityRefund;
-            returnNote = `Income + 110% Refund: ₹${cashInflow.toLocaleString('en-IN')}`;
+            estimatedMaturity4 = fv4;
+            estimatedMaturity8 = fv8;
+            if (scheme.id === 'new_pension_plus') {
+              vestingAnnuity4 = Math.round(fv4 * 0.08117);
+              vestingAnnuity8 = Math.round(fv8 * 0.08117);
+              regularAnnualIncome = vestingAnnuity8;
+            }
           }
-        } else if (scheme.category === 'money_back') {
-          if (y % 5 === 0 && y < term) {
-            cashInflow = Math.round(sumAssured * 0.20);
-            returnNote = `Cash Back: ₹${cashInflow.toLocaleString('en-IN')}`;
-          } else if (y === term) {
-            cashInflow = Math.round((sumAssured * 0.40) + accruedBonus);
-            returnNote = `Maturity: ₹${cashInflow.toLocaleString('en-IN')}`;
-          }
-        } else if (scheme.isWholeLifeIncome && y > ppt) {
-          cashInflow = regularAnnualIncome;
-          returnNote = `Guaranteed: ₹${cashInflow.toLocaleString('en-IN')}`;
-        } else if (y === term && !scheme.isPureTerm) {
-          cashInflow = estimatedMaturity;
-          returnNote = `Maturity: ₹${cashInflow.toLocaleString('en-IN')}`;
+
+          yearRows.push({
+            year: y, age: clientAge, premium: premiumThisYear, cumulativePaid: cumulativePaid,
+            gsv: 0, guaranteedDeath: Math.max(sumAssured, min105Floor), guaranteedSurvival: 0, guaranteedMaturity: 0,
+            guaranteedAddition: gaUlip, fund4: fv4, fund8: fv8, surrender4: sv4, surrender8: sv8,
+            deathBenefit4: db4, deathBenefit8: db8, maturityBenefit4: (y === term ? fv4 : 0), maturityBenefit8: (y === term ? fv8 : 0),
+            normalCover: db8, accidentalCover: db8 + addbCover, surrenderValue: sv8, loanValue: 0,
+            cashInflow: (y === term ? fv8 : 0), returnNote: (y === term ? 'Fund Value' : '-')
+          });
+          continue;
         }
+
+        // --- B. NON-PAR GUARANTEED PLANS (770, 771, 883, 890, 912, 774, 863) ---
+        if (scheme.licFormat === 'nonpar') {
+          let regularInc = 0, boosterInc = 0, matGuar = 0;
+
+          if (scheme.isBimaPlatinum) {
+            // Official 770 PDF: GA = 9% of cumulative premiums each year during PPT
+            if (y <= ppt) accruedGA += cumulativePaid * 0.09;
+            if (y >= ppt && y < term) regularInc = Math.round(sumAssured * 0.10);
+            if (y === ppt + 5 && y < term) boosterInc = Math.round(sumAssured * 0.70);
+            if (y === term) matGuar = Math.round(sumAssured + accruedGA);
+          } else if (scheme.isJeevanUtsav || scheme.isJeevanUtsavSp) {
+            // Official 771 & 883 PDFs: GA = Rs. 40 per 1000 SA/yr during GA period; 10% SA Regular Income from utsavStartYear
+            if (y <= utsavGaYears) accruedGA = sumAssured * 0.040 * y;
+            if (y >= utsavStartYear && (!scheme.isJeevanUtsavSp || y < term)) regularInc = Math.round(sumAssured * 0.10);
+            if (scheme.isJeevanUtsavSp && y === term) matGuar = Math.round(sumAssured + accruedGA);
+          } else if (scheme.isBimaJyoti) {
+            // Official 890 PDF: GA = 7.5% of cumulative premiums paid each year for entire term!
+            accruedGA += cumulativePaid * 0.075;
+            if (y === term) matGuar = Math.round(sumAssured + accruedGA);
+          } else if (scheme.isNavJeevanShree) {
+            // Official 912 PDF: GA = 9.5% of cumulative premiums paid each year for entire term!
+            accruedGA += cumulativePaid * 0.095;
+            if (y === term) matGuar = Math.round(sumAssured + accruedGA);
+          } else if (scheme.isAmritbaal) {
+            accruedGA = sumAssured * 0.080 * y;
+            if (y === term) matGuar = Math.round(sumAssured + accruedGA);
+          } else if (scheme.isDhanRekha) {
+            accruedGA = sumAssured * 0.050 * y;
+            if ((term === 20 && (y === 10 || y === 15)) || (term === 30 && (y === 15 || y === 20 || y === 25)) || (term === 40 && (y === 20 || y === 25 || y === 30 || y === 35))) {
+              const sbPct = term === 20 ? 0.10 : (term === 30 ? 0.15 : 0.20);
+              regularInc = Math.round(sumAssured * sbPct);
+            }
+            if (y === term) matGuar = Math.round(sumAssured + accruedGA);
+          }
+
+          totalSurvivalCashbacks += (regularInc + boosterInc);
+          const gaRounded = Math.round(accruedGA);
+          const baseDeath = Math.round(sumAssured * (scheme.deathCoverFactor || 1.0));
+          const deathGuar = Math.max(baseDeath + gaRounded, min105Floor) + trCover;
+
+          const gsvFactor = getOfficialGsvFactor(y, term, isSinglePrem);
+          let gsv = Math.max(0, Math.round((cumulativePaid * gsvFactor) + (gaRounded * (y >= 3 ? 0.18 : 0)) - cumulativeSurvivalPaid));
+          if (scheme.isJeevanUtsav || scheme.isJeevanUtsavSp) {
+            gsv = Math.max(0, Math.round((cumulativePaid * gsvFactor) + (gaRounded * 0.12) - cumulativeSurvivalPaid));
+          }
+
+          // SSV for Non-Par plans
+          let ssv = 0;
+          if (y === term && matGuar > 0) {
+            ssv = matGuar;
+          } else if (scheme.isJeevanUtsav || scheme.isJeevanUtsavSp) {
+            if (y < utsavStartYear) {
+              const prog = y / Math.max(1, utsavStartYear);
+              ssv = Math.round((sumAssured + gaRounded) * (0.14 + Math.pow(prog, 2.2) * 0.68));
+            } else {
+              ssv = Math.round((sumAssured + gaRounded) * 0.85);
+            }
+          } else {
+            const paidUp = sumAssured * (Math.min(y, ppt) / Math.max(1, ppt));
+            ssv = Math.round((paidUp + gaRounded) / Math.pow(1.075, Math.max(0, term - y)));
+          }
+          const surrPayable = Math.max(gsv, ssv);
+          const loanVal = (y >= (scheme.loanStartYear || 2) && surrPayable > 0) ? Math.round(surrPayable * 0.80) : 0;
+
+          cumulativeSurvivalPaid += (regularInc + boosterInc);
+          if (y === term) {
+            estimatedMaturity4 = matGuar;
+            estimatedMaturity8 = matGuar;
+          }
+
+          yearRows.push({
+            year: y, age: clientAge, premium: premiumThisYear, cumulativePaid: cumulativePaid,
+            guaranteedAddition: gaRounded, regularIncome: regularInc, boosterIncome: boosterInc,
+            guaranteedSurvival: regularInc + boosterInc, guaranteedMaturity: matGuar,
+            guaranteedDeath: deathGuar, gsv: gsv, ssv: ssv, surrenderValue: surrPayable, loanValue: loanVal,
+            deathBenefit4: deathGuar, deathBenefit8: deathGuar, maturityBenefit4: matGuar, maturityBenefit8: matGuar,
+            normalCover: deathGuar, accidentalCover: deathGuar + addbCover,
+            cashInflow: regularInc + boosterInc + matGuar, returnNote: (matGuar > 0 ? 'Guaranteed Maturity' : (regularInc > 0 ? 'Guaranteed Income' : '-'))
+          });
+          continue;
+        }
+
+        // --- C. PURE TERM / HEALTH / ANNUITY ---
+        if (scheme.licFormat === 'term' || scheme.licFormat === 'cancer' || scheme.licFormat === 'annuity') {
+          const gd = scheme.isHealthPlan ? 0 : (scheme.isAnnuity ? totalInvestment : sumAssured);
+          const surv = (scheme.isAnnuity && (scheme.id === 'jeevan_akshay_857' || y >= term)) ? regularAnnualIncome : 0;
+          yearRows.push({
+            year: y, age: clientAge, premium: premiumThisYear, cumulativePaid: cumulativePaid,
+            gsv: 0, guaranteedDeath: gd, guaranteedSurvival: surv, guaranteedMaturity: 0,
+            deathBenefit4: gd, deathBenefit8: gd, maturityBenefit4: 0, maturityBenefit8: 0,
+            normalCover: gd || sumAssured, accidentalCover: (gd || sumAssured) + addbCover,
+            surrenderValue: 0, loanValue: 0, cashInflow: surv, returnNote: surv > 0 ? 'Guaranteed Pension' : '-'
+          });
+          continue;
+        }
+
+        // --- D. PARTICIPATING (PAR) LIC PLANS (714, 715, 717, 720, 721, 733, 736, 745, 748, 905) ---
+        let guaranteedSurvival = 0;
+        let guaranteedMaturity = 0;
+        let gaThisYear = 0;
+        let lakshyaIncomeBenefit = 0;
+        const baseDeathSA = Math.round(sumAssured * (scheme.deathCoverFactor || 1.0));
+
+        if (scheme.isBimaShree) {
+          // Official 748 PDF: GA = Rs. 50‰ for Yrs 1–5, Rs. 55‰ for Yrs 6–PPT
+          if (y <= ppt) accruedGA += sumAssured * (y <= 5 ? 0.050 : 0.055);
+          gaThisYear = Math.round(accruedGA);
+          const sbPct = term <= 14 ? 0.30 : (term <= 16 ? 0.35 : (term <= 18 ? 0.40 : 0.45));
+          const matPct = term <= 14 ? 0.40 : (term <= 16 ? 0.30 : (term <= 18 ? 0.20 : 0.10));
+          if (y === term - 4 || y === term - 2) guaranteedSurvival = Math.round(sumAssured * sbPct);
+          if (y === term) guaranteedMaturity = Math.round(sumAssured * matPct) + gaThisYear;
+        } else if (scheme.isMoneyBack20) {
+          if (y === 5 || y === 10 || y === 15) guaranteedSurvival = Math.round(sumAssured * 0.20);
+          if (y === 20) guaranteedMaturity = Math.round(sumAssured * 0.40);
+        } else if (scheme.isMoneyBack25) {
+          if (y === 5 || y === 10 || y === 15 || y === 20) guaranteedSurvival = Math.round(sumAssured * 0.15);
+          if (y === 25) guaranteedMaturity = Math.round(sumAssured * 0.40);
+        } else if (scheme.id === 'jeevan_umang') {
+          if (y >= ppt && y < term) guaranteedSurvival = Math.round(sumAssured * 0.08);
+          if (y === term) guaranteedMaturity = sumAssured;
+        } else if (scheme.isJeevanLakshya) {
+          lakshyaIncomeBenefit = Math.round(sumAssured * 0.10 * Math.max(0, term - y));
+          if (y === term) guaranteedMaturity = sumAssured;
+        } else {
+          if (y === term) guaranteedMaturity = sumAssured;
+        }
+
+        totalSurvivalCashbacks += guaranteedSurvival;
+        const guaranteedDeath = baseDeathSA + gaThisYear + trCover;
+
+        // Official GSV (Money Back deducts already-paid survival benefits!)
+        const gsvFactor = getOfficialGsvFactor(y, term, isSinglePrem);
+        let gsv = Math.round(cumulativePaid * gsvFactor);
+        if (scheme.isMoneyBack20 || scheme.isMoneyBack25 || scheme.isBimaShree) {
+          gsv = Math.max(0, gsv - cumulativeSurvivalPaid);
+        }
+        if (scheme.id === 'jeevan_umang' && y >= ppt) {
+          // Umang GSV increases smoothly after PPT
+          gsv = Math.round(cumulativePaid * Math.min(0.90, 0.55 + ((y - ppt) / Math.max(1, term - ppt)) * 0.35));
+        }
+
+        // Non-Guaranteed Bonus @4% and @8% + FAB / Loyalty Addition
+        let bonus4 = 0, bonus8 = 0, fab8 = 0;
+        if (scheme.isBimaShree) {
+          bonus4 = 0;
+          // Official 748 PDF Loyalty Addition @8% grows from Yr 6 to 78% of SA at Yr 28
+          if (y >= 6) {
+            const laProg = (y - 5) / Math.max(1, term - 5);
+            fab8 = Math.round(sumAssured * (term >= 28 ? 0.78 : (term >= 20 ? 0.35 : 0.18)) * Math.pow(laProg, 2.2));
+          }
+        } else if (scheme.id === 'jeevan_umang') {
+          bonus4 = 0;
+          // Official 745 PDF: 52‰ during PPT, 26‰ post-PPT + large whole-life FAB @8%
+          const bPpt = Math.min(y, ppt) * (scheme.bonusRate8Ppt || 0.052);
+          const bPost = Math.max(0, y - ppt) * (scheme.bonusRate8Post || 0.026);
+          bonus8 = Math.round(sumAssured * (bPpt + bPost));
+          if (y >= 15) {
+            const prog = (y - 14) / Math.max(1, term - 14);
+            fab8 = Math.round(sumAssured * 8.222 * Math.pow(prog, 2.4)); // Calibrated to Yr 70 Mat@8% = 22,86,400
+          }
+        } else {
+          bonus4 = Math.round(sumAssured * (scheme.bonusRate4 || 0) * y);
+          bonus8 = Math.round(sumAssured * (scheme.bonusRate8 || 0.029) * y);
+          if (y >= 15) {
+            const fabProg = Math.min(1, (y - 14) / Math.max(1, term - 14));
+            fab8 = Math.round(sumAssured * (scheme.fabRate8 || 0.10) * Math.pow(fabProg, 2.25));
+          }
+        }
+
+        const deathBenefit4 = Math.max(guaranteedDeath + bonus4, min105Floor);
+        const deathBenefit8 = Math.max(guaranteedDeath + bonus8 + fab8, min105Floor);
+        const maturityBenefit4 = (y === term) ? (guaranteedMaturity + bonus4) : 0;
+        const maturityBenefit8 = (y === term) ? (guaranteedMaturity + bonus8 + fab8) : 0;
+
+        if (y === term) {
+          estimatedMaturity4 = maturityBenefit4;
+          estimatedMaturity8 = maturityBenefit8;
+        }
+
+        // Surrender Benefit @4% & @8% (Higher of Total GSV & SSV)
+        const bonusGsvFactor = y < 3 ? 0 : (0.15 + Math.pow((y - 2) / Math.max(1, term - 2), 2.4) * 0.20);
+        const totalGsv4 = gsv + Math.round(bonus4 * bonusGsvFactor);
+        const totalGsv8 = gsv + Math.round(bonus8 * bonusGsvFactor);
+
+        const paidUpSA = sumAssured * (Math.min(y, ppt) / Math.max(1, ppt));
+        const wholeLifePvFactor = scheme.postMaturityWholeLifeCover ? 1.116 : 1.0;
+        let ssv4 = 0, ssv8 = 0;
+
+        if (y === term) {
+          ssv4 = scheme.postMaturityWholeLifeCover ? (maturityBenefit4 + Math.round(sumAssured * 0.2158)) : maturityBenefit4;
+          ssv8 = scheme.postMaturityWholeLifeCover ? (maturityBenefit8 + Math.round(sumAssured * 0.2158)) : maturityBenefit8;
+        } else if (scheme.id === 'jeevan_umang') {
+          ssv4 = y >= ppt ? Math.round(sumAssured * 0.98) : Math.round((paidUpSA) / Math.pow(1.075, Math.max(0, ppt - y + 4)));
+          ssv8 = y >= ppt ? Math.round((sumAssured + bonus8 + fab8) * 0.94) : Math.round((paidUpSA + bonus8) / Math.pow(1.075, Math.max(0, ppt - y + 4)));
+        } else if (y < 3) {
+          ssv4 = Math.round((paidUpSA * wholeLifePvFactor) / Math.pow(1.072, Math.max(0, term - y)));
+          ssv8 = ssv4;
+        } else {
+          ssv4 = Math.max(0, Math.round(((paidUpSA * wholeLifePvFactor) + gaThisYear + bonus4) / Math.pow(1.075, Math.max(0, term - y)) - cumulativeSurvivalPaid));
+          ssv8 = Math.max(0, Math.round(((paidUpSA * wholeLifePvFactor) + gaThisYear + bonus8 + fab8 * 0.5) / Math.pow(1.075, Math.max(0, term - y)) - cumulativeSurvivalPaid));
+        }
+
+        const surrender4 = Math.max(totalGsv4, ssv4);
+        const surrender8 = Math.max(totalGsv8, ssv8);
+        const loanVal = (y >= (scheme.loanStartYear || 2) && surrender8 > 0) ? Math.round(surrender8 * 0.80) : 0;
+
+        cumulativeSurvivalPaid += guaranteedSurvival;
 
         yearRows.push({
-          year: y,
-          age: clientAge,
-          premium: premiumThisYear,
-          cumulativePaid: cumulativePaid,
-          normalCover: normalCover,
-          accidentalCover: accidentalCoverWithAddb,
-          loanValue: loanValue,
-          surrenderValue: surrenderValue,
-          cashInflow: cashInflow,
-          returnNote: returnNote,
-          irdai4Return: scheme.isPureTerm ? 0 : Math.round(totalInvestment * 1.35),
-          irdai8Return: scheme.isPureTerm ? 0 : Math.round(estimatedMaturity)
+          year: y, age: clientAge, premium: premiumThisYear, cumulativePaid: cumulativePaid,
+          gsv: gsv, guaranteedAddition: gaThisYear, guaranteedDeath: guaranteedDeath,
+          lakshyaIncomeBenefit: lakshyaIncomeBenefit,
+          guaranteedSurvival: guaranteedSurvival, guaranteedMaturity: guaranteedMaturity,
+          bonus4: bonus4, bonus8: bonus8, fab8: fab8,
+          deathBenefit4: deathBenefit4, deathBenefit8: deathBenefit8,
+          maturityBenefit4: maturityBenefit4, maturityBenefit8: maturityBenefit8,
+          surrender4: surrender4, surrender8: surrender8,
+          normalCover: deathBenefit8, accidentalCover: deathBenefit8 + addbCover,
+          surrenderValue: surrender8, loanValue: loanVal,
+          cashInflow: guaranteedSurvival + maturityBenefit8,
+          returnNote: (y === term ? 'Maturity' : (guaranteedSurvival > 0 ? 'Survival Benefit' : '-'))
+        });
+      }
+
+      // Official LIC 715 (New Jeevan Anand) post-maturity whole-life row
+      if (scheme.postMaturityWholeLifeCover) {
+        const postMatSsv = Math.round(sumAssured * 0.2259);
+        yearRows.push({
+          year: `${term + 1} onwards*`, age: `${userAge + term}+`, isPostMaturityRow: true,
+          premium: 0, cumulativePaid: cumulativePaid, gsv: 0, guaranteedAddition: 0,
+          guaranteedDeath: sumAssured, guaranteedSurvival: 0, guaranteedMaturity: 0,
+          bonus4: 0, bonus8: 0, fab8: 0, deathBenefit4: sumAssured, deathBenefit8: sumAssured,
+          maturityBenefit4: 0, maturityBenefit8: 0, surrender4: postMatSsv, surrender8: postMatSsv,
+          normalCover: sumAssured, accidentalCover: sumAssured, surrenderValue: postMatSsv, loanValue: 0,
+          cashInflow: 0, returnNote: 'Lifelong Free Cover'
         });
       }
 
       return {
-        scheme,
-        userAge,
-        term,
-        ppt,
-        annualBudget,
-        totalInvestment,
-        sumAssured,
-        addbCover,
-        trCover,
-        cirCover,
-        estimatedMaturity,
-        regularAnnualIncome,
-        totalMaturityRefund,
-        yearRows
+        scheme, userAge, term, ppt, annualBudget, totalInvestment, sumAssured,
+        addbCover, trCover, cirCover,
+        estimatedMaturity: estimatedMaturity8,
+        estimatedMaturity4: estimatedMaturity4,
+        estimatedMaturity8: estimatedMaturity8,
+        vestingAnnuity4: vestingAnnuity4,
+        vestingAnnuity8: vestingAnnuity8,
+        regularAnnualIncome, totalMaturityRefund: 0, totalSurvivalCashbacks, yearRows
       };
     }
 
@@ -2309,16 +3105,30 @@ function switchMainTab(tab) {
                             (scheme.company === 'SBI Life' ? 'bg-purple-100 text-purple-900' : 'bg-red-100 text-red-900'));
 
         let displayReturn = '';
-        if (scheme.id === 'cancer_cover_908') {
+        if (scheme.company !== 'LIC') {
+          // Exact original CSC display
+          if (calc.regularAnnualIncome > 0) displayReturn = `₹ ${calc.regularAnnualIncome.toLocaleString('en-IN')}/yr + 110% Refund`;
+          else displayReturn = `₹ ${calc.estimatedMaturity.toLocaleString('en-IN')}*`;
+        } else if (scheme.id === 'cancer_cover_908') {
           displayReturn = `₹ ${(calc.sumAssured * 2.45).toLocaleString('en-IN')} Max Benefit*`;
-        } else if (scheme.category === 'pension' && calc.regularAnnualIncome > 0) {
-          displayReturn = `₹ ${calc.regularAnnualIncome.toLocaleString('en-IN')}/yr Guaranteed Pension`;
-        } else if (scheme.company !== 'LIC' && calc.regularAnnualIncome > 0) {
-          displayReturn = `₹ ${calc.regularAnnualIncome.toLocaleString('en-IN')}/yr + 110% Refund`;
+        } else if (scheme.id === 'health_shield_907') {
+          displayReturn = `₹ ${calc.sumAssured.toLocaleString('en-IN')} Health Cover`;
+        } else if (scheme.isPureTerm) {
+          displayReturn = `₹ ${(calc.sumAssured / 100000).toFixed(0)} Lakh Pure Life Cover`;
+        } else if (scheme.isAnnuity && calc.regularAnnualIncome > 0) {
+          displayReturn = `₹ ${calc.regularAnnualIncome.toLocaleString('en-IN')}/yr Pension`;
+        } else if (scheme.isJeevanUtsav || scheme.isJeevanUtsavSp) {
+          displayReturn = `₹ ${calc.regularAnnualIncome.toLocaleString('en-IN')}/yr (Lifelong Guaranteed)`;
+        } else if (scheme.isBimaPlatinum) {
+          displayReturn = `₹ ${calc.regularAnnualIncome.toLocaleString('en-IN')}/yr + ₹${calc.estimatedMaturity8.toLocaleString('en-IN')} Mat.`;
+        } else if (scheme.isNonPar) {
+          displayReturn = `₹ ${calc.estimatedMaturity8.toLocaleString('en-IN')} (Guaranteed)`;
         } else if (calc.regularAnnualIncome > 0) {
-          displayReturn = `₹ ${calc.regularAnnualIncome.toLocaleString('en-IN')}/yr* (Lifelong)`;
+          displayReturn = `₹ ${calc.regularAnnualIncome.toLocaleString('en-IN')}/yr + ₹${(calc.estimatedMaturity8 / 100000).toFixed(2)}L (@8%)`;
+        } else if (calc.totalSurvivalCashbacks > 0) {
+          displayReturn = `SB ₹${(calc.totalSurvivalCashbacks / 100000).toFixed(2)}L + Mat. ₹${(calc.estimatedMaturity8 / 100000).toFixed(2)}L (@8%)`;
         } else {
-          displayReturn = `₹ ${calc.estimatedMaturity.toLocaleString('en-IN')}*`;
+          displayReturn = `₹ ${calc.estimatedMaturity4.toLocaleString('en-IN')} (@4%) | ₹ ${calc.estimatedMaturity8.toLocaleString('en-IN')} (@8%)`;
         }
 
         return `
@@ -2338,18 +3148,23 @@ function switchMainTab(tab) {
                   <span class="text-slate-500">अवधि / Term (PPT):</span>
                   <span class="font-bold text-slate-800">${calc.term} Saal (Pay: ${calc.ppt} Saal)</span>
                 </div>
+                ${scheme.company === 'LIC' && calc.sumAssured > 0 ? `
+                <div class="flex justify-between pb-1.5 border-b border-slate-200">
+                  <span class="text-slate-500">मूल बीमाधन / Basic SA:</span>
+                  <span class="font-bold text-brand-navy">₹ ${calc.sumAssured.toLocaleString('en-IN')}</span>
+                </div>` : ''}
                 <div class="flex justify-between pb-1.5 border-b border-slate-200">
                   <span class="text-slate-500">कुल जमा / Total Paid:</span>
                   <span class="font-bold text-slate-800">₹ ${calc.totalInvestment.toLocaleString('en-IN')}</span>
                 </div>
-                <div class="flex justify-between items-center text-emerald-700 font-bold pb-1.5 border-b border-slate-200">
-                  <span>अनुमानित रिटर्न / Return*:</span>
-                  <span class="text-sm font-black">${displayReturn}</span>
+                <div class="flex justify-between items-center text-emerald-700 font-bold pb-1.5 border-b border-slate-200 gap-2">
+                  <span class="shrink-0">अनुमानित लाभ*:</span>
+                  <span class="text-[11.5px] font-black text-right">${displayReturn}</span>
                 </div>
                 
                 <div class="flex justify-between text-[11px] font-bold text-slate-700 pt-0.5">
-                  <span>Normal Cover: <strong class="text-blue-900">₹${(calc.yearRows[0].normalCover/100000).toFixed(1)}L</strong></span>
-                  <span>Accidental: <strong class="text-emerald-800">₹${(calc.yearRows[0].accidentalCover/100000).toFixed(1)}L</strong></span>
+                  <span>Normal Cover: <strong class="text-blue-900">₹${(calc.yearRows[0].normalCover/100000).toFixed(2)}L</strong></span>
+                  <span>Accidental: <strong class="text-emerald-800">₹${(calc.yearRows[0].accidentalCover/100000).toFixed(2)}L</strong></span>
                 </div>
 
                 <div class="mt-2 pt-2 border-t border-slate-200/80 bg-white p-2 rounded-xl text-[10.5px]">
@@ -2502,9 +3317,32 @@ function switchMainTab(tab) {
       const term = Number(document.getElementById('calcTermInput').value) || 25;
       const ppt = Number(document.getElementById('calcPptInput').value) || 20;
 
+      // Auto-sync PDF table language with the website's currently selected language
+      const siteLang = localStorage.getItem('kds_selected_lang') || 'hi';
+      currentPdfLang = (siteLang === 'en') ? 'en' : 'hi';
+      const indEl = document.getElementById('pdfLangIndicator');
+      if (indEl) indEl.innerText = (langNames[siteLang] || siteLang).toUpperCase();
+      const btnHi = document.getElementById('langBtnHi');
+      const btnEn = document.getElementById('langBtnEn');
+      if (btnHi && btnEn) {
+        btnHi.className = currentPdfLang === 'hi' ? 'px-2.5 py-1 rounded-lg bg-brand-gold text-brand-dark transition font-bold' : 'px-2.5 py-1 rounded-lg text-white hover:bg-white/10 transition font-bold';
+        btnEn.className = currentPdfLang === 'en' ? 'px-2.5 py-1 rounded-lg bg-brand-gold text-brand-dark transition font-bold' : 'px-2.5 py-1 rounded-lg text-white hover:bg-white/10 transition font-bold';
+      }
+
       activeQuotationData = calculateFullPlanDetails(scheme, age, budget, term, ppt);
       renderQuotationContent();
       document.getElementById('quotationModal').classList.remove('hidden');
+
+      // Ensure Google Translate translates the newly rendered table if a regional language (gu, mr, pa, ta, etc.) is active
+      if (siteLang !== 'hi' && siteLang !== 'en') {
+        setTimeout(() => {
+          const select = document.querySelector('select.goog-te-combo');
+          if (select) {
+            select.value = siteLang;
+            select.dispatchEvent(new Event('change'));
+          }
+        }, 150);
+      }
     }
 
     function closeQuotationModal() {
@@ -2528,16 +3366,108 @@ function switchMainTab(tab) {
       const mode = document.getElementById('calcMode').value.toUpperCase();
       const dateStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
 
-      let returnHeaderSnippet = '';
-      if (d.scheme.company !== 'LIC' && d.regularAnnualIncome > 0) {
-        returnHeaderSnippet = `₹ ${d.regularAnnualIncome.toLocaleString('en-IN')}/Yr + 110% Refund (Total: ₹ ${d.estimatedMaturity.toLocaleString('en-IN')})`;
-      } else if (d.regularAnnualIncome > 0) {
-        returnHeaderSnippet = `₹ ${d.regularAnnualIncome.toLocaleString('en-IN')}/Yr* (Lifelong)`;
-      } else {
-        returnHeaderSnippet = `₹ ${d.estimatedMaturity.toLocaleString('en-IN')}*`;
+      // =========================================================================
+      // 1. NON-LIC / CSC LIFE PLANS: 100% ORIGINAL LIVE QUOTATION TABLE UNTOUCHED
+      // =========================================================================
+      if (d.scheme.company !== 'LIC') {
+        let returnHeaderSnippet = d.regularAnnualIncome > 0
+          ? `₹ ${d.regularAnnualIncome.toLocaleString('en-IN')}/Yr + 110% Refund (Total: ₹ ${d.estimatedMaturity.toLocaleString('en-IN')})`
+          : `₹ ${d.estimatedMaturity.toLocaleString('en-IN')}*`;
+
+        document.getElementById('quotationPrintableTarget').innerHTML = `
+          <div style="width: 100%; color: #0f172a; font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;">
+            <div style="border-bottom: 2px solid #002B49; padding-bottom: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <img src="logo.png" onerror="this.style.display='none';" style="height: 48px; width: auto; object-fit: contain;" alt="KDS INSURANCE" />
+                <div>
+                  <h1 style="font-size: 15px; font-weight: 900; color: #002B49; margin: 0; line-height: 1.1;">KDS INSURANCE CONSULTANCY & CSC SERVICES</h1>
+                  <p style="font-size: 9.5px; font-weight: 700; color: #00558F; margin: 1px 0 0 0;">Authorized Insurance Advisory Services (Manoher Singh)</p>
+                  <p style="font-size: 8.5px; color: #475569; margin: 2px 0 0 0;">BASEMENT HALL MR COMPLEX, MALWARA, near POLICE CHOWKI, RANIWARA, Malwara, Rajasthan 343039</p>
+                </div>
+              </div>
+              <div style="text-align: right;">
+                <span style="background: #FFAE00; color: #002B49; font-weight: 900; font-size: 9.5px; padding: 2px 6px; border-radius: 3px; display: inline-block;">
+                  ${isHi ? 'पॉलिसी बेनिफिट इलस्ट्रेशन (ADDB व TR राइडर सहित)' : 'POLICY BENEFIT ILLUSTRATION (WITH RIDERS)'}
+                </span>
+                <p style="font-size: 10px; font-weight: 800; color: #002B49; margin: 3px 0 0 0;">Agent: MANOHER SINGH</p>
+                <p style="font-size: 10px; font-weight: 800; color: #00558F; margin: 1px 0 0 0;">Mo: 8440096343</p>
+                <p id="licPrintPdfQuoteNo" style="font-size: 10px; font-weight: 900; color: #002B49; font-family: monospace; margin: 2px 0 0 0; display: ${window.activeSavedQuoteNo ? 'block' : 'none'};">Quote No: ${window.activeSavedQuoteNo || ''}</p>
+                <p style="font-size: 8.5px; color: #64748b; margin: 1px 0 0 0;">Date: ${dateStr}</p>
+              </div>
+            </div>
+            <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 10px; margin-bottom: 10px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; font-size: 10px; line-height: 1.35;">
+              <div>
+                <p style="margin: 1px 0;"><strong>${isHi ? 'ग्राहक का नाम' : 'Client Name'}:</strong> ${custName}</p>
+                <p style="margin: 1px 0;"><strong>${isHi ? 'मोबाइल नंबर' : 'Mobile Number'}:</strong> ${custPhone}</p>
+                <p style="margin: 1px 0;"><strong>${isHi ? 'प्रवेश आयु (Age)' : 'Entry Age'}:</strong> ${d.userAge} Years</p>
+                <p style="margin: 1px 0;"><strong>${isHi ? 'मूल बीमाधन' : 'Basic SA'}:</strong> ₹ ${d.sumAssured.toLocaleString('en-IN')}</p>
+              </div>
+              <div>
+                <p style="margin: 1px 0;"><strong>${isHi ? 'प्रस्तावित योजना' : 'Proposed Scheme'}:</strong> <span style="color: #002B49; font-weight: 800;">${d.scheme.company}: ${d.scheme.name}</span></p>
+                <p style="margin: 1px 0;"><strong>${isHi ? 'पॉलिसी / प्रीमियम अवधि' : 'Term / Premium Term'}:</strong> ${d.term} Yrs / <strong>Pay ${d.ppt} Yrs</strong></p>
+                <p style="margin: 1px 0;"><strong>${isHi ? 'प्रीमियम मोड' : 'Payment Mode'}:</strong> ${mode} (₹ ${d.annualBudget.toLocaleString('en-IN')}/Yr)</p>
+                <p style="margin: 1px 0;"><strong>${isHi ? 'कुल जमा (Total Paid)' : 'Total Deposit'}:</strong> ₹ ${d.totalInvestment.toLocaleString('en-IN')}</p>
+              </div>
+              <div>
+                <p style="margin: 1px 0;"><strong>ADDB Rider:</strong> ${d.addbCover > 0 ? '₹ ' + d.addbCover.toLocaleString('en-IN') : 'N/A'}</p>
+                <p style="margin: 1px 0;"><strong>Term Rider (TR):</strong> ${d.trCover > 0 ? '₹ ' + d.trCover.toLocaleString('en-IN') : 'N/A'}</p>
+                <p style="margin: 1px 0;"><strong>Critical Illness (CIR):</strong> ${d.cirCover > 0 ? '₹ ' + d.cirCover.toLocaleString('en-IN') : 'N/A'}</p>
+                <p style="margin: 1px 0; color: #047857; font-weight: 800;"><strong>${isHi ? 'अनुमानित रिटर्न / बेनिफिट' : 'Est. Return / Maturity'}:</strong> ${returnHeaderSnippet}</p>
+              </div>
+            </div>
+            <h3 style="font-size: 10.5px; font-weight: 900; color: #002B49; margin: 0 0 5px 0; text-transform: uppercase;">
+              ${isHi ? `वर्ष 1 से ${d.term} वर्ष तक प्रीमियम, रिस्क कवर, सरेंडर/लोन एवं रिटर्न चार्ट` : `Year 1 to ${d.term} Premium, Risk Cover, Surrender/Loan & Cash Flow Schedule`}
+            </h3>
+            <div style="width: 100%; margin-bottom: 10px;">
+              <table style="width: 100%; border-collapse: collapse; font-size: 8.5px; text-align: right; border: 1px solid #94a3b8;">
+                <thead>
+                  <tr style="background: #002B49; color: #ffffff; font-weight: bold; text-align: center;">
+                    <th style="padding: 4px 2px; border: 1px solid #94a3b8;">${isHi ? 'वर्ष' : 'Year'}</th>
+                    <th style="padding: 4px 2px; border: 1px solid #94a3b8;">${isHi ? 'उम्र' : 'Age'}</th>
+                    <th style="padding: 4px 2px; border: 1px solid #94a3b8;">${isHi ? 'सालाना प्रीमियम' : 'Premium'}</th>
+                    <th style="padding: 4px 2px; border: 1px solid #94a3b8;">${isHi ? 'कुल जमा' : 'Total Paid'}</th>
+                    <th style="padding: 4px 2px; border: 1px solid #94a3b8;">${isHi ? 'नॉर्मल + TR' : 'Normal Cover'}</th>
+                    <th style="padding: 4px 2px; border: 1px solid #94a3b8;">${isHi ? 'एक्सीडेंटल + ADDB' : 'Accidental'}</th>
+                    <th style="padding: 4px 2px; border: 1px solid #94a3b8;">${isHi ? 'सरेंडर वैल्यू' : 'Surrender'}</th>
+                    <th style="padding: 4px 2px; border: 1px solid #94a3b8;">${isHi ? 'लोन पात्रता' : 'Loan Value'}</th>
+                    <th style="padding: 4px 2px; border: 1px solid #94a3b8; background: #003e6b;">${isHi ? 'रिटर्न / इनफ्लो*' : 'Inflow*'}</th>
+                    <th style="padding: 4px 2px; border: 1px solid #94a3b8;">IRDAI @4%</th>
+                    <th style="padding: 4px 2px; border: 1px solid #94a3b8;">IRDAI @8%</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${d.yearRows.map((r, idx) => {
+                    const isBg = (idx % 2 === 1);
+                    const isLast = (r.year === d.term);
+                    return `
+                      <tr style="background: ${isLast ? '#fef3c7' : (isBg ? '#f8fafc' : '#ffffff')}; font-weight: ${isLast ? '900' : 'normal'};">
+                        <td style="padding: 3px 2px; border: 1px solid #cbd5e1; text-align: center;">${r.year}</td>
+                        <td style="padding: 3px 2px; border: 1px solid #cbd5e1; text-align: center;">${r.age}</td>
+                        <td style="padding: 3px 2px; border: 1px solid #cbd5e1; color: ${r.premium > 0 ? '#0f172a' : '#94a3b8'};">${r.premium > 0 ? '₹ ' + r.premium.toLocaleString('en-IN') : 'NIL'}</td>
+                        <td style="padding: 3px 2px; border: 1px solid #cbd5e1; font-weight: 700;">₹ ${r.cumulativePaid.toLocaleString('en-IN')}</td>
+                        <td style="padding: 3px 2px; border: 1px solid #cbd5e1;">₹ ${r.normalCover.toLocaleString('en-IN')}</td>
+                        <td style="padding: 3px 2px; border: 1px solid #cbd5e1; color: #b45309; font-weight: bold;">₹ ${r.accidentalCover.toLocaleString('en-IN')}</td>
+                        <td style="padding: 3px 2px; border: 1px solid #cbd5e1; color: ${r.surrenderValue > 0 ? '#475569' : '#94a3b8'};">${r.surrenderValue > 0 ? '₹ ' + r.surrenderValue.toLocaleString('en-IN') : '-'}</td>
+                        <td style="padding: 3px 2px; border: 1px solid #cbd5e1; color: ${r.loanValue > 0 ? '#0369a1' : '#94a3b8'};">${r.loanValue > 0 ? '₹ ' + r.loanValue.toLocaleString('en-IN') : '-'}</td>
+                        <td style="padding: 3px 2px; border: 1px solid #94a3b8; text-align: right; background: ${isLast ? '#fde68a' : (r.cashInflow > 0 ? '#dcfce7' : 'transparent')}; color: ${r.cashInflow > 0 ? '#166534' : '#64748b'}; font-weight: ${r.cashInflow > 0 ? '900' : 'normal'};">${r.cashInflow > 0 ? '₹ ' + r.cashInflow.toLocaleString('en-IN') : '-'}</td>
+                        <td style="padding: 3px 2px; border: 1px solid #cbd5e1; color: #475569;">₹ ${r.irdai4Return.toLocaleString('en-IN')}</td>
+                        <td style="padding: 3px 2px; border: 1px solid #cbd5e1; font-weight: bold; color: #002B49;">₹ ${r.irdai8Return.toLocaleString('en-IN')}</td>
+                      </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+            <div style="background: #002B49; color: #ffffff; border-radius: 6px; padding: 8px 12px; border-left: 4px solid #FFAE00; margin-top: 6px;">
+              <h4 style="margin: 0; font-size: 11px; font-weight: 900; color: #FFAE00;">${isHi ? 'बीमा परामर्श एवं सहायता हेतु संपर्क करें' : 'FOR INSURANCE ASSISTANCE & ENQUIRY'}</h4>
+              <p style="margin: 1px 0 0 0; font-size: 9.5px; color: #e2e8f0;">Authorized Insurance Agent: <strong>MANOHER SINGH</strong> | Mo: <strong>8440096343</strong> | BASEMENT HALL MR COMPLEX, MALWARA, RANIWARA (RAJ.) 343039</p>
+            </div>
+          </div>`;
+        return;
       }
 
-	// AGAR CANCER COVER 908 HAI TO BROCHURE KE ANUSAAR 15 SAAL KI SAALWAR TABLE DIKHEGI
+      // =========================================================================
+      // 2. SPECIAL SCHEDULE FOR LIC NEW CANCER COVER (PLAN 908)
+      // =========================================================================
       if (d.scheme.id === 'cancer_cover_908') {
         const earlyClaim = Math.round(d.sumAssured * 0.25);
         const majorClaim = d.sumAssured;
@@ -2545,7 +3475,7 @@ function switchMainTab(tab) {
         const totalMonthly = monthlyInc * 120;
 
         document.getElementById('quotationPrintableTarget').innerHTML = `
-          <div style="width: 100%; color: #0f172a; font-family: 'Inter', sans-serif;">
+          <div style="width: 100%; color: #0f172a; font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;">
             <div style="border-bottom: 2px solid #002B49; padding-bottom: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;">
               <div>
                 <h1 style="font-size: 14px; font-weight: 900; color: #002B49; margin: 0;">KDS INSURANCE CONSULTANCY & SERVICES</h1>
@@ -2554,46 +3484,27 @@ function switchMainTab(tab) {
               </div>
               <div style="text-align: right;">
                 <span style="background: #FFAE00; color: #002B49; font-weight: 900; font-size: 9px; padding: 2px 6px; border-radius: 4px; display: inline-block;">
-                  LIC NEW CANCER COVER (PLAN 908)
+                  ${isHi ? 'एलआईसी न्यू कैंसर कवर (प्लान 908)' : 'LIC NEW CANCER COVER (PLAN 908)'}
                 </span>
                 <p style="font-size: 8.5px; color: #64748b; margin: 2px 0 0;">Date: ${dateStr}</p>
               </div>
             </div>
-
             <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 10px; margin-bottom: 10px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; font-size: 9.5px;">
-              <div>
-                <p style="margin: 2px 0;"><strong>Customer:</strong> ${custName}</p>
-                <p style="margin: 2px 0;"><strong>Mobile:</strong> ${custPhone}</p>
-                <p style="margin: 2px 0;"><strong>Entry Age:</strong> ${d.userAge} Years</p>
-              </div>
-              <div>
-                <p style="margin: 2px 0;"><strong>Plan:</strong> LIC's New Cancer Cover (908)</p>
-                <p style="margin: 2px 0;"><strong>Policy Term:</strong> ${d.term} Yrs (Pay: ${d.ppt} Yrs)</p>
-                <p style="margin: 2px 0;"><strong>Annual Premium:</strong> ₹ ${d.annualBudget.toLocaleString('en-IN')}</p>
-              </div>
-              <div>
-                <p style="margin: 2px 0;"><strong>Sum Assured:</strong> ₹ ${d.sumAssured.toLocaleString('en-IN')}</p>
-                <p style="margin: 2px 0;"><strong>Total Premium:</strong> ₹ ${d.totalInvestment.toLocaleString('en-IN')}</p>
-                <p style="margin: 2px 0; color: #047857;"><strong>Max Benefit:</strong> 245% of SA</p>
-              </div>
+              <div><p style="margin: 2px 0;"><strong>${isHi ? 'ग्राहक' : 'Customer'}:</strong> ${custName}</p><p style="margin: 2px 0;"><strong>${isHi ? 'मोबाइल' : 'Mobile'}:</strong> ${custPhone}</p><p style="margin: 2px 0;"><strong>${isHi ? 'प्रवेश आयु' : 'Entry Age'}:</strong> ${d.userAge} ${isHi ? 'वर्ष' : 'Years'}</p></div>
+              <div><p style="margin: 2px 0;"><strong>${isHi ? 'योजना' : 'Plan'}:</strong> ${isHi ? d.scheme.nameHi : d.scheme.name}</p><p style="margin: 2px 0;"><strong>${isHi ? 'अवधि' : 'Policy Term'}:</strong> ${d.term} / ${d.ppt} ${isHi ? 'वर्ष' : 'Yrs'}</p><p style="margin: 2px 0;"><strong>${isHi ? 'सालाना प्रीमियम' : 'Annual Premium'}:</strong> ₹ ${d.annualBudget.toLocaleString('en-IN')}</p></div>
+              <div><p style="margin: 2px 0;"><strong>${isHi ? 'बीमाधन' : 'Sum Assured'}:</strong> ₹ ${d.sumAssured.toLocaleString('en-IN')}</p><p style="margin: 2px 0;"><strong>${isHi ? 'कुल जमा' : 'Total Premium'}:</strong> ₹ ${d.totalInvestment.toLocaleString('en-IN')}</p><p style="margin: 2px 0; color: #047857;"><strong>${isHi ? 'अधिकतम लाभ' : 'Max Benefit'}:</strong> 245% SA</p></div>
             </div>
-
             <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px; padding: 8px; margin-bottom: 10px; font-size: 9.5px; line-height: 1.3;">
-              <p style="margin: 0 0 3px; color: #b45309; font-weight: 900;">1. Early Stage Cancer: 25% SA (₹ ${earlyClaim.toLocaleString('en-IN')}) + Next 3 Yrs Premium Waived.</p>
-              <p style="margin: 0; color: #b91c1c; font-weight: 900;">2. Major Stage Cancer: 100% SA (₹ ${majorClaim.toLocaleString('en-IN')}) + ₹ ${monthlyInc.toLocaleString('en-IN')}/mo for 10 Yrs + Future Premiums Waived.</p>
+              <p style="margin: 0 0 3px; color: #b45309; font-weight: 900;">1. ${isHi ? 'प्रारंभिक चरण कैंसर' : 'Early Stage Cancer'}: 25% SA (₹ ${earlyClaim.toLocaleString('en-IN')}) + ${isHi ? 'अगले 3 वर्ष प्रीमियम माफ' : 'Next 3 Yrs Premium Waived'}.</p>
+              <p style="margin: 0; color: #b91c1c; font-weight: 900;">2. ${isHi ? 'गंभीर चरण कैंसर' : 'Major Stage Cancer'}: 100% SA (₹ ${majorClaim.toLocaleString('en-IN')}) + ₹ ${monthlyInc.toLocaleString('en-IN')}/${isHi ? 'माह 10 वर्ष तक + सभी भविष्य प्रीमियम माफ' : 'mo for 10 Yrs + Future Premiums Waived'}.</p>
             </div>
-
-            <h3 style="font-size: 10px; font-weight: 900; color: #002B49; margin: 0 0 4px 0; text-transform: uppercase;">
-              15-Saal Ki Saalwar Vivran Talika (Year-by-Year Schedule)
-            </h3>
-
             <table style="width: 100%; border-collapse: collapse; font-size: 8.5px; text-align: center; border: 1px solid #94a3b8; margin-bottom: 8px;">
               <thead>
                 <tr style="background: #002B49; color: white;">
-                  <th style="padding: 4px; border: 1px solid #94a3b8;">Policy Year / Age</th>
-                  <th style="padding: 4px; border: 1px solid #94a3b8;">Premium / Status</th>
-                  <th style="padding: 4px; border: 1px solid #94a3b8;">Lump Sum Benefit (Ek-Mukht)</th>
-                  <th style="padding: 4px; border: 1px solid #94a3b8;">Monthly Income Payout (Masik Aay)</th>
+                  <th style="padding: 4px; border: 1px solid #94a3b8;">${isHi ? 'पॉलिसी वर्ष / उम्र' : 'Policy Year / Age'}</th>
+                  <th style="padding: 4px; border: 1px solid #94a3b8;">${isHi ? 'प्रीमियम / स्थिति' : 'Premium / Status'}</th>
+                  <th style="padding: 4px; border: 1px solid #94a3b8;">${isHi ? 'एकमुश्त लाभ' : 'Lump Sum Benefit'}</th>
+                  <th style="padding: 4px; border: 1px solid #94a3b8;">${isHi ? 'मासिक आय भुगतान' : 'Monthly Income Payout'}</th>
                 </tr>
               </thead>
               <tbody>
@@ -2602,170 +3513,242 @@ function switchMainTab(tab) {
                   let lumpSum = '-';
                   let monthlyPayout = '-';
                   let rowBg = (idx % 2 === 1) ? '#f8fafc' : '#ffffff';
-
-                  if (r.year === 3) {
-                    statusText = `₹ ${d.annualBudget.toLocaleString('en-IN')}`;
-                    lumpSum = `₹ ${earlyClaim.toLocaleString('en-IN')} (Early Stage)`;
-                    rowBg = '#fef3c7';
-                  } else if (r.year >= 4 && r.year <= 6) {
-                    statusText = 'Maaf (Waived PWB)';
-                  } else if (r.year === 8) {
-                    statusText = `₹ ${d.annualBudget.toLocaleString('en-IN')}`;
-                    lumpSum = `₹ ${majorClaim.toLocaleString('en-IN')} (Major Stage)`;
-                    monthlyPayout = `₹ ${monthlyInc.toLocaleString('en-IN')} (5 x ₹${monthlyInc})`;
-                    rowBg = '#fee2e2';
-                  } else if (r.year >= 9) {
-                    statusText = 'Dey Nahi (Waived)';
-                    monthlyPayout = `₹ ${totalMonthly.toLocaleString('en-IN')} (12 x ₹${monthlyInc})`;
-                  }
-
-                  return `
-                    <tr style="background: ${rowBg};">
-                      <td style="padding: 3px; border: 1px solid #cbd5e1; font-weight: bold;">${r.year} /${r.age}</td>
-                      <td style="padding: 3px; border: 1px solid #cbd5e1;">${statusText}</td>
-                      <td style="padding: 3px; border: 1px solid #cbd5e1; font-weight: bold; color: ${r.year === 3 ? '#b45309' : (r.year === 8 ? '#b91c1c' : 'inherit')};">${lumpSum}</td>
-                      <td style="padding: 3px; border: 1px solid #cbd5e1; font-weight: bold; color: #047857;">${monthlyPayout}</td>
-                    </tr>
-                  `;
+                  if (r.year === 3) { lumpSum = `₹ ${earlyClaim.toLocaleString('en-IN')} (${isHi ? 'प्रारंभिक चरण' : 'Early Stage'})`; rowBg = '#fef3c7'; }
+                  else if (r.year >= 4 && r.year <= 6) { statusText = isHi ? 'माफ (PWB)' : 'Waived (PWB)'; }
+                  else if (r.year === 8) { lumpSum = `₹ ${majorClaim.toLocaleString('en-IN')} (${isHi ? 'गंभीर चरण' : 'Major Stage'})`; monthlyPayout = `₹ ${(monthlyInc*5).toLocaleString('en-IN')}`; rowBg = '#fee2e2'; }
+                  else if (r.year >= 9) { statusText = isHi ? 'देय नहीं (माफ)' : 'Waived'; monthlyPayout = `₹ ${(monthlyInc*12).toLocaleString('en-IN')}/${isHi ? 'वर्ष' : 'yr'}`; }
+                  return `<tr style="background: ${rowBg};"><td style="padding: 3px; border: 1px solid #cbd5e1; font-weight: bold;">${r.year} / ${r.age}</td><td style="padding: 3px; border: 1px solid #cbd5e1;">${statusText}</td><td style="padding: 3px; border: 1px solid #cbd5e1; font-weight: bold;">${lumpSum}</td><td style="padding: 3px; border: 1px solid #cbd5e1; font-weight: bold; color: #047857;">${monthlyPayout}</td></tr>`;
                 }).join('')}
               </tbody>
             </table>
-
-            <div style="background: #f1f5f9; padding: 6px; border-radius: 4px; font-size: 8px; color: #475569; line-height: 1.2;">
-              <p style="margin: 0; font-weight: bold; color: #0f172a;">Zaroori Shartein (Statutory Guidelines - UIN: 512N370V01):</p>
-              <p style="margin: 1px 0 0;">1. Policy jari hone ya dobara chalu hone ke 180 dinon ke bhitar cancer ka nidan hone par labh nahi milega.</p>
-              <p style="margin: 1px 0 0;">2. Nidan ke 7 dinon ke bhitar mrityu hone par bhi labh nahi milta. Yeh ek health plan hai (Maturity, Surrender ya Loan ka labh nahi hai).</p>
+            <div style="background: #f1f5f9; padding: 6px; border-radius: 4px; font-size: 8px; color: #475569; line-height: 1.25;">
+              <p style="margin: 0; font-weight: bold; color: #0f172a;">${isHi ? 'जरूरी शर्तें (UIN: 512N370V01):' : 'Statutory Conditions (UIN: 512N370V01):'}</p>
+              <p style="margin: 1px 0 0;">${isHi ? '1. पॉलिसी जारी होने के 180 दिनों की प्रतीक्षा अवधि लागू है। 2. यह शुद्ध स्वास्थ्य सुरक्षा योजना है (कोई परिपक्वता, सरेंडर या लोन लाभ नहीं)।' : '1. 180-day waiting period applies from policy commencement. 2. Pure health protection plan (no maturity, surrender, or loan value).'}</p>
             </div>
-          </div>
-        `;
+          </div>`;
         return;
       }
 
-	
+      // =========================================================================
+      // 3. OFFICIAL LIC BENEFIT ILLUSTRATION TABLES (PLAN-TYPE SPECIFIC + MULTI-LANGUAGE!)
+      // =========================================================================
+      const officialBenefitNote = isHi ? (d.scheme.benefitSummaryHi || d.scheme.tagline) : (d.scheme.benefitSummaryEn || d.scheme.tagline);
+      let returnHeaderSnippet = '';
+      if (d.scheme.isPureTerm) returnHeaderSnippet = isHi ? 'शुद्ध जीवन सुरक्षा (कोई परिपक्वता नहीं)' : 'Pure Risk Protection (No Maturity)';
+      else if (d.scheme.isHealthPlan) returnHeaderSnippet = isHi ? 'स्वास्थ्य सुरक्षा कवच (कोई परिपक्वता नहीं)' : 'Fixed Health Protection (No Maturity)';
+      else if (d.scheme.id === 'new_pension_plus') returnHeaderSnippet = `${isHi ? 'वेस्टिंग फंड' : 'Vesting Fund'}: ₹ ${d.estimatedMaturity4.toLocaleString('en-IN')} (@4%) | ₹ ${d.estimatedMaturity8.toLocaleString('en-IN')} (@8%)`;
+      else if (d.scheme.isAnnuity) returnHeaderSnippet = `₹ ${d.regularAnnualIncome.toLocaleString('en-IN')}/${isHi ? 'वर्ष गारंटीड पेंशन' : 'Yr Guaranteed Pension'}`;
+      else if (d.scheme.isJeevanUtsav || d.scheme.isJeevanUtsavSp) returnHeaderSnippet = `₹ ${d.regularAnnualIncome.toLocaleString('en-IN')}/${isHi ? 'वर्ष आजीवन गारंटीड आय' : 'Yr Lifelong Guaranteed Income'}`;
+      else if (d.scheme.isNonPar) returnHeaderSnippet = d.regularAnnualIncome > 0 ? `₹ ${d.regularAnnualIncome.toLocaleString('en-IN')}/${isHi ? 'वर्ष' : 'Yr'} + ₹ ${d.estimatedMaturity8.toLocaleString('en-IN')} (${isHi ? 'गारंटीड' : 'Guaranteed'})` : `₹ ${d.estimatedMaturity8.toLocaleString('en-IN')} (100% ${isHi ? 'गारंटीड' : 'Guaranteed'})`;
+      else returnHeaderSnippet = `₹ ${d.estimatedMaturity4.toLocaleString('en-IN')} (@4%) | ₹ ${d.estimatedMaturity8.toLocaleString('en-IN')} (@8%)`;
+
+      let tableHtml = '';
+
+      if (d.scheme.licFormat === 'ulip') {
+        // OFFICIAL LIC ULIP TABLE (749, 752, 867, 873, 886)
+        tableHtml = `
+          <table style="width: 100%; border-collapse: collapse; font-size: 8px; text-align: right; border: 1px solid #94a3b8;">
+            <thead>
+              <tr style="background: #001A33; color: #FFAE00; font-weight: 900; text-align: center;">
+                <th colspan="3" style="padding: 3.5px 2px; border: 1px solid #94a3b8;">${isHi ? 'पॉलिसी एवं प्रीमियम विवरण' : 'Policy & Premium'}</th>
+                <th colspan="3" style="padding: 3.5px 2px; border: 1px solid #94a3b8; background: #1e3a8a; color: #bfdbfe;">${isHi ? '4% वार्षिक अनुमानित रिटर्न पर (नॉन-गारंटीड)' : 'At 4% p.a. Gross Return (Non-Guaranteed)'}</th>
+                <th colspan="3" style="padding: 3.5px 2px; border: 1px solid #94a3b8; background: #78350f; color: #fde68a;">${isHi ? '8% वार्षिक अनुमानित रिटर्न पर (नॉन-गारंटीड)' : 'At 8% p.a. Gross Return (Non-Guaranteed)'}</th>
+              </tr>
+              <tr style="background: #002B49; color: #ffffff; font-weight: bold; text-align: center;">
+                <th style="padding: 3px 2px; border: 1px solid #94a3b8;">${isHi ? 'वर्ष / उम्र' : 'Yr / Age'}</th>
+                <th style="padding: 3px 2px; border: 1px solid #94a3b8;">${isHi ? 'प्रीमियम' : 'Premium'}</th>
+                <th style="padding: 3px 2px; border: 1px solid #94a3b8;">${isHi ? 'कुल जमा' : 'Total Paid'}</th>
+                <th style="padding: 3px 2px; border: 1px solid #94a3b8; background: #1d4ed8;">${isHi ? 'वर्ष के अंत में फंड @4%' : 'Fund at End of Yr @4%'}</th>
+                <th style="padding: 3px 2px; border: 1px solid #94a3b8; background: #1d4ed8;">${isHi ? 'सरेंडर वैल्यू @4%' : 'Surrender Value @4%'}</th>
+                <th style="padding: 3px 2px; border: 1px solid #94a3b8; background: #1d4ed8;">${isHi ? 'मृत्यु लाभ @4%' : 'Death Benefit @4%'}</th>
+                <th style="padding: 3px 2px; border: 1px solid #94a3b8; background: #92400e;">${isHi ? 'वर्ष के अंत में फंड @8%' : 'Fund at End of Yr @8%'}</th>
+                <th style="padding: 3px 2px; border: 1px solid #94a3b8; background: #92400e;">${isHi ? 'सरेंडर वैल्यू @8%' : 'Surrender Value @8%'}</th>
+                <th style="padding: 3px 2px; border: 1px solid #94a3b8; background: #92400e;">${isHi ? 'मृत्यु लाभ @8%' : 'Death Benefit @8%'}</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${d.yearRows.map((r, idx) => {
+                const isLast = (r.year === d.term);
+                return `
+                  <tr style="background: ${isLast ? '#fef3c7' : (idx % 2 === 1 ? '#f8fafc' : '#ffffff')}; font-weight: ${isLast ? '900' : 'normal'};">
+                    <td style="padding: 2.5px 2px; border: 1px solid #cbd5e1; text-align: center; font-weight: 700;">${r.year} / ${r.age}</td>
+                    <td style="padding: 2.5px 2px; border: 1px solid #cbd5e1;">${r.premium > 0 ? '₹' + r.premium.toLocaleString('en-IN') : '0'}</td>
+                    <td style="padding: 2.5px 2px; border: 1px solid #cbd5e1; font-weight: 700;">₹${r.cumulativePaid.toLocaleString('en-IN')}</td>
+                    <td style="padding: 2.5px 2px; border: 1px solid #cbd5e1; color: #1e3a8a; font-weight: 700;">₹${r.fund4.toLocaleString('en-IN')}</td>
+                    <td style="padding: 2.5px 2px; border: 1px solid #cbd5e1; color: #475569;">₹${r.surrender4.toLocaleString('en-IN')}</td>
+                    <td style="padding: 2.5px 2px; border: 1px solid #cbd5e1; color: #1e40af;">₹${r.deathBenefit4.toLocaleString('en-IN')}</td>
+                    <td style="padding: 2.5px 2px; border: 1px solid #cbd5e1; background: ${isLast ? '#fde68a' : 'transparent'}; color: #78350f; font-weight: 900;">₹${r.fund8.toLocaleString('en-IN')}</td>
+                    <td style="padding: 2.5px 2px; border: 1px solid #cbd5e1; color: #475569;">₹${r.surrender8.toLocaleString('en-IN')}</td>
+                    <td style="padding: 2.5px 2px; border: 1px solid #cbd5e1; color: #92400e; font-weight: 700;">₹${r.deathBenefit8.toLocaleString('en-IN')}</td>
+                  </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+          ${d.scheme.id === 'new_pension_plus' ? `
+          <div style="margin-top: 6px; background: #ecfdf5; border: 1px solid #6ee7b7; border-radius: 6px; padding: 6px 10px; font-size: 9px; color: #065f46; display: flex; justify-content: space-between; font-weight: 800;">
+            <span>${isHi ? 'वेस्टिंग पर अनुमानित वार्षिक पेंशन (@4% फंड पर)' : 'Est. Annual Annuity at Vesting (@4% FV)'}: ₹ ${d.vestingAnnuity4.toLocaleString('en-IN')}/${isHi ? 'वर्ष' : 'yr'}</span>
+            <span>${isHi ? 'वेस्टिंग पर अनुमानित वार्षिक पेंशन (@8% फंड पर)' : 'Est. Annual Annuity at Vesting (@8% FV)'}: ₹ ${d.vestingAnnuity8.toLocaleString('en-IN')}/${isHi ? 'वर्ष' : 'yr'}</span>
+          </div>` : ''}`;
+      } else if (d.scheme.licFormat === 'nonpar') {
+        // OFFICIAL LIC NON-PAR GUARANTEED TABLE (770, 771, 883, 890, 912, 774, 863)
+        const showIncomeCol = d.scheme.isBimaPlatinum || d.scheme.isJeevanUtsav || d.scheme.isJeevanUtsavSp || d.scheme.isDhanRekha;
+        tableHtml = `
+          <table style="width: 100%; border-collapse: collapse; font-size: 8px; text-align: right; border: 1px solid #94a3b8;">
+            <thead>
+              <tr style="background: #001A33; color: #FFAE00; font-weight: 900; text-align: center;">
+                <th colspan="3" style="padding: 3.5px 2px; border: 1px solid #94a3b8;">${isHi ? 'पॉलिसी एवं प्रीमियम विवरण' : 'Policy & Premium'}</th>
+                <th colspan="${showIncomeCol ? 5 : 4}" style="padding: 3.5px 2px; border: 1px solid #94a3b8; background: #064e3b; color: #a7f3d0;">${isHi ? 'गारंटीड लाभ (Guaranteed Benefits)' : 'Guaranteed Benefits'}</th>
+                <th colspan="2" style="padding: 3.5px 2px; border: 1px solid #94a3b8; background: #78350f; color: #fde68a;">${isHi ? 'नॉन-गारंटीड लाभ (Non-Guaranteed)' : 'Non-Guaranteed Benefits'}</th>
+              </tr>
+              <tr style="background: #002B49; color: #ffffff; font-weight: bold; text-align: center;">
+                <th style="padding: 3px 2px; border: 1px solid #94a3b8;">${isHi ? 'वर्ष / उम्र' : 'Yr / Age'}</th>
+                <th style="padding: 3px 2px; border: 1px solid #94a3b8;">${isHi ? 'प्रीमियम' : 'Premium'}</th>
+                <th style="padding: 3px 2px; border: 1px solid #94a3b8;">${isHi ? 'कुल जमा' : 'Cumul. Paid'}</th>
+                <th style="padding: 3px 2px; border: 1px solid #94a3b8; background: #065f46;">${isHi ? 'गारंटीड एडिशन (GA)' : 'Guaranteed Addition'}</th>
+                ${showIncomeCol ? `<th style="padding: 3px 2px; border: 1px solid #94a3b8; background: #065f46;">${isHi ? 'नियमित / बूस्टर आय' : 'Regular / Booster Income'}</th>` : ''}
+                <th style="padding: 3px 2px; border: 1px solid #94a3b8; background: #065f46;">${isHi ? 'गारंटीड परिपक्वता' : 'Maturity Benefit'}</th>
+                <th style="padding: 3px 2px; border: 1px solid #94a3b8; background: #065f46;">${isHi ? 'गारंटीड मृत्यु लाभ' : 'Death Benefit'}</th>
+                <th style="padding: 3px 2px; border: 1px solid #94a3b8; background: #065f46;">${isHi ? 'गारंटीड सरेंडर (GSV)' : 'Guaranteed Surrender (GSV)'}</th>
+                <th style="padding: 3px 2px; border: 1px solid #94a3b8; background: #92400e;">${isHi ? 'स्पेशल सरेंडर (SSV)' : 'Special Surrender (SSV)'}</th>
+                <th style="padding: 3px 2px; border: 1px solid #94a3b8; background: #92400e;">${isHi ? 'देय सरेंडर / लोन' : 'Surrender / Loan'}</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${d.yearRows.map((r, idx) => {
+                const isLast = (r.year === d.term);
+                const hasInc = r.guaranteedSurvival > 0;
+                return `
+                  <tr style="background: ${isLast ? '#fef3c7' : (hasInc ? '#f0fdf4' : (idx % 2 === 1 ? '#f8fafc' : '#ffffff'))}; font-weight: ${isLast ? '900' : 'normal'};">
+                    <td style="padding: 2.5px 2px; border: 1px solid #cbd5e1; text-align: center; font-weight: 700;">${r.year} / ${r.age}</td>
+                    <td style="padding: 2.5px 2px; border: 1px solid #cbd5e1;">${r.premium > 0 ? '₹' + r.premium.toLocaleString('en-IN') : '0'}</td>
+                    <td style="padding: 2.5px 2px; border: 1px solid #cbd5e1; font-weight: 700;">₹${r.cumulativePaid.toLocaleString('en-IN')}</td>
+                    <td style="padding: 2.5px 2px; border: 1px solid #cbd5e1; color: #065f46;">₹${r.guaranteedAddition.toLocaleString('en-IN')}</td>
+                    ${showIncomeCol ? `<td style="padding: 2.5px 2px; border: 1px solid #cbd5e1; color: ${hasInc ? '#047857' : '#94a3b8'}; font-weight: ${hasInc ? '900' : 'normal'};">${hasInc ? '₹' + r.guaranteedSurvival.toLocaleString('en-IN') : '0'}</td>` : ''}
+                    <td style="padding: 2.5px 2px; border: 1px solid #cbd5e1; background: ${r.guaranteedMaturity > 0 ? '#fde68a' : 'transparent'}; color: ${r.guaranteedMaturity > 0 ? '#065f46' : '#94a3b8'}; font-weight: ${r.guaranteedMaturity > 0 ? '900' : 'normal'};">${r.guaranteedMaturity > 0 ? '₹' + r.guaranteedMaturity.toLocaleString('en-IN') : '0'}</td>
+                    <td style="padding: 2.5px 2px; border: 1px solid #cbd5e1; color: #065f46; font-weight: 700;">₹${r.guaranteedDeath.toLocaleString('en-IN')}</td>
+                    <td style="padding: 2.5px 2px; border: 1px solid #cbd5e1; color: #475569;">${r.gsv > 0 ? '₹' + r.gsv.toLocaleString('en-IN') : '0'}</td>
+                    <td style="padding: 2.5px 2px; border: 1px solid #cbd5e1; color: #92400e;">${r.ssv > 0 ? '₹' + r.ssv.toLocaleString('en-IN') : '0'}</td>
+                    <td style="padding: 2.5px 2px; border: 1px solid #cbd5e1; font-weight: 700; color: #78350f;">${r.surrenderValue > 0 ? '₹' + r.surrenderValue.toLocaleString('en-IN') + (r.loanValue > 0 ? ' / ₹' + r.loanValue.toLocaleString('en-IN') : '') : '0'}</td>
+                  </tr>`;
+              }).join('')}
+            </tbody>
+          </table>`;
+      } else {
+        // OFFICIAL LIC PAR TABLE (714, 715, 717, 720, 721, 733, 736, 745, 748, 905) + TERM/ANNUITY
+        const isLakshya = !!d.scheme.isJeevanLakshya;
+        const showSB = !!d.scheme.hasSurvivalCol;
+        tableHtml = `
+          <table style="width: 100%; border-collapse: collapse; font-size: 7.4px; text-align: right; border: 1px solid #94a3b8;">
+            <thead>
+              <tr style="background: #001A33; color: #FFAE00; font-weight: 900; text-align: center;">
+                <th colspan="3" style="padding: 3px 2px; border: 1px solid #94a3b8;">${isHi ? 'पॉलिसी एवं प्रीमियम विवरण' : 'Policy & Premium'}</th>
+                <th colspan="${(showSB || isLakshya) ? 4 : 3}" style="padding: 3px 2px; border: 1px solid #94a3b8; background: #064e3b; color: #a7f3d0;">${isHi ? 'गारंटीड लाभ (Guaranteed Benefits)' : 'Guaranteed Benefits'}</th>
+                <th colspan="2" style="padding: 3px 2px; border: 1px solid #94a3b8; background: #1e3a8a; color: #bfdbfe;">${isHi ? 'नॉन-गारंटीड लाभ @ 4% p.a. (FAB/LA सहित)' : 'Non-Guaranteed @ 4% p.a. (incl. FAB/LA)'}</th>
+                <th colspan="3" style="padding: 3px 2px; border: 1px solid #94a3b8; background: #78350f; color: #fde68a;">${isHi ? 'नॉन-गारंटीड लाभ @ 8% p.a. (FAB/LA सहित)' : 'Non-Guaranteed @ 8% p.a. (incl. FAB/LA)'}</th>
+              </tr>
+              <tr style="background: #002B49; color: #ffffff; font-weight: bold; text-align: center;">
+                <th style="padding: 3px 2px; border: 1px solid #94a3b8;">${isHi ? 'वर्ष / उम्र' : 'Yr / Age'}</th>
+                <th style="padding: 3px 2px; border: 1px solid #94a3b8;">${isHi ? 'प्रीमियम' : 'Prem.'}</th>
+                <th style="padding: 3px 2px; border: 1px solid #94a3b8;">${isHi ? 'कुल जमा' : 'Cumul. Paid'}</th>
+                <th style="padding: 3px 2px; border: 1px solid #94a3b8; background: #065f46;">${isHi ? 'गारंटीड सरेंडर (GSV)' : 'GSV'}</th>
+                ${showSB ? `<th style="padding: 3px 2px; border: 1px solid #94a3b8; background: #065f46;">${isHi ? 'मनी-बैक / सर्वाइवल' : 'Survival Benefit'}</th>` : ''}
+                ${isLakshya ? `<th style="padding: 3px 2px; border: 1px solid #94a3b8; background: #065f46;">${isHi ? 'मृत्यु आय लाभ (10%/वर्ष)' : 'Income Benefit (10%/yr)'}</th>` : ''}
+                <th style="padding: 3px 2px; border: 1px solid #94a3b8; background: #065f46;">${isHi ? 'गारंटीड मृत्यु लाभ' : 'Guaranteed Death'}</th>
+                <th style="padding: 3px 2px; border: 1px solid #94a3b8; background: #065f46;">${isHi ? 'गारंटीड परिपक्वता' : 'Guaranteed Mat.'}</th>
+                <th style="padding: 3px 2px; border: 1px solid #94a3b8; background: #1d4ed8;">${isHi ? 'मृत्यु लाभ (FAB सहित) @4%' : 'Death (incl. FAB) @4%'}</th>
+                <th style="padding: 3px 2px; border: 1px solid #94a3b8; background: #1d4ed8;">${isHi ? 'परिपक्वता लाभ (FAB सहित) @4%' : 'Maturity (incl. FAB) @4%'}</th>
+                <th style="padding: 3px 2px; border: 1px solid #94a3b8; background: #92400e;">${isHi ? 'मृत्यु लाभ (FAB सहित) @8%' : 'Death (incl. FAB) @8%'}</th>
+                <th style="padding: 3px 2px; border: 1px solid #94a3b8; background: #92400e;">${isHi ? 'परिपक्वता लाभ (FAB सहित) @8%' : 'Maturity (incl. FAB) @8%'}</th>
+                <th style="padding: 3px 2px; border: 1px solid #94a3b8; background: #92400e;">${isHi ? 'सरेंडर / लोन @8%' : 'Surrender / Loan @8%'}</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${d.yearRows.map((r, idx) => {
+                const isLast = (r.year === d.term);
+                const isPostMat = !!r.isPostMaturityRow;
+                const hasSB = r.guaranteedSurvival > 0;
+                return `
+                  <tr style="background: ${isPostMat ? '#eff6ff' : (isLast ? '#fef3c7' : (hasSB ? '#f0fdf4' : (idx % 2 === 1 ? '#f8fafc' : '#ffffff')))}; font-weight: ${(isLast || isPostMat) ? '900' : 'normal'};">
+                    <td style="padding: 2.5px 2px; border: 1px solid #cbd5e1; text-align: center; font-weight: 700;">${r.year} / ${r.age}</td>
+                    <td style="padding: 2.5px 2px; border: 1px solid #cbd5e1; color: ${r.premium > 0 ? '#0f172a' : '#94a3b8'};">${r.premium > 0 ? '₹' + r.premium.toLocaleString('en-IN') : 'NIL'}</td>
+                    <td style="padding: 2.5px 2px; border: 1px solid #cbd5e1; font-weight: 700;">₹${r.cumulativePaid.toLocaleString('en-IN')}</td>
+                    <td style="padding: 2.5px 2px; border: 1px solid #cbd5e1; color: ${r.gsv > 0 ? '#065f46' : '#94a3b8'};">${r.gsv > 0 ? '₹' + r.gsv.toLocaleString('en-IN') : '0'}</td>
+                    ${showSB ? `<td style="padding: 2.5px 2px; border: 1px solid #cbd5e1; color: ${hasSB ? '#047857' : '#94a3b8'}; font-weight: ${hasSB ? '900' : 'normal'};">${hasSB ? '₹' + r.guaranteedSurvival.toLocaleString('en-IN') : '0'}</td>` : ''}
+                    ${isLakshya ? `<td style="padding: 2.5px 2px; border: 1px solid #cbd5e1; color: #065f46;">₹${r.lakshyaIncomeBenefit.toLocaleString('en-IN')}</td>` : ''}
+                    <td style="padding: 2.5px 2px; border: 1px solid #cbd5e1; color: #065f46; font-weight: 700;">${r.guaranteedDeath > 0 ? '₹' + r.guaranteedDeath.toLocaleString('en-IN') : 'N/A'}</td>
+                    <td style="padding: 2.5px 2px; border: 1px solid #cbd5e1; color: ${r.guaranteedMaturity > 0 ? '#047857' : '#94a3b8'}; font-weight: ${r.guaranteedMaturity > 0 ? '900' : 'normal'};">${r.guaranteedMaturity > 0 ? '₹' + r.guaranteedMaturity.toLocaleString('en-IN') : '0'}</td>
+                    <td style="padding: 2.5px 2px; border: 1px solid #cbd5e1; color: #1e40af;">${r.deathBenefit4 > 0 ? '₹' + r.deathBenefit4.toLocaleString('en-IN') : 'N/A'}</td>
+                    <td style="padding: 2.5px 2px; border: 1px solid #cbd5e1; color: ${r.maturityBenefit4 > 0 ? '#1e3a8a' : '#94a3b8'}; font-weight: ${r.maturityBenefit4 > 0 ? '900' : 'normal'};">${r.maturityBenefit4 > 0 ? '₹' + r.maturityBenefit4.toLocaleString('en-IN') : '0'}</td>
+                    <td style="padding: 2.5px 2px; border: 1px solid #cbd5e1; color: #92400e; font-weight: 700;">${r.deathBenefit8 > 0 ? '₹' + r.deathBenefit8.toLocaleString('en-IN') : 'N/A'}</td>
+                    <td style="padding: 2.5px 2px; border: 1px solid #cbd5e1; background: ${isLast ? '#fde68a' : 'transparent'}; color: ${r.maturityBenefit8 > 0 ? '#78350f' : '#94a3b8'}; font-weight: ${r.maturityBenefit8 > 0 ? '900' : 'normal'};">${r.maturityBenefit8 > 0 ? '₹' + r.maturityBenefit8.toLocaleString('en-IN') : '0'}</td>
+                    <td style="padding: 2.5px 2px; border: 1px solid #cbd5e1; color: #475569;">${r.surrenderValue > 0 ? '₹' + r.surrenderValue.toLocaleString('en-IN') + (r.loanValue > 0 ? ' / ₹' + r.loanValue.toLocaleString('en-IN') : '') : 'N/A'}</td>
+                  </tr>`;
+              }).join('')}
+            </tbody>
+          </table>`;
+      }
 
       document.getElementById('quotationPrintableTarget').innerHTML = `
-        <div style="width: 100%; color: #0f172a; font-family: 'Inter', sans-serif;">
+        <div style="width: 100%; color: #0f172a; font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;">
           <div style="border-bottom: 2px solid #002B49; padding-bottom: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;">
             <div style="display: flex; align-items: center; gap: 10px;">
-              <img src="logo.png" onerror="this.style.display='none';" style="height: 48px; width: auto; object-fit: contain;" alt="KDS INSURANCE" />
+              <img src="logo.png" onerror="this.style.display='none';" style="height: 46px; width: auto; object-fit: contain;" alt="KDS INSURANCE" />
               <div>
-                <h1 style="font-size: 15px; font-weight: 900; color: #002B49; margin: 0; line-height: 1.1;">
-                  KDS INSURANCE CONSULTANCY & CSC SERVICES
-                </h1>
-                <p style="font-size: 9.5px; font-weight: 700; color: #00558F; margin: 1px 0 0 0;">
-                  Authorized Insurance Advisory Services (Manoher Singh)
-                </p>
-                <p style="font-size: 8.5px; color: #475569; margin: 2px 0 0 0;">
-                  BASEMENT HALL MR COMPLEX, MALWARA, near POLICE CHOWKI, RANIWARA, Malwara, Rajasthan 343039
-                </p>
+                <h1 style="font-size: 14.5px; font-weight: 900; color: #002B49; margin: 0; line-height: 1.1;">KDS INSURANCE CONSULTANCY & CSC SERVICES</h1>
+                <p style="font-size: 9px; font-weight: 700; color: #00558F; margin: 1px 0 0 0;">${isHi ? 'अधिकृत बीमा परामर्श सेवाएं (मनोहर सिंह)' : 'Authorized Insurance Advisory Services (Manoher Singh)'}</p>
+                <p style="font-size: 8px; color: #475569; margin: 2px 0 0 0;">BASEMENT HALL MR COMPLEX, MALWARA, near POLICE CHOWKI, RANIWARA, Malwara, Rajasthan 343039</p>
               </div>
             </div>
-
             <div style="text-align: right;">
-              <span style="background: #FFAE00; color: #002B49; font-weight: 900; font-size: 9.5px; padding: 2px 6px; border-radius: 3px; display: inline-block;">
-                ${isHi ? 'पॉलिसी बेनिफिट इलस्ट्रेशन (ADDB व TR राइडर सहित)' : 'POLICY BENEFIT ILLUSTRATION (WITH RIDERS)'}
+              <span style="background: #FFAE00; color: #002B49; font-weight: 900; font-size: 9px; padding: 2px 6px; border-radius: 3px; display: inline-block;">
+                ${isHi ? 'पॉलिसी बेनिफिट इलस्ट्रेशन (गारंटीड व नॉन-गारंटीड)' : 'POLICY BENEFIT ILLUSTRATION (GUARANTEED & NON-GUARANTEED)'}
               </span>
-              <p style="font-size: 10px; font-weight: 800; color: #002B49; margin: 3px 0 0 0;">Agent: MANOHER SINGH</p>
-              <p style="font-size: 10px; font-weight: 800; color: #00558F; margin: 1px 0 0 0;">Mo: 8440096343</p>
-              <p id="licPrintPdfQuoteNo" style="font-size: 10px; font-weight: 900; color: #002B49; font-family: monospace; margin: 2px 0 0 0; display: ${window.activeSavedQuoteNo ? 'block' : 'none'};">Quote No: ${window.activeSavedQuoteNo || ''}</p>
-              <p style="font-size: 8.5px; color: #64748b; margin: 1px 0 0 0;">Date: ${dateStr}</p>
+              <p style="font-size: 9.5px; font-weight: 800; color: #002B49; margin: 3px 0 0 0;">${isHi ? 'एजेंट' : 'Agent'}: MANOHER SINGH | Mo: 8440096343</p>
+              <p id="licPrintPdfQuoteNo" style="font-size: 9.5px; font-weight: 900; color: #002B49; font-family: monospace; margin: 1px 0 0 0; display: ${window.activeSavedQuoteNo ? 'block' : 'none'};">Quote No: ${window.activeSavedQuoteNo || ''}</p>
+              <p style="font-size: 8px; color: #64748b; margin: 1px 0 0 0;">${isHi ? 'दिनांक' : 'Date'}: ${dateStr}</p>
             </div>
           </div>
 
-          <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 10px; margin-bottom: 10px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; font-size: 10px; line-height: 1.35;">
+          <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 10px; margin-bottom: 8px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; font-size: 9.5px; line-height: 1.35;">
             <div>
               <p style="margin: 1px 0;"><strong>${isHi ? 'ग्राहक का नाम' : 'Client Name'}:</strong> ${custName}</p>
-              <p style="margin: 1px 0;"><strong>${isHi ? 'मोबाइल नंबर' : 'Mobile Number'}:</strong> ${custPhone}</p>
-              <p style="margin: 1px 0;"><strong>${isHi ? 'प्रवेश आयु (Age)' : 'Entry Age'}:</strong> ${d.userAge} Years</p>
-              <p style="margin: 1px 0;"><strong>${isHi ? 'मूल बीमाधन' : 'Basic SA'}:</strong> ₹ ${d.sumAssured.toLocaleString('en-IN')}</p>
+              <p style="margin: 1px 0;"><strong>${isHi ? 'मोबाइल नंबर' : 'Mobile'}:</strong> ${custPhone}</p>
+              <p style="margin: 1px 0;"><strong>${isHi ? 'प्रवेश आयु' : 'Entry Age'}:</strong> ${d.userAge} ${isHi ? 'वर्ष' : 'Yrs'}</p>
+              <p style="margin: 1px 0;"><strong>${isHi ? 'मूल बीमाधन' : 'Basic SA'}:</strong> ${d.sumAssured > 0 ? '₹ ' + d.sumAssured.toLocaleString('en-IN') : 'N/A'}</p>
             </div>
             <div>
-              <p style="margin: 1px 0;"><strong>${isHi ? 'प्रस्तावित योजना' : 'Proposed Scheme'}:</strong> <span style="color: #002B49; font-weight: 800;">${d.scheme.company}: ${d.scheme.name}</span></p>
-              <p style="margin: 1px 0;"><strong>${isHi ? 'पॉलिसी / प्रीमियम अवधि' : 'Term / Premium Term'}:</strong> ${d.term} Yrs / <strong>Pay ${d.ppt} Yrs</strong></p>
-              <p style="margin: 1px 0;"><strong>${isHi ? 'प्रीमियम मोड' : 'Payment Mode'}:</strong> ${mode} (₹ ${d.annualBudget.toLocaleString('en-IN')}/Yr)</p>
-              <p style="margin: 1px 0;"><strong>${isHi ? 'कुल जमा (Total Paid)' : 'Total Deposit'}:</strong> ₹ ${d.totalInvestment.toLocaleString('en-IN')}</p>
+              <p style="margin: 1px 0;"><strong>${isHi ? 'योजना' : 'Plan'}:</strong> <span style="color: #002B49; font-weight: 800;">${isHi ? (d.scheme.nameHi || d.scheme.name) : d.scheme.name}</span></p>
+              <p style="margin: 1px 0;"><strong>UIN:</strong> ${d.scheme.uin || d.scheme.planNo}</p>
+              <p style="margin: 1px 0;"><strong>${isHi ? 'अवधि / भुगतान' : 'Term / PPT'}:</strong> ${d.term} / <strong>${d.ppt} ${isHi ? 'वर्ष' : 'Yrs'}</strong></p>
+              <p style="margin: 1px 0;"><strong>${isHi ? 'कुल जमा' : 'Total Paid'}:</strong> ₹ ${d.totalInvestment.toLocaleString('en-IN')} (${mode})</p>
             </div>
             <div>
               <p style="margin: 1px 0;"><strong>ADDB Rider:</strong> ${d.addbCover > 0 ? '₹ ' + d.addbCover.toLocaleString('en-IN') : 'N/A'}</p>
               <p style="margin: 1px 0;"><strong>Term Rider (TR):</strong> ${d.trCover > 0 ? '₹ ' + d.trCover.toLocaleString('en-IN') : 'N/A'}</p>
-              <p style="margin: 1px 0;"><strong>Critical Illness (CIR):</strong> ${d.cirCover > 0 ? '₹ ' + d.cirCover.toLocaleString('en-IN') : 'N/A'}</p>
-              <p style="margin: 1px 0; color: #047857; font-weight: 800;">
-                <strong>${isHi ? 'अनुमानित रिटर्न / बेनिफिट' : 'Est. Return / Maturity'}:</strong> ${returnHeaderSnippet}
-              </p>
+              <p style="margin: 1px 0;"><strong>CIR Cover:</strong> ${d.cirCover > 0 ? '₹ ' + d.cirCover.toLocaleString('en-IN') : 'N/A'}</p>
+              <p style="margin: 1px 0; color: #047857; font-weight: 800;"><strong>${isHi ? 'अनुमानित लाभ*' : 'Est. Benefit*'}:</strong> ${returnHeaderSnippet}</p>
             </div>
           </div>
 
-          <h3 style="font-size: 10.5px; font-weight: 900; color: #002B49; margin: 0 0 5px 0; text-transform: uppercase;">
-            ${isHi ? `वर्ष 1 से ${d.term} वर्ष तक प्रीमियम, रिस्क कवर, सरेंडर/लोन एवं रिटर्न चार्ट` : `Year 1 to ${d.term} Premium, Risk Cover, Surrender/Loan & Cash Flow Schedule`}
+          <div style="background: #fffbeb; border: 1px solid #fcd34d; border-left: 4px solid #f59e0b; border-radius: 5px; padding: 5px 8px; margin-bottom: 8px; font-size: 8.5px; color: #78350f; line-height: 1.35;">
+            <strong>${isHi ? 'आधिकारिक योजना लाभ:' : 'Official Plan Benefits:'}</strong> ${officialBenefitNote}
+          </div>
+
+          <h3 style="font-size: 9.5px; font-weight: 900; color: #002B49; margin: 0 0 4px 0; text-transform: uppercase;">
+            ${isHi ? `वर्ष 1 से ${d.term} वर्ष तक पॉलिसी लाभ विवरण तालिका (आधिकारिक एलआईसी / आईआरडीएआई मानक)` : `Year 1 to ${d.term} Official Policy Benefit Illustration Table (LIC / IRDAI Standard)`}
           </h3>
 
-          <div style="width: 100%; margin-bottom: 10px;">
-            <table style="width: 100%; border-collapse: collapse; font-size: 8.5px; text-align: right; border: 1px solid #94a3b8;">
-              <thead>
-                <tr style="background: #002B49; color: #ffffff; font-weight: bold; text-align: center;">
-                  <th style="padding: 4px 2px; border: 1px solid #94a3b8;">${isHi ? 'वर्ष' : 'Year'}</th>
-                  <th style="padding: 4px 2px; border: 1px solid #94a3b8;">${isHi ? 'उम्र' : 'Age'}</th>
-                  <th style="padding: 4px 2px; border: 1px solid #94a3b8;">${isHi ? 'सालाना प्रीमियम' : 'Premium'}</th>
-                  <th style="padding: 4px 2px; border: 1px solid #94a3b8;">${isHi ? 'कुल जमा' : 'Total Paid'}</th>
-                  <th style="padding: 4px 2px; border: 1px solid #94a3b8;">${isHi ? 'नॉर्मल + TR' : 'Normal Cover'}</th>
-                  <th style="padding: 4px 2px; border: 1px solid #94a3b8;">${isHi ? 'एक्सीडेंटल + ADDB' : 'Accidental'}</th>
-                  <th style="padding: 4px 2px; border: 1px solid #94a3b8;">${isHi ? 'सरेंडर वैल्यू' : 'Surrender'}</th>
-                  <th style="padding: 4px 2px; border: 1px solid #94a3b8;">${isHi ? 'लोन पात्रता' : 'Loan Value'}</th>
-                  <th style="padding: 4px 2px; border: 1px solid #94a3b8; background: #003e6b;">${isHi ? 'रिटर्न / इनफ्लो*' : 'Inflow*'}</th>
-                  <th style="padding: 4px 2px; border: 1px solid #94a3b8;">IRDAI @4%</th>
-                  <th style="padding: 4px 2px; border: 1px solid #94a3b8;">IRDAI @8%</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${d.yearRows.map((r, idx) => {
-                  const isBg = (idx % 2 === 1);
-                  const isLast = (r.year === d.term);
-                  return `
-                    <tr style="background: ${isLast ? '#fef3c7' : (isBg ? '#f8fafc' : '#ffffff')}; font-weight: ${isLast ? '900' : 'normal'};">
-                      <td style="padding: 3px 2px; border: 1px solid #cbd5e1; text-align: center;">${r.year}</td>
-                      <td style="padding: 3px 2px; border: 1px solid #cbd5e1; text-align: center;">${r.age}</td>
-                      <td style="padding: 3px 2px; border: 1px solid #cbd5e1; color: ${r.premium > 0 ? '#0f172a' : '#94a3b8'};">
-                        ${r.premium > 0 ? '₹ ' + r.premium.toLocaleString('en-IN') : 'NIL'}
-                      </td>
-                      <td style="padding: 3px 2px; border: 1px solid #cbd5e1; font-weight: 700;">₹ ${r.cumulativePaid.toLocaleString('en-IN')}</td>
-                      <td style="padding: 3px 2px; border: 1px solid #cbd5e1;">₹ ${r.normalCover.toLocaleString('en-IN')}</td>
-                      <td style="padding: 3px 2px; border: 1px solid #cbd5e1; color: #b45309; font-weight: bold;">₹ ${r.accidentalCover.toLocaleString('en-IN')}</td>
-                      <td style="padding: 3px 2px; border: 1px solid #cbd5e1; color: ${r.surrenderValue > 0 ? '#475569' : '#94a3b8'};">
-                        ${r.surrenderValue > 0 ? '₹ ' + r.surrenderValue.toLocaleString('en-IN') : '-'}
-                      </td>
-                      <td style="padding: 3px 2px; border: 1px solid #cbd5e1; color: ${r.loanValue > 0 ? '#0369a1' : '#94a3b8'};">
-                        ${r.loanValue > 0 ? '₹ ' + r.loanValue.toLocaleString('en-IN') : '-'}
-                      </td>
-                      <td style="padding: 3px 2px; border: 1px solid #94a3b8; text-align: right; background: ${isLast ? '#fde68a' : (r.cashInflow > 0 ? '#dcfce7' : 'transparent')}; color: ${r.cashInflow > 0 ? '#166534' : '#64748b'}; font-weight: ${r.cashInflow > 0 ? '900' : 'normal'};">
-                        ${r.cashInflow > 0 ? '₹ ' + r.cashInflow.toLocaleString('en-IN') : '-'}
-                      </td>
-                      <td style="padding: 3px 2px; border: 1px solid #cbd5e1; color: #475569;">₹ ${r.irdai4Return.toLocaleString('en-IN')}</td>
-                      <td style="padding: 3px 2px; border: 1px solid #cbd5e1; font-weight: bold; color: #002B49;">₹ ${r.irdai8Return.toLocaleString('en-IN')}</td>
-                    </tr>
-                  `;
-                }).join('')}
-              </tbody>
-            </table>
+          <div style="width: 100%; margin-bottom: 8px;">
+            ${tableHtml}
           </div>
 
-          <div style="background: #002B49; color: #ffffff; border-radius: 6px; padding: 8px 12px; border-left: 4px solid #FFAE00; margin-top: 6px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px;">
-              <div>
-                <h4 style="margin: 0; font-size: 11px; font-weight: 900; color: #FFAE00;">
-                  ${isHi ? 'बीमा परामर्श एवं सहायता हेतु संपर्क करें' : 'FOR INSURANCE ASSISTANCE & ENQUIRY'}
-                </h4>
-                <p style="margin: 1px 0 0 0; font-size: 9.5px; color: #e2e8f0;">
-                  Authorized Insurance Agent: <strong>MANOHER SINGH</strong> | Mo: <strong>8440096343</strong>
-                </p>
-                <p style="margin: 1px 0 0 0; font-size: 9px; color: #cbd5e1;">
-                  BASEMENT HALL MR COMPLEX, MALWARA, near POLICE CHOWKI, RANIWARA, Malwara, Rajasthan 343039
-                </p>
-              </div>
-            </div>
+          <div style="background: #002B49; color: #ffffff; border-radius: 6px; padding: 7px 12px; border-left: 4px solid #FFAE00; margin-top: 4px;">
+            <h4 style="margin: 0; font-size: 10.5px; font-weight: 900; color: #FFAE00;">${isHi ? 'बीमा परामर्श एवं सहायता हेतु संपर्क करें' : 'FOR INSURANCE ASSISTANCE & ENQUIRY'}</h4>
+            <p style="margin: 1px 0 0 0; font-size: 9px; color: #e2e8f0;">${isHi ? 'अधिकृत बीमा सलाहकार' : 'Authorized Insurance Advisor'}: <strong>MANOHER SINGH</strong> | Mo: <strong>8440096343</strong> | BASEMENT HALL MR COMPLEX, MALWARA, RANIWARA (RAJ.) 343039</p>
           </div>
 
-          <p style="font-size: 7.5px; color: #64748b; text-align: center; margin: 6px 0 0 0; line-height: 1.2;">
-            *Statutory Disclaimer: This illustration is prepared by an authorized insurance agent for guidance. Non-guaranteed projection values (at 4% & 8%) conform to standard IRDAI guidelines and are subject to future bonus declarations.
+          <p style="font-size: 7px; color: #64748b; text-align: center; margin: 5px 0 0 0; line-height: 1.25;">
+            ${isHi ? '*आईआरडीएआई वैधानिक सूचना: 4% और 8% वार्षिक पर दर्शाए गए नॉन-गारंटीड लाभ केवल उदाहरण के लिए हैं और गारंटीड नहीं हैं। सरेंडर वैल्यू आईआरडीएआई मास्टर सर्कुलर (12 जून 2024) के अनुसार GSV और SSV में से अधिक के बराबर होती है। कुल मृत्यु लाभ कभी भी कुल जमा प्रीमियम के 105% से कम नहीं होगा।' : '*IRDAI Statutory Note: Non-guaranteed benefits shown at 4% p.a. and 8% p.a. are illustrative only and not guaranteed. Surrender value is higher of GSV and SSV per IRDAI Master Circular (12 June 2024). Total death benefit shall never be less than 105% of total premiums paid.'}
           </p>
         </div>
       `;
