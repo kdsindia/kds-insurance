@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KDS Insurance - 1-Click AI Poster Studio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;800&family=Noto+Sans+Devanagari:wght@600;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
+      background-color: #f4f6f9;
+      margin: 0;
+      padding: 20px;
+      color: #001A33;
+    }
+    .header {
+      background: #001A33;
+      color: white;
+      padding: 20px;
+      border-radius: 12px;
+      text-align: center;
+      margin-bottom: 25px;
+      border-bottom: 4px solid #FFAE00;
+    }
+    .header h1 { margin: 0; color: #FFAE00; font-size: 24px; }
+    .header p { margin: 5px 0 0; font-size: 14px; color: #FFF9E6; }
+    .controls {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+    .btn-gen {
+      background: #FFAE00;
+      color: #001A33;
+      border: none;
+      padding: 14px 30px;
+      font-size: 18px;
+      font-weight: 800;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .btn-gen:hover { background: #E69500; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 25px;
+      max-width: 1400px;
+      margin: auto;
+    }
+    .card {
+      background: white;
+      padding: 15px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+      text-align: center;
+    }
+    .card h3 { margin: 0 0 10px; color: #002B49; font-size: 16px; }
+    canvas {
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+    }
+    .btn-dl {
+      display: inline-block;
+      margin-top: 12px;
+      background: #002B49;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      width: 100%;
+    }
+    .btn-dl:hover { background: #00558F; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>KDS INSURANCE SERVICES - AI POSTER STUDIO</h1>
+    <p>Manoher Singh • Malwara, Raniwara | Mob: 097838 11887</p>
+  </div>
+
+  <div class="controls">
+    <button class="btn-gen" onclick="generateAllPosters()">⚡ Naye 5 AI Posters Generate Karein</button>
+  </div>
+
+  <div class="grid" id="posterGrid"></div>
+
+  <script>
+    // Index page se aaya hua data load karein
+    const defaultData = {
+      planName: "LIC Jeevan Labh (Plan 936)",
+      age: "30 Years",
+      term: "25 Years",
+      ppt: "16 Years",
+      sumAssured: "₹ 10,00,000",
+      premium: "₹ 46,500 / Year",
+      maturity: "₹ 26,25,000"
+    };
+    const chartData = JSON.parse(localStorage.getItem('kds_poster_data')) || defaultData;
+
+    // 5 Alag-Alag Free AI Models & Themes (Pollinations AI)
+    const aiStyles = [
+      {
+        title: "1. Happy Indian Family (Flux AI)",
+        model: "flux",
+        prompt: "happy smiling Indian middle class family parents and child in front of a modern house, warm golden sunlight, soft blurred background, professional financial advertisement photography, high quality"
+      },
+      {
+        title: "2. Child Higher Education (Turbo AI)",
+        model: "turbo",
+        prompt: "proud Indian parents with young child holding books and graduation cap dream, bright optimistic background, clean corporate navy and gold color tone, soft lighting"
+      },
+      {
+        title: "3. Wealth & Gold Growth (Flux-Realism)",
+        model: "flux-realism",
+        prompt: "growing golden plant sprouting from coins and savings jar, secure financial future concept, warm cream and royal blue background, minimal luxury aesthetic"
+      },
+      {
+        title: "4. Retirement Peace (Any-Dark / Classic)",
+        model: "flux",
+        prompt: "happy senior Indian couple relaxing in a peaceful green garden, stress free retirement life, warm morning light, cinematic photography, clean background"
+      },
+      {
+        title: "5. Modern Digital Seva (3D Render AI)",
+        model: "flux-3d",
+        prompt: "3D glossy golden shield protecting a family home and umbrella, deep navy blue background, financial security icon, modern fintech poster style"
+      }
+    ];
+
+    function generateAllPosters() {
+      const grid = document.getElementById('posterGrid');
+      grid.innerHTML = '';
+
+      aiStyles.forEach((style, index) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <h3>${style.title}</h3>
+          <canvas id="canvas_${index}" width="800" height="1000"></canvas>
+          <button class="btn-dl" onclick="downloadPoster(${index})">⬇️ Download Poster (HD)</button>
+        `;
+        grid.appendChild(card);
+
+        drawPoster(index, style);
+      });
+    }
+
+    function drawPoster(index, style) {
+      const canvas = document.getElementById(`canvas_${index}`);
+      const ctx = canvas.getContext('2d');
+
+      // Loading screen dikhayein
+      ctx.fillStyle = "#001A33";
+      ctx.fillRect(0, 0, 800, 1000);
+      ctx.fillStyle = "#FFAE00";
+      ctx.font = "bold 28px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("AI Background Ban Raha Hai...", 400, 500);
+
+      // Free AI Image URL (Har baar naya seed)
+      const seed = Math.floor(Math.random() * 100000);
+      const aiImageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(style.prompt)}?width=800&height=500&model=${style.model}&seed=${seed}&nologo=true`;
+
+      const bgImg = new Image();
+      bgImg.crossOrigin = "Anonymous";
+      bgImg.src = aiImageUrl;
+
+      bgImg.onload = function() {
+        renderFinalLayout(ctx, bgImg);
+      };
+
+      bgImg.onerror = function() {
+        // Agar kisi wajah se AI slow ho toh fallback gradient
+        renderFinalLayout(ctx, null);
+      };
+    }
+
+    function renderFinalLayout(ctx, bgImg) {
+      // 1. Top Header Bar (Navy Blue)
+      ctx.fillStyle = "#001A33";
+      ctx.fillRect(0, 0, 800, 130);
+
+      // Gold Accent Line
+      ctx.fillStyle = "#FFAE00";
+      ctx.fillRect(0, 130, 800, 8);
+
+      // Brand Text
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "800 34px Inter, sans-serif";
+      ctx.fillText("KDS INSURANCE SERVICES", 35, 62);
+
+      ctx.fillStyle = "#FFAE00";
+      ctx.font = "600 20px Inter, sans-serif";
+      ctx.fillText("KDS Insurance Advisory Seva Kendra", 35, 98);
+
+      // 2. AI Generated Visual Area (Middle-Top)
+      if (bgImg) {
+        ctx.drawImage(bgImg, 0, 138, 800, 380);
+      } else {
+        ctx.fillStyle = "#002B49";
+        ctx.fillRect(0, 138, 800, 380);
+      }
+
+      // Dark Gradient Overlay taaki Plan Name chamke
+      const grad = ctx.createLinearGradient(0, 380, 0, 518);
+      grad.addColorStop(0, "rgba(0, 26, 51, 0)");
+      grad.addColorStop(1, "rgba(0, 26, 51, 0.95)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 380, 800, 138);
+
+      // Plan Title Banner
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#FFAE00";
+      ctx.font = "800 32px Inter, sans-serif";
+      ctx.fillText(chartData.planName.toUpperCase(), 400, 495);
+
+      // 3. Benefit Chart Section (Cream Background)
+      ctx.fillStyle = "#FFF9E6";
+      ctx.fillRect(0, 518, 800, 372);
+
+      // Benefit Table Rows
+      const rows = [
+        { label: "Age / Policy Term", value: `${chartData.age} / ${chartData.term}` },
+        { label: "Premium Paying Term", value: chartData.ppt },
+        { label: "Basic Sum Assured", value: chartData.sumAssured },
+        { label: "Approx. Premium", value: chartData.premium },
+        { label: "Total Maturity Benefit", value: chartData.maturity, highlight: true }
+      ];
+
+      let startY = 550;
+      rows.forEach((row) => {
+        ctx.fillStyle = row.highlight ? "#002B49" : "#FFFFFF";
+        ctx.fillRect(50, startY, 700, 56);
+        ctx.strokeStyle = "#E69500";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(50, startY, 700, 56);
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = row.highlight ? "#FFAE00" : "#001A33";
+        ctx.font = "600 22px Inter, sans-serif";
+        ctx.fillText(row.label, 75, startY + 36);
+
+        ctx.textAlign = "right";
+        ctx.fillStyle = row.highlight ? "#FFFFFF" : "#002B49";
+        ctx.font = "800 24px Inter, sans-serif";
+        ctx.fillText(row.value, 725, startY + 36);
+
+        startY += 66;
+      });
+
+      // 4. Footer Contact Bar
+      ctx.fillStyle = "#001A33";
+      ctx.fillRect(0, 890, 800, 110);
+      ctx.fillStyle = "#FFAE00";
+      ctx.fillRect(0, 890, 800, 6);
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "800 26px Inter, sans-serif";
+      ctx.fillText("Manoher Singh  |  Mob: 097838 11887", 400, 940);
+
+      ctx.fillStyle = "#FFAE00";
+      ctx.font = "600 20px Inter, sans-serif";
+      ctx.fillText("Malwara, Raniwara (Jalore)  •  www.kdsinsurance.in", 400, 975);
+    }
+
+    function downloadPoster(index) {
+      const canvas = document.getElementById(`canvas_${index}`);
+      const link = document.createElement('a');
+      link.download = `KDS_Insurance_Poster_${index + 1}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
+    // Page khulte hi automatically 5 posters banana shuru karein
+    window.onload = generateAllPosters;
+  </script>
+</body>
+</html>
