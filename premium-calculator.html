@@ -96,7 +96,7 @@
         आसान बीमा योजना एवं <span class="text-brand-gold">प्रीमियम कैलकुलेटर</span>
       </h1>
       <p class="text-slate-200 text-xs sm:text-sm max-w-2xl mx-auto">
-        अपनी श्रेणी चुनें, विवरण भरें और नीचे <strong>Search Plans</strong> बटन दबाएं — किसी भी प्लान पर क्लिक करके यहीं Mini Window में ऑफिशियल चार्ट प्रिंट या कोटेशन सेव करें।
+        अपनी श्रेणी चुनें, विवरण भरें और नीचे <strong>Search Plans</strong> बटन दबाएं — किसी भी प्लान के प्रिंट या सेव बटन पर क्लिक करने पर यहीं उसका ऑफिशियल कोटेशन खुलेगा।
       </p>
     </div>
   </section>
@@ -175,7 +175,7 @@
         <div class="sm:col-span-1 lg:col-span-2 bg-amber-50/70 border border-amber-200 rounded-2xl p-3.5">
           <div class="flex justify-between text-xs font-bold mb-1">
             <span class="text-amber-950">पैसे भरने की अवधि / Paying Term (PPT)</span>
-            <span class="text-amber-900 font-black">कितने साल भरना है</span>
+            <span class="text-amber-900 font-black">कितने साल भरना है (1 = एकमुश्त)</span>
           </div>
           <input type="number" id="pptInput" min="1" max="50" value="15" class="w-full bg-white border border-amber-300 rounded-xl p-2.5 text-sm font-black text-amber-950" />
         </div>
@@ -316,7 +316,7 @@
 
   </main>
 
-  <!-- MINI WINDOW MODAL (EMBEDS EXACT INDEX.HTML SCHEDULE, PRINT & SAVE QUOTATION) -->
+  <!-- MINI WINDOW MODAL (EMBEDS EXACT INDEX.HTML PRINT TABLE & SAVE QUOTATION) -->
   <div id="indexMiniWindowModal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm hidden flex items-center justify-center p-2 sm:p-4">
     <div class="bg-white rounded-3xl max-w-6xl w-full h-[92vh] flex flex-col shadow-2xl border-2 border-brand-gold overflow-hidden">
       <div class="bg-brand-navy text-white px-4 py-3 flex justify-between items-center border-b border-brand-lightBlue">
@@ -342,7 +342,7 @@
 
       <div class="flex-grow relative bg-slate-100">
         <div id="miniWindowLoader" class="absolute inset-0 flex items-center justify-center bg-white/90 z-10 text-xs font-black text-brand-navy">
-          <i class="fa-solid fa-spinner fa-spin text-brand-gold text-xl mr-2"></i> मुख्य पोर्टल से टेबल व विवरण लोड हो रहा है...
+          <i class="fa-solid fa-spinner fa-spin text-brand-gold text-xl mr-2"></i> मुख्य पोर्टल से कोटेशन व प्रिंट टेबल खुल रही है...
         </div>
         <iframe id="indexMiniIframe" src="about:blank" class="w-full h-full border-0" onload="document.getElementById('miniWindowLoader').classList.add('hidden');"></iframe>
       </div>
@@ -423,6 +423,15 @@
           enforceRules: (term) => (term <= 18 ? { term: 16, ppt: 10 } : (term <= 23 ? { term: 21, ppt: 15 } : { term: 25, ppt: 16 }))
         },
         {
+          id: 'single_premium_endowment', company: 'LIC', planNo: '717',
+          name: "LIC's Single Premium Endowment (717)",
+          tagline: 'One-time Lump Sum Payment + Bonus & FAB + Loan after 1 year.',
+          minSumAssured: 50000, licFormat: 'par', deathCoverFactor: 1.0,
+          bonusRate4: 0.0000, bonusRate8: 0.0370, fabRate8: 0.10,
+          allowedPptOptions: [1], minTerm: 10, maxTerm: 25,
+          enforceRules: (term) => ({ term: Math.max(10, Math.min(25, term || 25)), ppt: 1 })
+        },
+        {
           id: 'new_endowment_plan', company: 'LIC', planNo: '714',
           name: "LIC's New Endowment Plan (714)",
           tagline: 'Regular Pay Par Endowment (12–35 yrs). Classic savings + life cover.',
@@ -497,7 +506,6 @@
       executeCategorySearch(false);
     }
 
-    // Open index.html inside Mini Window Popup (or Full Tab)
     function openInMiniWindow(targetUrl, titleText) {
       const modal = document.getElementById('indexMiniWindowModal');
       const iframe = document.getElementById('indexMiniIframe');
@@ -539,6 +547,7 @@
       }
       const a = Math.max(0, Math.min(80, age || 28));
       const ageLoad = Math.max(0, a - 25) * 0.28;
+      if (scheme.id === 'single_premium_endowment') return Math.max(460, Math.min(790, 506.95 + ((25 - term) * 14.5) + ((a - 30) * 1.5)));
       if (scheme.id === 'new_endowment_plan') return (1000 / term) + 1.085 + ageLoad;
       if (scheme.id === 'jeevan_labh') {
         const base30 = term <= 16 ? 88.84 : (term <= 21 ? 58.51 : 50.125);
@@ -548,20 +557,26 @@
       return (1000 / Math.max(1, ppt)) + 2.50 + ageLoad;
     }
 
-    function checkPlanEligibility(scheme, inputTerm, inputPpt) {
-      if (scheme.allowedCombinations) return scheme.allowedCombinations.some(c => c.term === inputTerm && c.ppt === inputPpt);
+    // Strict check: ensures enforced PPT & Term actually match user's input!
+    function checkPlanEligibility(scheme, inputTerm, inputPpt, userAge) {
+      if (scheme.allowedCombinations) {
+        return scheme.allowedCombinations.some(c => c.term === inputTerm && c.ppt === inputPpt);
+      }
       if (scheme.allowedPptOptions) {
-        return scheme.allowedPptOptions.includes(inputPpt) &&
-               (!scheme.minTerm || inputTerm >= scheme.minTerm) &&
-               (!scheme.maxTerm || inputTerm <= scheme.maxTerm);
+        const pptOk = scheme.allowedPptOptions.includes(inputPpt);
+        const termOk = (!scheme.minTerm || inputTerm >= scheme.minTerm) && (!scheme.maxTerm || inputTerm <= scheme.maxTerm);
+        return pptOk && termOk;
+      }
+      if (scheme.enforceRules) {
+        const enforced = scheme.enforceRules(inputTerm, inputPpt, userAge);
+        return enforced.term === inputTerm && enforced.ppt === inputPpt;
       }
       if (scheme.isFlexible) {
         return (!scheme.minTerm || inputTerm >= scheme.minTerm) &&
                (!scheme.maxTerm || inputTerm <= scheme.maxTerm) &&
                inputPpt <= inputTerm;
       }
-      const enforced = scheme.enforceRules ? scheme.enforceRules(inputTerm, inputPpt) : { term: inputTerm, ppt: inputPpt };
-      return enforced.term === inputTerm && enforced.ppt === inputPpt;
+      return true;
     }
 
     function simulatePlanExact(scheme, userAge, annualBudget, inputTerm, inputPpt, includeAccident) {
@@ -660,8 +675,8 @@
     }
 
     function solveRequiredPremiumForTarget(scheme, userAge, targetReturn, inputTerm, inputPpt, includeAccident) {
-      let low = 1200, high = 10000000;
-      for (let iter = 0; iter < 28; iter++) {
+      let low = 1200, high = 20000000;
+      for (let iter = 0; iter < 30; iter++) {
         const mid = Math.round((low + high) / 2);
         const sim = simulatePlanExact(scheme, userAge, mid, inputTerm, inputPpt, includeAccident);
         if (sim.primaryReturnValue < targetReturn) low = mid + 100;
@@ -671,7 +686,8 @@
       return simulatePlanExact(scheme, userAge, cleanAnnual, inputTerm, inputPpt, includeAccident);
     }
 
-    function getModeInstallment(annualPrem, mode) {
+    function getModeInstallment(annualPrem, mode, ppt) {
+      if (ppt === 1) return { val: Math.round(annualPrem), short: 'Single (एकमुश्त)' };
       if (mode === 'monthly') return { val: Math.round(annualPrem / 12), short: 'Month' };
       if (mode === 'quarterly') return { val: Math.round(annualPrem / 4), short: 'Quarter' };
       if (mode === 'half_yearly') return { val: Math.round(annualPrem / 2), short: 'Half-Yr' };
@@ -692,7 +708,7 @@
         : liveSchemesFromIndex.filter(s => s.company !== 'LIC');
 
       let matched = filterMode === 'exact'
-        ? pool.filter(s => checkPlanEligibility(s, inputTerm, inputPpt))
+        ? pool.filter(s => checkPlanEligibility(s, inputTerm, inputPpt, age))
         : pool;
 
       document.getElementById('resultsBadge').innerText = `${matched.length} Plans Found`;
@@ -704,9 +720,10 @@
       if (matched.length === 0) {
         grid.innerHTML = `
           <div class="col-span-full bg-amber-50 border-2 border-dashed border-amber-300 rounded-3xl p-8 text-center space-y-3">
-            <h4 class="text-base font-black text-amber-950">Is Term (${inputTerm} Saal) aur Paying Term (${inputPpt} Saal) par koi exact scheme match nahi hui</h4>
+            <h4 class="text-base font-black text-amber-950">Term: ${inputTerm} Saal aur Paying Term: ${inputPpt} Saal par koi exact scheme match nahi hui</h4>
+            <p class="text-xs text-amber-800">Is duration ke liye available sabhi schemes dekhne ke liye neeche button par click karein:</p>
             <button type="button" onclick="setFilterMode('all')" class="bg-brand-navy hover:bg-brand-lightBlue text-white font-black px-6 py-3 rounded-xl text-xs shadow">
-              Sabhi Plans Dekhein
+              Sabhi Plans Dekhein / View All
             </button>
           </div>`;
         return;
@@ -714,10 +731,11 @@
 
       grid.innerHTML = matched.map(scheme => {
         const calc = solveRequiredPremiumForTarget(scheme, age, targetReturn, inputTerm, inputPpt, includeAccident);
-        const inst = getModeInstallment(calc.annualBudget, mode);
+        const inst = getModeInstallment(calc.annualBudget, mode, calc.ppt);
+        const effectiveMode = calc.ppt === 1 ? 'yearly' : mode;
         const companyBadge = scheme.company === 'LIC' ? 'bg-blue-100 text-brand-navy' : 'bg-amber-100 text-amber-950';
 
-        const baseQuery = `index.html?plan=${encodeURIComponent(scheme.id)}&name=${custName}&age=${age}&mode=${mode}&budget=${inst.val}&term=${calc.term}&ppt=${calc.ppt}&accident=${includeAccident ? '1' : '0'}&embed=1`;
+        const baseQuery = `index.html?plan=${encodeURIComponent(scheme.id)}&name=${custName}&age=${age}&mode=${effectiveMode}&budget=${inst.val}&term=${calc.term}&ppt=${calc.ppt}&accident=${includeAccident ? '1' : '0'}&embed=1`;
         const previewUrl = baseQuery + `&action=preview`;
         const saveUrl = baseQuery + `&action=save`;
 
@@ -788,7 +806,7 @@
       }).join('');
     }
 
-    // ===================== 2. MOTOR SEARCH =====================
+    // ===================== 2. MOTOR SEARCH (WITH DIRECT PRINT & SAVE POPUP) =====================
     function renderMotorResults() {
       const vType = document.getElementById('mVehicleType').value;
       const coverType = document.getElementById('mCoverType').value;
@@ -806,17 +824,22 @@
 
       const tp = vType === 'bike' ? 714 : (vType === 'car' ? 3416 : 16049);
       const odRate = vType === 'bike' ? 0.016 : 0.024;
-      const od = coverType === 'third_party' ? 0 : Math.max(0, (idv * odRate) * (1 - ncb / 100));
-      const zd = coverType === 'zero_dep' ? (idv * 0.0075) : 0;
-      const baseTotal = Math.round((tp + od + zd + 330) * 1.18);
+      const od = coverType === 'third_party' ? 0 : Math.round((idv * odRate) * (1 - ncb / 100));
+      const zd = coverType === 'zero_dep' ? Math.round(idv * 0.0075) : 0;
+      const pa = 330;
+      const sub = tp + od + zd + pa;
+      const gst = Math.round(sub * 0.18);
+      const baseTotal = sub + gst;
 
       document.getElementById('resultsBadge').innerText = `${insurers.length} Motor Quotes`;
       document.getElementById('filterHintText').innerText = `${vType.toUpperCase()} • ${coverType.toUpperCase()} • IDV: ₹${idv.toLocaleString('en-IN')}`;
 
-      const motorMiniUrl = `index.html?tab=motor&vType=${vType}&coverType=${coverType}&idv=${idv}&embed=1`;
-
       document.getElementById('plansGrid').innerHTML = insurers.map(ins => {
         const finalPrem = Math.round(baseTotal * ins.mult);
+        const baseMotorUrl = `index.html?tab=motor&company=${encodeURIComponent(ins.name)}&vType=${vType}&coverType=${coverType}&idv=${idv}&total=${finalPrem}&tp=${tp}&od=${od}&zd=${zd}&pa=${pa}&gst=${gst}&embed=1`;
+        const printUrl = baseMotorUrl + `&action=print`;
+        const saveUrl = baseMotorUrl + `&action=save`;
+
         return `
           <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm hover:shadow-xl transition flex flex-col justify-between">
             <div>
@@ -827,16 +850,19 @@
                 <div class="text-2xl font-black text-emerald-700 mt-1">₹ ${finalPrem.toLocaleString('en-IN')}</div>
               </div>
             </div>
-            <div class="mt-5 pt-3 border-t border-slate-100">
-              <button type="button" onclick="openInMiniWindow('${motorMiniUrl}', '${ins.name} - Motor Quotation')" class="w-full bg-brand-navy hover:bg-emerald-700 text-white font-black py-3 px-4 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow">
-                <i class="fa-solid fa-print text-brand-gold"></i> <span>प्रिंट एवं कोटेशन सेव करें</span>
+            <div class="mt-5 pt-3 border-t border-slate-100 space-y-2">
+              <button type="button" onclick="openInMiniWindow('${printUrl}', '${ins.name} - Motor Print Quotation')" class="w-full bg-brand-navy hover:bg-emerald-700 text-white font-black py-2.5 px-4 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow">
+                <i class="fa-solid fa-print text-brand-gold"></i> <span>प्रिंट कोटेशन / Print Table</span>
+              </button>
+              <button type="button" onclick="openInMiniWindow('${saveUrl}', '${ins.name} - Save Motor Quotation')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 px-4 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow">
+                <i class="fa-solid fa-floppy-disk"></i> <span>कोटेशन सेव करें / Save Quotation</span>
               </button>
             </div>
           </div>`;
       }).join('');
     }
 
-    // ===================== 3. HEALTH SEARCH =====================
+    // ===================== 3. HEALTH SEARCH (WITH DIRECT PRINT & SAVE POPUP) =====================
     function renderHealthResults() {
       const pType = document.getElementById('hPlanType').value;
       const age = Number(document.getElementById('hAge').value) || 40;
@@ -858,10 +884,12 @@
       document.getElementById('resultsBadge').innerText = `${plans.length} Health Plans`;
       document.getElementById('filterHintText').innerText = `${pType.toUpperCase()} • Cover: ₹${(si / 100000).toFixed(0)} Lakh • ${tenure} Yr`;
 
-      const healthMiniUrl = `index.html?tab=health&pType=${pType}&si=${si}&embed=1`;
-
       document.getElementById('plansGrid').innerHTML = plans.map(p => {
         const finalPrem = Math.round(baseTotal * p.mult);
+        const baseHealthUrl = `index.html?tab=health&company=${encodeURIComponent(p.name)}&planName=${encodeURIComponent(p.plan)}&pType=${pType}&age=${age}&si=${si}&tenure=${tenure}&total=${finalPrem}&embed=1`;
+        const printUrl = baseHealthUrl + `&action=print`;
+        const saveUrl = baseHealthUrl + `&action=save`;
+
         return `
           <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm hover:shadow-xl transition flex flex-col justify-between">
             <div>
@@ -873,9 +901,12 @@
                 <div class="text-2xl font-black text-rose-700 mt-1">₹ ${finalPrem.toLocaleString('en-IN')}</div>
               </div>
             </div>
-            <div class="mt-5 pt-3 border-t border-slate-100">
-              <button type="button" onclick="openInMiniWindow('${healthMiniUrl}', '${p.name} - Health Quotation')" class="w-full bg-brand-navy hover:bg-rose-700 text-white font-black py-3 px-4 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow">
-                <i class="fa-solid fa-print text-brand-gold"></i> <span>प्रिंट एवं कोटेशन सेव करें</span>
+            <div class="mt-5 pt-3 border-t border-slate-100 space-y-2">
+              <button type="button" onclick="openInMiniWindow('${printUrl}', '${p.name} - Health Print Quotation')" class="w-full bg-brand-navy hover:bg-rose-700 text-white font-black py-2.5 px-4 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow">
+                <i class="fa-solid fa-print text-brand-gold"></i> <span>प्रिंट कोटेशन / Print Table</span>
+              </button>
+              <button type="button" onclick="openInMiniWindow('${saveUrl}', '${p.name} - Save Health Quotation')" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-black py-2.5 px-4 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow">
+                <i class="fa-solid fa-floppy-disk"></i> <span>कोटेशन सेव करें / Save Quotation</span>
               </button>
             </div>
           </div>`;
@@ -888,20 +919,23 @@
       const val = Math.max(10000, Number(document.getElementById('miscValuation').value) || 100000);
 
       const allMisc = [
-        { type: 'cattle', comp: 'Universal Sompo', title: 'पशुधन बीमा (Cattle & Livestock Insurance)', desc: 'गाय, भैंस और दुधारू पशुओं की बीमारी या दुर्घटना में मृत्यु पर 100% क्लेम कवर।', rate: 0.04 },
-        { type: 'shop', comp: 'United India Insurance', title: 'दुकान व गोदाम बीमा (Fire & Allied Perils)', desc: 'दुकान, मकान या गोदाम में आग, शॉर्ट सर्किट और प्राकृतिक आपदा से स्टॉक सुरक्षा।', rate: 0.0015 },
-        { type: 'farmer', comp: 'Universal Sompo', title: 'किसान पैकेज पॉलिसी (Farmer Package)', desc: 'किसान परिवार के लिए पंप सेट, ट्रैक्टर औजार और व्यक्तिगत दुर्घटना सुरक्षा।', rate: 0.0025 },
-        { type: 'shop', comp: 'SBI General Insurance', title: 'SBI शॉप एवं प्रॉपर्टी सुरक्षा (RAP)', desc: 'ग्रामीण व शहरी दुकानों के लिए संपूर्ण संपत्ति सुरक्षा पॉलिसी।', rate: 0.0015 }
+        { type: 'cattle', comp: 'Universal Sompo', title: 'Cattle And Live Stock Insurance (पशुधन बीमा)', desc: 'गाय, भैंस और दुधारू पशुओं की बीमारी या दुर्घटना में मृत्यु पर 100% क्लेम कवर।', rate: 0.04, rateLabel: '4.0%' },
+        { type: 'shop', comp: 'United India Insurance', title: 'Fire And Allied Perils (दुकान व गोदाम बीमा)', desc: 'दुकान, मकान या गोदाम में आग, शॉर्ट सर्किट और प्राकृतिक आपदा से स्टॉक सुरक्षा।', rate: 0.0015, rateLabel: '0.15%' },
+        { type: 'farmer', comp: 'Universal Sompo', title: 'Farmer Package Policy (किसान पैकेज)', desc: 'किसान परिवार के लिए पंप सेट, ट्रैक्टर औजार और व्यक्तिगत दुर्घटना सुरक्षा।', rate: 0.0025, rateLabel: '0.25%' },
+        { type: 'shop', comp: 'SBI General Insurance', title: 'Fire And Allied Perils - RAP (SBI दुकान सुरक्षा)', desc: 'ग्रामीण व शहरी दुकानों के लिए संपूर्ण संपत्ति सुरक्षा पॉलिसी।', rate: 0.0015, rateLabel: '0.15%' }
       ];
 
       const list = filter === 'all' ? allMisc : allMisc.filter(m => m.type === filter);
       document.getElementById('resultsBadge').innerText = `${list.length} Schemes`;
       document.getElementById('filterHintText').innerText = `मूल्यांकन राशि (Valuation): ₹ ${val.toLocaleString('en-IN')}`;
 
-      const miscMiniUrl = `index.html?tab=misc&embed=1`;
-
       document.getElementById('plansGrid').innerHTML = list.map(item => {
         const prem = Math.round((val * item.rate) * 1.18);
+        const priceStr = '₹ ' + prem.toLocaleString('en-IN');
+        const baseMiscUrl = `index.html?tab=misc&company=${encodeURIComponent(item.comp)}&title=${encodeURIComponent(item.title)}&val=${val}&rate=${encodeURIComponent(item.rateLabel)}&price=${encodeURIComponent(priceStr)}&embed=1`;
+        const printUrl = baseMiscUrl + `&action=print`;
+        const saveUrl = baseMiscUrl + `&action=save`;
+
         return `
           <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm hover:shadow-xl transition flex flex-col justify-between">
             <div>
@@ -910,12 +944,15 @@
               <p class="text-xs text-slate-500 mt-1">${item.desc}</p>
               <div class="mt-4 bg-slate-50 p-4 rounded-2xl border border-slate-100">
                 <div class="text-xs text-slate-500 font-bold">अनुमानित प्रीमियम (GST सहित):</div>
-                <div class="text-2xl font-black text-emerald-700 mt-1">₹ ${prem.toLocaleString('en-IN')}</div>
+                <div class="text-2xl font-black text-emerald-700 mt-1">${priceStr}</div>
               </div>
             </div>
-            <div class="mt-5 pt-3 border-t border-slate-100">
-              <button type="button" onclick="openInMiniWindow('${miscMiniUrl}', '${item.title}')" class="w-full bg-brand-navy hover:bg-amber-800 text-white font-black py-3 px-4 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow">
-                <i class="fa-solid fa-print text-brand-gold"></i> <span>प्रिंट एवं कोटेशन सेव करें</span>
+            <div class="mt-5 pt-3 border-t border-slate-100 space-y-2">
+              <button type="button" onclick="openInMiniWindow('${printUrl}', '${item.title} - Print')" class="w-full bg-brand-navy hover:bg-amber-800 text-white font-black py-2.5 px-4 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow">
+                <i class="fa-solid fa-print text-brand-gold"></i> <span>प्रिंट कोटेशन / Print Table</span>
+              </button>
+              <button type="button" onclick="openInMiniWindow('${saveUrl}', '${item.title} - Save Quotation')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 px-4 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow">
+                <i class="fa-solid fa-floppy-disk"></i> <span>कोटेशन सेव करें / Save Quotation</span>
               </button>
             </div>
           </div>`;
