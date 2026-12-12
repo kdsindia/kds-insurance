@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>अनुमानित लाभ से प्रीमियम कैलकुलेटर | KDS Insurance Services</title>
-  <meta name="description" content="KDS Insurance Services (Manoher Singh) - अपने लक्ष्य रिटर्न (अनुमानित लाभ) के अनुसार जानें कि आपको हर महीने या साल कितना प्रीमियम भरना होगा।" />
+  <title>ऑल-इन-वन बीमा प्रीमियम कैलकुलेटर | KDS Insurance Services</title>
+  <meta name="description" content="KDS Insurance Services (Manoher Singh) - LIC, CSC Life, Motor, Health और पशु/दुकान बीमा के प्लान्स खोजें, प्रीमियम जानें और कोटेशन सेव करें।" />
   <link rel="icon" href="favicon.ico?v=2" sizes="any" />
 
   <!-- Tailwind CSS -->
@@ -54,7 +54,7 @@
           <i class="fa-solid fa-phone text-brand-gold"></i> 8440096343
         </a>
         <span class="text-slate-600">|</span>
-        <a href="https://wa.me/918440096343?text=Namaste%20Manoher%20Singh%20ji%2C%20mujhe%20Target%20Return%20ke%20hisab%20se%20Policy%20ki%20jaankari%20chahiye" target="_blank" class="text-emerald-400 hover:text-emerald-300 font-bold flex items-center gap-1">
+        <a href="https://wa.me/918440096343?text=Namaste%20Manoher%20Singh%20ji%2C%20mujhe%20Insurance%20Policy%20ki%20jaankari%20chahiye" target="_blank" class="text-emerald-400 hover:text-emerald-300 font-bold flex items-center gap-1">
           <i class="fa-brands fa-whatsapp"></i> WhatsApp
         </a>
       </div>
@@ -90,13 +90,13 @@
   <section class="bg-gradient-to-br from-brand-dark via-brand-navy to-brand-lightBlue text-white py-8 px-4">
     <div class="max-w-7xl mx-auto text-center space-y-2">
       <span class="inline-flex items-center gap-1.5 bg-white/10 border border-white/20 text-brand-gold text-xs font-bold px-3.5 py-1 rounded-full">
-        <i class="fa-solid fa-bullseye"></i> अनुमानित लाभ (Target Return) से प्रीमियम कैलकुलेटर
+        <i class="fa-solid fa-magnifying-glass-dollar"></i> LIC • CSC Life • Motor • Health • पशु/दुकान बीमा
       </span>
       <h1 class="text-2xl sm:text-4xl font-black tracking-tight">
-        अपने लक्ष्य लाभ के अनुसार सही <span class="text-brand-gold">प्रीमियम</span> जानें
+        आसान बीमा योजना एवं <span class="text-brand-gold">प्रीमियम कैलकुलेटर</span>
       </h1>
       <p class="text-slate-200 text-xs sm:text-sm max-w-2xl mx-auto">
-        आपको भविष्य में कितना रिटर्न चाहिए वह लिखें — नीचे हर योजना का आवश्यक प्रीमियम, कवर और राइडर्स दिखेंगे। किसी भी प्लान पर क्लिक करके सीधे मुख्य पोर्टल में ऑफिशियल चार्ट और कोटेशन सेव करें।
+        अपनी श्रेणी चुनें, विवरण भरें और नीचे <strong>Search Plans</strong> बटन दबाएं — किसी भी प्लान पर क्लिक करके यहीं Mini Window में ऑफिशियल चार्ट प्रिंट या कोटेशन सेव करें।
       </p>
     </div>
   </section>
@@ -104,51 +104,54 @@
   <!-- Main Content -->
   <main class="max-w-7xl mx-auto px-4 py-8 flex-grow w-full space-y-8">
 
-    <!-- Search Card -->
-    <section class="bg-white rounded-3xl shadow-xl border border-slate-200 p-5 sm:p-7">
-      <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 pb-4 border-b border-slate-100">
-        <div>
-          <h2 class="text-lg sm:text-xl font-black text-brand-navy flex items-center gap-2">
-            <i class="fa-solid fa-calculator text-brand-gold"></i> विवरण भरें (रिटर्न से प्रीमियम गणना)
-          </h2>
-          <p class="text-xs text-slate-500 mt-0.5">अनुमानित लाभ, भरने की अवधि और परिपक्वता अवधि चुनें</p>
-        </div>
-
-        <!-- LIC / CSC Switcher -->
-        <div class="inline-flex bg-slate-100 p-1 rounded-2xl border border-slate-200 text-xs font-black self-start">
-          <button type="button" id="tabLicBtn" onclick="setCompanyGroup('LIC')" class="px-4 py-2 rounded-xl bg-brand-navy text-white shadow-sm transition">
-            <i class="fa-solid fa-shield-halved text-brand-gold mr-1"></i> LIC प्लान्स
+    <!-- 5 Category Tabs + Search Form -->
+    <section class="bg-white rounded-3xl shadow-xl border border-slate-200 p-5 sm:p-7 space-y-6">
+      
+      <!-- 5 Category Selector Bar -->
+      <div>
+        <label class="block text-xs font-black text-slate-500 uppercase tracking-wider mb-2">1. बीमा श्रेणी चुनें / Select Insurance Category:</label>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200">
+          <button type="button" id="catTab_lic" onclick="selectCategoryTab('lic')" class="py-2.5 px-3 rounded-xl text-xs font-black transition flex items-center justify-center gap-1.5 bg-brand-navy text-white shadow">
+            <i class="fa-solid fa-shield-halved text-brand-gold"></i> <span>LIC प्लान्स</span>
           </button>
-          <button type="button" id="tabCscBtn" onclick="setCompanyGroup('CSC')" class="px-4 py-2 rounded-xl text-slate-700 hover:text-brand-navy transition">
-            <i class="fa-solid fa-building-columns text-amber-600 mr-1"></i> CSC / अन्य प्लान्स
+          <button type="button" id="catTab_csc" onclick="selectCategoryTab('csc')" class="py-2.5 px-3 rounded-xl text-xs font-bold text-slate-700 hover:bg-white transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-building-columns text-amber-600"></i> <span>CSC Life</span>
+          </button>
+          <button type="button" id="catTab_motor" onclick="selectCategoryTab('motor')" class="py-2.5 px-3 rounded-xl text-xs font-bold text-slate-700 hover:bg-white transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-car-burst text-emerald-600"></i> <span>Motor (गाड़ी)</span>
+          </button>
+          <button type="button" id="catTab_health" onclick="selectCategoryTab('health')" class="py-2.5 px-3 rounded-xl text-xs font-bold text-slate-700 hover:bg-white transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-heart-pulse text-rose-600"></i> <span>Health (स्वास्थ्य)</span>
+          </button>
+          <button type="button" id="catTab_misc" onclick="selectCategoryTab('misc')" class="col-span-2 sm:col-span-1 py-2.5 px-3 rounded-xl text-xs font-bold text-slate-700 hover:bg-white transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-cow text-amber-700"></i> <span>Misc. (पशु/दुकान)</span>
           </button>
         </div>
       </div>
 
-      <form onsubmit="event.preventDefault(); calculateFromTargetReturn();" class="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        
-        <!-- Target Return (Anumanit Labh) -->
+      <!-- FORM A: LIFE (LIC & CSC) -->
+      <form id="formLife" onsubmit="event.preventDefault(); executeCategorySearch();" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <div class="sm:col-span-2 lg:col-span-2 bg-emerald-50/80 border-2 border-emerald-400 rounded-2xl p-4">
           <div class="flex justify-between items-center text-xs font-black text-emerald-950 mb-1.5">
             <span><i class="fa-solid fa-sack-dollar text-emerald-700 mr-1"></i> अनुमानित लाभ / Target Return (₹)</span>
-            <span id="targetLakhBadge" class="bg-emerald-700 text-white px-2.5 py-0.5 rounded-lg text-[11px]">₹ 25.00 लाख</span>
+            <span id="targetLakhBadge" class="bg-emerald-700 text-white px-2.5 py-0.5 rounded-lg text-[11px]">₹ 15.00 लाख</span>
           </div>
-          <input type="number" id="targetReturnInput" min="50000" step="50000" value="2500000" oninput="updateTargetBadge(); calculateFromTargetReturn();" class="w-full bg-white border border-emerald-300 rounded-xl p-3 text-base font-black text-emerald-900 focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+          <input type="number" id="targetReturnInput" min="50000" step="50000" value="1500000" oninput="updateTargetBadge()" class="w-full bg-white border border-emerald-300 rounded-xl p-3 text-base font-black text-emerald-900 focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
           <div class="flex flex-wrap gap-1.5 mt-2">
             <button type="button" onclick="setQuickTarget(500000)" class="text-[11px] font-bold bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-200 px-2.5 py-1 rounded-lg">₹ 5 लाख</button>
             <button type="button" onclick="setQuickTarget(1000000)" class="text-[11px] font-bold bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-200 px-2.5 py-1 rounded-lg">₹ 10 लाख</button>
+            <button type="button" onclick="setQuickTarget(1500000)" class="text-[11px] font-bold bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-200 px-2.5 py-1 rounded-lg">₹ 15 लाख</button>
             <button type="button" onclick="setQuickTarget(2500000)" class="text-[11px] font-bold bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-200 px-2.5 py-1 rounded-lg">₹ 25 लाख</button>
             <button type="button" onclick="setQuickTarget(5000000)" class="text-[11px] font-bold bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-200 px-2.5 py-1 rounded-lg">₹ 50 लाख</button>
           </div>
         </div>
 
-        <!-- Customer Name & Mode -->
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1.5">ग्राहक का नाम / Customer Name</label>
-          <input type="text" id="custName" value="Your Name" placeholder="उदा. मनोहर सिंह" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-sm font-bold text-slate-800 focus:ring-2 focus:ring-brand-lightBlue focus:outline-none" />
+          <input type="text" id="custName" value="Your Name" placeholder="उदा. मनोहर सिंह" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-sm font-bold text-slate-800" />
           
           <label class="block text-xs font-bold text-slate-700 mt-3 mb-1">प्रीमियम का प्रकार / Mode</label>
-          <select id="payMode" onchange="calculateFromTargetReturn()" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs font-bold text-slate-800">
+          <select id="payMode" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs font-bold text-slate-800">
             <option value="monthly" selected>मासिक / Monthly (₹/Mahina)</option>
             <option value="yearly">वार्षिक / Yearly (₹/Saal)</option>
             <option value="half_yearly">छमाही / Half-Yearly (₹/6 Mahine)</option>
@@ -156,53 +159,148 @@
           </select>
         </div>
 
-        <!-- Age & Accident Cover -->
         <div>
           <div class="flex justify-between text-xs font-bold mb-1.5">
             <span class="text-slate-700">आपकी उम्र / Age (Years)</span>
             <span id="ageBadge" class="bg-blue-100 text-brand-navy px-2 py-0.5 rounded font-black">28 वर्ष</span>
           </div>
-          <input type="number" id="userAge" min="0" max="80" value="28" oninput="document.getElementById('ageBadge').innerText = this.value + ' वर्ष'; calculateFromTargetReturn();" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-sm font-black text-brand-navy focus:ring-2 focus:ring-brand-lightBlue focus:outline-none" />
+          <input type="number" id="userAge" min="0" max="80" value="28" oninput="document.getElementById('ageBadge').innerText = this.value + ' वर्ष'" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-sm font-black text-brand-navy" />
 
           <label class="mt-3 bg-amber-50 border border-amber-200 rounded-xl p-2.5 flex items-center justify-between cursor-pointer">
             <span class="text-[11px] font-black text-amber-950">दुर्घटना कवर / Accident Cover</span>
-            <input type="checkbox" id="accidentCheck" checked onchange="calculateFromTargetReturn()" class="w-4 h-4 accent-amber-600 rounded cursor-pointer" />
+            <input type="checkbox" id="accidentCheck" checked class="w-4 h-4 accent-amber-600 rounded cursor-pointer" />
           </label>
         </div>
 
-        <!-- Bharne ki Avadhi (PPT) -->
         <div class="sm:col-span-1 lg:col-span-2 bg-amber-50/70 border border-amber-200 rounded-2xl p-3.5">
           <div class="flex justify-between text-xs font-bold mb-1">
             <span class="text-amber-950">पैसे भरने की अवधि / Paying Term (PPT)</span>
-            <span class="text-amber-900 font-black">वर्षों में</span>
+            <span class="text-amber-900 font-black">कितने साल भरना है</span>
           </div>
-          <input type="number" id="pptInput" min="1" max="50" value="25" oninput="calculateFromTargetReturn()" class="w-full bg-white border border-amber-300 rounded-xl p-2.5 text-sm font-black text-amber-950" />
+          <input type="number" id="pptInput" min="1" max="50" value="15" class="w-full bg-white border border-amber-300 rounded-xl p-2.5 text-sm font-black text-amber-950" />
         </div>
 
-        <!-- Paripakvata Avadhi (Policy Term) -->
         <div class="sm:col-span-1 lg:col-span-2 bg-blue-50/70 border border-blue-200 rounded-2xl p-3.5">
           <div class="flex justify-between text-xs font-bold mb-1">
             <span class="text-brand-navy">परिपक्वता अवधि / Policy Term</span>
-            <span class="text-brand-lightBlue font-black">वर्षों में</span>
+            <span class="text-brand-lightBlue font-black">पॉलिसी कब पूरी होगी</span>
           </div>
-          <input type="number" id="termInput" min="5" max="100" value="25" oninput="calculateFromTargetReturn()" class="w-full bg-white border border-blue-300 rounded-xl p-2.5 text-sm font-black text-brand-navy" />
+          <input type="number" id="termInput" min="5" max="100" value="21" class="w-full bg-white border border-blue-300 rounded-xl p-2.5 text-sm font-black text-brand-navy" />
         </div>
-
       </form>
+
+      <!-- FORM B: MOTOR INSURANCE -->
+      <form id="formMotor" onsubmit="event.preventDefault(); executeCategorySearch();" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">वाहन प्रकार / Vehicle Type</label>
+          <select id="mVehicleType" onchange="updateMotorDefaults()" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-sm font-bold">
+            <option value="car" selected>🚗 कार / Private Car</option>
+            <option value="bike">🏍️ बाइक / Two Wheeler</option>
+            <option value="commercial">🚚 कमर्शियल वाहन / Commercial</option>
+            <option value="three_wheeler">🛺 ऑटो / 3-Wheeler</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">बीमा प्रकार / Cover Type</label>
+          <select id="mCoverType" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-sm font-bold">
+            <option value="comprehensive" selected>फुल बीमा / Comprehensive</option>
+            <option value="zero_dep">जीरो डेप / Zero Dep (0-Dep)</option>
+            <option value="third_party">थर्ड पार्टी / Third Party</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">गाड़ी की कीमत / IDV (₹)</label>
+          <input type="number" id="mIdv" value="500000" step="10000" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-sm font-black text-emerald-900" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">NCB डिस्काउंट (%)</label>
+          <select id="mNcb" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-sm font-bold">
+            <option value="0">0% (नया / क्लेम लिया था)</option>
+            <option value="20" selected>20% (1 साल नो क्लेम)</option>
+            <option value="25">25% (2 साल नो क्लेम)</option>
+            <option value="35">35% (3 साल नो क्लेम)</option>
+            <option value="50">50% (अधिकतम छूट)</option>
+          </select>
+        </div>
+      </form>
+
+      <!-- FORM C: HEALTH INSURANCE -->
+      <form id="formHealth" onsubmit="event.preventDefault(); executeCategorySearch();" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">प्लान प्रकार / Plan Type</label>
+          <select id="hPlanType" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-sm font-bold">
+            <option value="family" selected>पूरा परिवार / Family Floater</option>
+            <option value="individual">एक व्यक्ति / Individual</option>
+            <option value="parents">माता-पिता / Senior Parents</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">बड़े सदस्य की उम्र / Eldest Age</label>
+          <select id="hAge" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-sm font-bold">
+            <option value="25">18 - 35 वर्ष</option>
+            <option value="40" selected>36 - 45 वर्ष</option>
+            <option value="50">46 - 55 वर्ष</option>
+            <option value="60">56 - 65 वर्ष</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">बीमा कवर / Sum Insured</label>
+          <select id="hSumInsured" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-sm font-bold">
+            <option value="500000">₹ 5 लाख</option>
+            <option value="1000000" selected>₹ 10 लाख (लोकप्रिय)</option>
+            <option value="1500000">₹ 15 लाख</option>
+            <option value="2500000">₹ 25 लाख</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">अवधि / Policy Tenure</label>
+          <select id="hTenure" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-sm font-bold">
+            <option value="1" selected>1 वर्ष</option>
+            <option value="2">2 वर्ष (7.5% छूट)</option>
+            <option value="3">3 वर्ष (12% छूट)</option>
+          </select>
+        </div>
+      </form>
+
+      <!-- FORM D: MISC (पशु / दुकान / किसान) -->
+      <form id="formMisc" onsubmit="event.preventDefault(); executeCategorySearch();" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">पशु / दुकान / संपत्ति का प्रकार</label>
+          <select id="miscTypeFilter" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-sm font-bold">
+            <option value="all" selected>सभी योजनाएं (पशु, दुकान, किसान पैकेज)</option>
+            <option value="cattle">🐄 पशु बीमा (गाय / भैंस)</option>
+            <option value="shop">🏪 दुकान व गोदाम (Fire & Stock)</option>
+            <option value="farmer">🚜 किसान पैकेज पॉलिसी</option>
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">अनुमानित मूल्य / Valuation (₹)</label>
+          <input type="number" id="miscValuation" value="100000" step="10000" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-sm font-black text-amber-950" />
+        </div>
+      </form>
+
+      <!-- BIG DEDICATED SEARCH BUTTON AT BOTTOM -->
+      <div class="pt-2 border-t border-slate-100">
+        <button type="button" onclick="executeCategorySearch()" class="w-full bg-brand-gold hover:bg-amber-400 text-brand-dark font-black py-4 px-6 rounded-2xl text-base shadow-lg transition flex items-center justify-center gap-2.5">
+          <i class="fa-solid fa-magnifying-glass text-lg"></i>
+          <span>योजनाएं खोजें और प्रीमियम देखें / Search Plans</span>
+        </button>
+      </div>
+
     </section>
 
-    <!-- Results Header & Mode Toggle -->
-    <section class="space-y-5">
+    <!-- Results Section -->
+    <section id="resultsSection" class="space-y-5">
       <div class="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200 shadow-sm flex flex-col sm:flex-row justify-between sm:items-center gap-4">
         <div>
           <div class="flex items-center gap-2">
             <h3 class="text-lg sm:text-xl font-black text-brand-navy">उपलब्ध प्लान्स / Available Plans</h3>
             <span id="resultsBadge" class="bg-brand-navy text-white text-xs font-bold px-2.5 py-1 rounded-full">0 Plans Found</span>
           </div>
-          <p id="filterHintText" class="text-xs text-slate-500 mt-1">आपकी चुनी गई अवधि और लक्ष्य लाभ के अनुसार</p>
+          <p id="filterHintText" class="text-xs text-slate-500 mt-1">ऊपर विवरण भरकर "योजनाएं खोजें" बटन दबाएं</p>
         </div>
 
-        <div class="inline-flex bg-slate-100 p-1 rounded-2xl border border-slate-200 text-xs font-bold">
+        <div id="lifeFilterToggleBox" class="inline-flex bg-slate-100 p-1 rounded-2xl border border-slate-200 text-xs font-bold">
           <button type="button" id="btnExactFilter" onclick="setFilterMode('exact')" class="px-3.5 py-2 rounded-xl bg-brand-navy text-white shadow-sm transition">
             चुनी गई अवधि केवल / Selected Term & PPT
           </button>
@@ -212,11 +310,44 @@
         </div>
       </div>
 
-      <!-- Exact Screenshot Style Cards Grid -->
+      <!-- Cards Grid -->
       <div id="plansGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
     </section>
 
   </main>
+
+  <!-- MINI WINDOW MODAL (EMBEDS EXACT INDEX.HTML SCHEDULE, PRINT & SAVE QUOTATION) -->
+  <div id="indexMiniWindowModal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm hidden flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-6xl w-full h-[92vh] flex flex-col shadow-2xl border-2 border-brand-gold overflow-hidden">
+      <div class="bg-brand-navy text-white px-4 py-3 flex justify-between items-center border-b border-brand-lightBlue">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-brand-gold text-brand-dark flex items-center justify-center font-black text-sm">
+            <i class="fa-solid fa-window-maximize"></i>
+          </div>
+          <div>
+            <h3 id="miniWindowTitle" class="text-sm sm:text-base font-black text-white">KDS Official Schedule, Print & Quotation Save</h3>
+            <p class="text-[10.5px] text-slate-300">सीधा मुख्य पोर्टल (index.html) से जुड़ा हुआ — यहीं प्रिंट या कोटेशन सेव करें</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <a id="miniWindowFullTabLink" href="index.html" target="_blank" class="bg-white/10 hover:bg-white/20 text-brand-gold font-bold px-3 py-1.5 rounded-xl text-xs flex items-center gap-1 transition">
+            <i class="fa-solid fa-up-right-from-square"></i> <span class="hidden sm:inline">Full Tab में खोलें</span>
+          </a>
+          <button onclick="closeMiniWindow()" class="w-8 h-8 rounded-xl bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center transition">
+            <i class="fa-solid fa-xmark text-base"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex-grow relative bg-slate-100">
+        <div id="miniWindowLoader" class="absolute inset-0 flex items-center justify-center bg-white/90 z-10 text-xs font-black text-brand-navy">
+          <i class="fa-solid fa-spinner fa-spin text-brand-gold text-xl mr-2"></i> मुख्य पोर्टल से टेबल व विवरण लोड हो रहा है...
+        </div>
+        <iframe id="indexMiniIframe" src="about:blank" class="w-full h-full border-0" onload="document.getElementById('miniWindowLoader').classList.add('hidden');"></iframe>
+      </div>
+    </div>
+  </div>
 
   <!-- Footer -->
   <footer class="bg-brand-dark text-slate-400 text-xs py-6 px-4 text-center border-t border-brand-lightBlue/30 mt-10">
@@ -227,7 +358,7 @@
   <script>
     let liveSchemesFromIndex = [];
     let liveRateEstimatorFn = null;
-    let activeCompanyGroup = 'LIC';
+    let activeCategory = 'lic'; // 'lic', 'csc', 'motor', 'health', 'misc'
     let filterMode = 'exact';
 
     function extractBalancedBlock(source, markerRegex, openChar, closeChar) {
@@ -253,22 +384,14 @@
     }
 
     async function loadSchemesDirectlyFromIndex() {
-      const candidateUrls = [
-        './index.html?v=' + Date.now(),
-        '/?v=' + Date.now(),
-        '/index.html?v=' + Date.now()
-      ];
-
+      const candidateUrls = ['./index.html?v=' + Date.now(), '/?v=' + Date.now(), '/index.html?v=' + Date.now()];
       let htmlText = null;
       for (const url of candidateUrls) {
         try {
           const res = await fetch(url, { cache: 'no-store' });
           if (res.ok) {
             const txt = await res.text();
-            if (txt.includes('officialLifeSchemes')) {
-              htmlText = txt;
-              break;
-            }
+            if (txt.includes('officialLifeSchemes')) { htmlText = txt; break; }
           }
         } catch (e) {}
       }
@@ -276,33 +399,20 @@
       if (htmlText) {
         try {
           const arrayLiteral = extractBalancedBlock(htmlText, /const\s+officialLifeSchemes\s*=/, '[', ']');
-          if (arrayLiteral) {
-            liveSchemesFromIndex = (new Function('return ' + arrayLiteral))();
-          }
+          if (arrayLiteral) liveSchemesFromIndex = (new Function('return ' + arrayLiteral))();
           const fnBody = extractBalancedBlock(htmlText, /function\s+estimateLicTabularRatePer1000\s*\(/, '{', '}');
-          if (fnBody) {
-            liveRateEstimatorFn = new Function('scheme', 'age', 'term', 'ppt', fnBody.slice(1, -1));
-          }
+          if (fnBody) liveRateEstimatorFn = new Function('scheme', 'age', 'term', 'ppt', fnBody.slice(1, -1));
         } catch (e) {}
       }
 
       if (!liveSchemesFromIndex || liveSchemesFromIndex.length === 0) {
         loadFallbackSchemes();
       }
-      calculateFromTargetReturn();
+      executeCategorySearch(false);
     }
 
     function loadFallbackSchemes() {
       liveSchemesFromIndex = [
-        {
-          id: 'new_endowment_plan', company: 'LIC', planNo: '714',
-          name: "LIC's New Endowment Plan (714)",
-          tagline: 'Regular Pay Par Endowment (12–35 yrs). Classic savings + life cover.',
-          minSumAssured: 100000, licFormat: 'par', deathCoverFactor: 1.0,
-          bonusRate4: 0.0115, bonusRate8: 0.0290, fabRate8: 0.10,
-          isFlexible: true, minTerm: 12, maxTerm: 35,
-          enforceRules: (term) => { const t = Math.max(12, Math.min(35, term || 20)); return { term: t, ppt: t }; }
-        },
         {
           id: 'jeevan_labh', company: 'LIC', planNo: '736',
           name: "LIC's Jeevan Labh Plan (736)",
@@ -311,6 +421,15 @@
           bonusRate4: 0.0040, bonusRate8: 0.0300, fabRate8: 0.10,
           allowedCombinations: [{ term: 16, ppt: 10 }, { term: 21, ppt: 15 }, { term: 25, ppt: 16 }],
           enforceRules: (term) => (term <= 18 ? { term: 16, ppt: 10 } : (term <= 23 ? { term: 21, ppt: 15 } : { term: 25, ppt: 16 }))
+        },
+        {
+          id: 'new_endowment_plan', company: 'LIC', planNo: '714',
+          name: "LIC's New Endowment Plan (714)",
+          tagline: 'Regular Pay Par Endowment (12–35 yrs). Classic savings + life cover.',
+          minSumAssured: 100000, licFormat: 'par', deathCoverFactor: 1.0,
+          bonusRate4: 0.0115, bonusRate8: 0.0290, fabRate8: 0.10,
+          isFlexible: true, minTerm: 12, maxTerm: 35,
+          enforceRules: (term) => { const t = Math.max(12, Math.min(35, term || 20)); return { term: t, ppt: t }; }
         },
         {
           id: 'jeevan_anand', company: 'LIC', planNo: '715',
@@ -332,6 +451,88 @@
       ];
     }
 
+    function selectCategoryTab(cat) {
+      activeCategory = cat;
+      const allCats = ['lic', 'csc', 'motor', 'health', 'misc'];
+      allCats.forEach(c => {
+        const btn = document.getElementById('catTab_' + c);
+        if (!btn) return;
+        btn.className = (c === cat)
+          ? 'py-2.5 px-3 rounded-xl text-xs font-black transition flex items-center justify-center gap-1.5 bg-brand-navy text-white shadow'
+          : 'py-2.5 px-3 rounded-xl text-xs font-bold text-slate-700 hover:bg-white transition flex items-center justify-center gap-1.5';
+      });
+
+      document.getElementById('formLife').classList.toggle('hidden', !(cat === 'lic' || cat === 'csc'));
+      document.getElementById('formMotor').classList.toggle('hidden', cat !== 'motor');
+      document.getElementById('formHealth').classList.toggle('hidden', cat !== 'health');
+      document.getElementById('formMisc').classList.toggle('hidden', cat !== 'misc');
+      document.getElementById('lifeFilterToggleBox').classList.toggle('hidden', !(cat === 'lic' || cat === 'csc'));
+
+      executeCategorySearch(false);
+    }
+
+    function updateMotorDefaults() {
+      const vt = document.getElementById('mVehicleType').value;
+      document.getElementById('mIdv').value = vt === 'bike' ? 75000 : (vt === 'car' ? 500000 : (vt === 'three_wheeler' ? 180000 : 1200000));
+    }
+
+    function setQuickTarget(val) {
+      document.getElementById('targetReturnInput').value = val;
+      updateTargetBadge();
+    }
+
+    function updateTargetBadge() {
+      const val = Number(document.getElementById('targetReturnInput').value) || 1500000;
+      document.getElementById('targetLakhBadge').innerText = `₹ ${(val / 100000).toFixed(2)} लाख`;
+    }
+
+    function setFilterMode(mode) {
+      filterMode = mode;
+      document.getElementById('btnExactFilter').className = mode === 'exact'
+        ? 'px-3.5 py-2 rounded-xl bg-brand-navy text-white shadow-sm transition'
+        : 'px-3.5 py-2 rounded-xl text-slate-700 hover:text-brand-navy transition';
+      document.getElementById('btnAllFilter').className = mode === 'all'
+        ? 'px-3.5 py-2 rounded-xl bg-brand-navy text-white shadow-sm transition'
+        : 'px-3.5 py-2 rounded-xl text-slate-700 hover:text-brand-navy transition';
+      executeCategorySearch(false);
+    }
+
+    // Open index.html inside Mini Window Popup (or Full Tab)
+    function openInMiniWindow(targetUrl, titleText) {
+      const modal = document.getElementById('indexMiniWindowModal');
+      const iframe = document.getElementById('indexMiniIframe');
+      const loader = document.getElementById('miniWindowLoader');
+      const fullLink = document.getElementById('miniWindowFullTabLink');
+
+      document.getElementById('miniWindowTitle').innerText = titleText || 'KDS Official Schedule & Quotation';
+      fullLink.href = targetUrl.replace('&embed=1', '');
+      loader.classList.remove('hidden');
+      iframe.src = targetUrl;
+      modal.classList.remove('hidden');
+    }
+
+    function closeMiniWindow() {
+      document.getElementById('indexMiniWindowModal').classList.add('hidden');
+      document.getElementById('indexMiniIframe').src = 'about:blank';
+    }
+
+    function executeCategorySearch(shouldScroll = true) {
+      if (activeCategory === 'lic' || activeCategory === 'csc') {
+        renderLifeResults();
+      } else if (activeCategory === 'motor') {
+        renderMotorResults();
+      } else if (activeCategory === 'health') {
+        renderHealthResults();
+      } else if (activeCategory === 'misc') {
+        renderMiscResults();
+      }
+
+      if (shouldScroll) {
+        document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    // ===================== 1. LIFE (LIC & CSC) SEARCH =====================
     function fallbackRatePer1000(scheme, age, term, ppt) {
       if (liveRateEstimatorFn) {
         try { return liveRateEstimatorFn(scheme, age, term, ppt); } catch (e) {}
@@ -348,24 +549,21 @@
     }
 
     function checkPlanEligibility(scheme, inputTerm, inputPpt) {
-      if (scheme.allowedCombinations) {
-        return scheme.allowedCombinations.some(c => c.term === inputTerm && c.ppt === inputPpt);
-      }
+      if (scheme.allowedCombinations) return scheme.allowedCombinations.some(c => c.term === inputTerm && c.ppt === inputPpt);
       if (scheme.allowedPptOptions) {
-        const pptMatch = scheme.allowedPptOptions.includes(inputPpt);
-        const termMatch = (!scheme.minTerm || inputTerm >= scheme.minTerm) && (!scheme.maxTerm || inputTerm <= scheme.maxTerm);
-        return pptMatch && termMatch;
+        return scheme.allowedPptOptions.includes(inputPpt) &&
+               (!scheme.minTerm || inputTerm >= scheme.minTerm) &&
+               (!scheme.maxTerm || inputTerm <= scheme.maxTerm);
       }
       if (scheme.isFlexible) {
-        const termValid = (!scheme.minTerm || inputTerm >= scheme.minTerm) && (!scheme.maxTerm || inputTerm <= scheme.maxTerm);
-        const pptValid = inputPpt <= inputTerm;
-        return termValid && pptValid;
+        return (!scheme.minTerm || inputTerm >= scheme.minTerm) &&
+               (!scheme.maxTerm || inputTerm <= scheme.maxTerm) &&
+               inputPpt <= inputTerm;
       }
       const enforced = scheme.enforceRules ? scheme.enforceRules(inputTerm, inputPpt) : { term: inputTerm, ppt: inputPpt };
       return enforced.term === inputTerm && enforced.ppt === inputPpt;
     }
 
-    // Matches index.html exact calculation & rider logic
     function simulatePlanExact(scheme, userAge, annualBudget, inputTerm, inputPpt, includeAccident) {
       const validated = scheme.enforceRules ? scheme.enforceRules(inputTerm, inputPpt, userAge) : { term: inputTerm, ppt: inputPpt };
       const term = validated.term;
@@ -378,8 +576,7 @@
         const trCover = (!scheme.isPureTerm && userAge >= 18 && userAge <= 50) ? Math.min(sumAssured, 5000000) : 0;
         const cirCover = (userAge >= 18 && userAge <= 55) ? Math.min(sumAssured, Math.max(250000, Math.round(sumAssured * 0.25))) : 0;
 
-        let regularAnnualIncome = 0;
-        let estimatedMaturity = 0;
+        let regularAnnualIncome = 0, estimatedMaturity = 0;
         if (scheme.isWholeLifeIncome || scheme.id.includes('platina_plus') || scheme.id.includes('gold') || scheme.id.includes('income')) {
           regularAnnualIncome = Math.round(annualBudget * 0.92);
           estimatedMaturity = (regularAnnualIncome * Math.max(1, term - ppt)) + Math.round(totalInvestment * 1.10);
@@ -474,39 +671,6 @@
       return simulatePlanExact(scheme, userAge, cleanAnnual, inputTerm, inputPpt, includeAccident);
     }
 
-    function setQuickTarget(val) {
-      document.getElementById('targetReturnInput').value = val;
-      updateTargetBadge();
-      calculateFromTargetReturn();
-    }
-
-    function updateTargetBadge() {
-      const val = Number(document.getElementById('targetReturnInput').value) || 2500000;
-      document.getElementById('targetLakhBadge').innerText = `₹ ${(val / 100000).toFixed(2)} लाख`;
-    }
-
-    function setCompanyGroup(grp) {
-      activeCompanyGroup = grp;
-      document.getElementById('tabLicBtn').className = grp === 'LIC'
-        ? 'px-4 py-2 rounded-xl bg-brand-navy text-white shadow-sm transition'
-        : 'px-4 py-2 rounded-xl text-slate-700 hover:text-brand-navy transition';
-      document.getElementById('tabCscBtn').className = grp === 'CSC'
-        ? 'px-4 py-2 rounded-xl bg-amber-600 text-white shadow-sm transition'
-        : 'px-4 py-2 rounded-xl text-slate-700 hover:text-brand-navy transition';
-      calculateFromTargetReturn();
-    }
-
-    function setFilterMode(mode) {
-      filterMode = mode;
-      document.getElementById('btnExactFilter').className = mode === 'exact'
-        ? 'px-3.5 py-2 rounded-xl bg-brand-navy text-white shadow-sm transition'
-        : 'px-3.5 py-2 rounded-xl text-slate-700 hover:text-brand-navy transition';
-      document.getElementById('btnAllFilter').className = mode === 'all'
-        ? 'px-3.5 py-2 rounded-xl bg-brand-navy text-white shadow-sm transition'
-        : 'px-3.5 py-2 rounded-xl text-slate-700 hover:text-brand-navy transition';
-      calculateFromTargetReturn();
-    }
-
     function getModeInstallment(annualPrem, mode) {
       if (mode === 'monthly') return { val: Math.round(annualPrem / 12), short: 'Month' };
       if (mode === 'quarterly') return { val: Math.round(annualPrem / 4), short: 'Quarter' };
@@ -514,28 +678,16 @@
       return { val: Math.round(annualPrem), short: 'Year' };
     }
 
-    // Opens index.html in a new tab with exact selected scheme & calculated premium
-    function buildIndexActionUrl(schemeId, calc, actionType) {
-      const custName = encodeURIComponent(document.getElementById('custName').value || 'Customer');
+    function renderLifeResults() {
+      const targetReturn = Math.max(50000, Number(document.getElementById('targetReturnInput').value) || 1500000);
       const age = Number(document.getElementById('userAge').value) || 28;
       const mode = document.getElementById('payMode').value;
-      const accident = document.getElementById('accidentCheck').checked ? '1' : '0';
-      const inst = getModeInstallment(calc.annualBudget, mode);
-
-      return `index.html?plan=${encodeURIComponent(schemeId)}&name=${custName}&age=${age}&mode=${mode}&budget=${inst.val}&term=${calc.term}&ppt=${calc.ppt}&accident=${accident}&action=${actionType}`;
-    }
-
-    function calculateFromTargetReturn() {
-      if (!liveSchemesFromIndex || liveSchemesFromIndex.length === 0) return;
-
-      const targetReturn = Math.max(50000, Number(document.getElementById('targetReturnInput').value) || 2500000);
-      const age = Number(document.getElementById('userAge').value) || 28;
-      const mode = document.getElementById('payMode').value;
-      const inputTerm = Number(document.getElementById('termInput').value) || 25;
-      const inputPpt = Number(document.getElementById('pptInput').value) || 25;
+      const inputTerm = Number(document.getElementById('termInput').value) || 21;
+      const inputPpt = Number(document.getElementById('pptInput').value) || 15;
       const includeAccident = document.getElementById('accidentCheck').checked;
+      const custName = encodeURIComponent(document.getElementById('custName').value || 'Customer');
 
-      let pool = activeCompanyGroup === 'LIC'
+      let pool = activeCategory === 'lic'
         ? liveSchemesFromIndex.filter(s => s.company === 'LIC')
         : liveSchemesFromIndex.filter(s => s.company !== 'LIC');
 
@@ -549,16 +701,14 @@
         : `लक्ष्य लाभ <strong>₹ ${targetReturn.toLocaleString('en-IN')}</strong> के लिए सभी उपलब्ध प्लान्स`;
 
       const grid = document.getElementById('plansGrid');
-
       if (matched.length === 0) {
         grid.innerHTML = `
           <div class="col-span-full bg-amber-50 border-2 border-dashed border-amber-300 rounded-3xl p-8 text-center space-y-3">
-            <h4 class="text-base sm:text-lg font-black text-amber-950">Is Term (${inputTerm} Saal) aur Paying Term (${inputPpt} Saal) par koi exact scheme match nahi hui</h4>
-            <button type="button" onclick="setFilterMode('all')" class="bg-brand-navy hover:bg-brand-lightBlue text-white font-black px-6 py-3 rounded-xl text-xs transition shadow-md">
+            <h4 class="text-base font-black text-amber-950">Is Term (${inputTerm} Saal) aur Paying Term (${inputPpt} Saal) par koi exact scheme match nahi hui</h4>
+            <button type="button" onclick="setFilterMode('all')" class="bg-brand-navy hover:bg-brand-lightBlue text-white font-black px-6 py-3 rounded-xl text-xs shadow">
               Sabhi Plans Dekhein
             </button>
-          </div>
-        `;
+          </div>`;
         return;
       }
 
@@ -567,8 +717,9 @@
         const inst = getModeInstallment(calc.annualBudget, mode);
         const companyBadge = scheme.company === 'LIC' ? 'bg-blue-100 text-brand-navy' : 'bg-amber-100 text-amber-950';
 
-        const previewUrl = buildIndexActionUrl(scheme.id, calc, 'preview');
-        const saveUrl = buildIndexActionUrl(scheme.id, calc, 'save');
+        const baseQuery = `index.html?plan=${encodeURIComponent(scheme.id)}&name=${custName}&age=${age}&mode=${mode}&budget=${inst.val}&term=${calc.term}&ppt=${calc.ppt}&accident=${includeAccident ? '1' : '0'}&embed=1`;
+        const previewUrl = baseQuery + `&action=preview`;
+        const saveUrl = baseQuery + `&action=save`;
 
         return `
           <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm hover:shadow-xl transition flex flex-col justify-between">
@@ -582,8 +733,7 @@
               <h4 class="text-xl font-black text-brand-navy">${scheme.name}</h4>
               <p class="text-xs text-slate-500 font-medium line-clamp-2 mt-1">${scheme.tagline || ''}</p>
               
-              <!-- Required Premium Pill -->
-              <div class="mt-3 bg-blue-950 text-white rounded-2xl px-4 py-2.5 flex justify-between items-center">
+              <div class="mt-3 bg-brand-navy text-white rounded-2xl px-4 py-2.5 flex justify-between items-center">
                 <span class="text-[11px] text-sky-200 font-bold">आवश्यक किस्त / Premium:</span>
                 <span class="text-base font-black text-brand-gold">₹ ${inst.val.toLocaleString('en-IN')} / ${inst.short}</span>
               </div>
@@ -613,12 +763,6 @@
                 </div>
 
                 <div class="mt-2 pt-2 border-t border-slate-200/80 bg-white p-2 rounded-xl text-[10.5px]">
-                  <div class="flex justify-between items-center mb-1 text-slate-500 font-bold">
-                    <span>सक्रिय राइडर्स / Active Riders:</span>
-                    <a href="${previewUrl}" target="_blank" class="text-brand-lightBlue hover:underline font-black text-[10px]">
-                      बदलें / Edit &nearr;
-                    </a>
-                  </div>
                   <div class="grid grid-cols-3 gap-1 text-center font-bold text-slate-800">
                     <span class="bg-emerald-50 text-emerald-900 border border-emerald-200 rounded px-1 py-0.5">ADDB: ${calc.addbCover > 0 ? '₹' + (calc.addbCover / 100000).toFixed(1) + 'L' : 'No'}</span>
                     <span class="bg-blue-50 text-blue-900 border border-blue-200 rounded px-1 py-0.5">TR: ${calc.trCover > 0 ? '₹' + (calc.trCover / 100000).toFixed(1) + 'L' : 'No'}</span>
@@ -628,20 +772,153 @@
               </div>
             </div>
 
-            <!-- Action Buttons: Open index.html in New Tab with Selected Scheme & Return Budget -->
             <div class="mt-5 pt-3 border-t border-slate-100 space-y-2">
-              <a href="${previewUrl}" target="_blank" class="w-full bg-brand-navy hover:bg-brand-lightBlue text-white font-black py-2.5 px-4 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-sm">
+              <button type="button" onclick="openInMiniWindow('${previewUrl}', '${scheme.name.replace(/'/g, "\\'")} - Official Schedule')" class="w-full bg-brand-navy hover:bg-brand-lightBlue text-white font-black py-2.5 px-4 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-sm">
                 <i class="fa-solid fa-print text-brand-gold text-sm"></i>
                 <span>शेड्यूल देखें व प्रिंट निकालें / Preview & Print</span>
-              </a>
+              </button>
 
-              <a href="${saveUrl}" target="_blank" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 px-4 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-sm">
+              <button type="button" onclick="openInMiniWindow('${saveUrl}', '${scheme.name.replace(/'/g, "\\'")} - Save Quotation')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 px-4 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-sm">
                 <i class="fa-solid fa-floppy-disk text-sm"></i>
                 <span>कोटेशन सेव करें / Save Quotation</span>
-              </a>
+              </button>
             </div>
           </div>
         `;
+      }).join('');
+    }
+
+    // ===================== 2. MOTOR SEARCH =====================
+    function renderMotorResults() {
+      const vType = document.getElementById('mVehicleType').value;
+      const coverType = document.getElementById('mCoverType').value;
+      const idv = Number(document.getElementById('mIdv').value) || 500000;
+      const ncb = Number(document.getElementById('mNcb').value) || 20;
+
+      const insurers = [
+        { name: 'New India Assurance (Govt PSU)', badge: 'Govt Trust', mult: 0.96 },
+        { name: 'HDFC ERGO General Insurance', badge: 'Fastest Cashless', mult: 1.02 },
+        { name: 'ICICI Lombard General Insurance', badge: 'Instant Survey', mult: 1.00 },
+        { name: 'SBI General Insurance', badge: 'Bank Trust', mult: 0.98 },
+        { name: 'Bajaj Allianz General Insurance', badge: 'Doorstep Help', mult: 1.03 },
+        { name: 'Go Digit General Insurance', badge: 'Paperless', mult: 0.95 }
+      ];
+
+      const tp = vType === 'bike' ? 714 : (vType === 'car' ? 3416 : 16049);
+      const odRate = vType === 'bike' ? 0.016 : 0.024;
+      const od = coverType === 'third_party' ? 0 : Math.max(0, (idv * odRate) * (1 - ncb / 100));
+      const zd = coverType === 'zero_dep' ? (idv * 0.0075) : 0;
+      const baseTotal = Math.round((tp + od + zd + 330) * 1.18);
+
+      document.getElementById('resultsBadge').innerText = `${insurers.length} Motor Quotes`;
+      document.getElementById('filterHintText').innerText = `${vType.toUpperCase()} • ${coverType.toUpperCase()} • IDV: ₹${idv.toLocaleString('en-IN')}`;
+
+      const motorMiniUrl = `index.html?tab=motor&vType=${vType}&coverType=${coverType}&idv=${idv}&embed=1`;
+
+      document.getElementById('plansGrid').innerHTML = insurers.map(ins => {
+        const finalPrem = Math.round(baseTotal * ins.mult);
+        return `
+          <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm hover:shadow-xl transition flex flex-col justify-between">
+            <div>
+              <span class="text-[10px] font-black uppercase bg-emerald-100 text-emerald-900 px-2.5 py-1 rounded-md">${ins.badge}</span>
+              <h4 class="text-lg font-black text-brand-navy mt-2">${ins.name}</h4>
+              <div class="mt-4 bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                <div class="text-xs text-slate-500 font-bold">अनुमानित प्रीमियम (18% GST सहित):</div>
+                <div class="text-2xl font-black text-emerald-700 mt-1">₹ ${finalPrem.toLocaleString('en-IN')}</div>
+              </div>
+            </div>
+            <div class="mt-5 pt-3 border-t border-slate-100">
+              <button type="button" onclick="openInMiniWindow('${motorMiniUrl}', '${ins.name} - Motor Quotation')" class="w-full bg-brand-navy hover:bg-emerald-700 text-white font-black py-3 px-4 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow">
+                <i class="fa-solid fa-print text-brand-gold"></i> <span>प्रिंट एवं कोटेशन सेव करें</span>
+              </button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    // ===================== 3. HEALTH SEARCH =====================
+    function renderHealthResults() {
+      const pType = document.getElementById('hPlanType').value;
+      const age = Number(document.getElementById('hAge').value) || 40;
+      const si = Number(document.getElementById('hSumInsured').value) || 1000000;
+      const tenure = Number(document.getElementById('hTenure').value) || 1;
+
+      const plans = [
+        { name: 'Star Health & Allied Insurance', plan: 'Star Comprehensive', badge: 'Standalone Leader', mult: 1.00 },
+        { name: 'HDFC ERGO Health Suraksha', plan: 'Optima Secure (2X Cover)', badge: '2X Day-1 Cover', mult: 1.05 },
+        { name: 'ICICI Lombard Health', plan: 'Complete Health Insurance', badge: 'Fast Approval', mult: 0.98 },
+        { name: 'SBI General Insurance', plan: 'Arogya Premier', badge: 'Bank Security', mult: 0.96 },
+        { name: 'Niva Bupa Health Insurance', plan: 'ReAssure 2.0', badge: 'Lock Age Discount', mult: 1.02 }
+      ];
+
+      const ageFactor = age <= 35 ? 1.0 : (age <= 45 ? 1.35 : (age <= 55 ? 1.85 : 2.55));
+      const pMult = pType === 'family' ? 1.55 : (pType === 'parents' ? 1.70 : 1.0);
+      const baseTotal = Math.round((si * 0.0095) * ageFactor * pMult * tenure * 1.18);
+
+      document.getElementById('resultsBadge').innerText = `${plans.length} Health Plans`;
+      document.getElementById('filterHintText').innerText = `${pType.toUpperCase()} • Cover: ₹${(si / 100000).toFixed(0)} Lakh • ${tenure} Yr`;
+
+      const healthMiniUrl = `index.html?tab=health&pType=${pType}&si=${si}&embed=1`;
+
+      document.getElementById('plansGrid').innerHTML = plans.map(p => {
+        const finalPrem = Math.round(baseTotal * p.mult);
+        return `
+          <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm hover:shadow-xl transition flex flex-col justify-between">
+            <div>
+              <span class="text-[10px] font-black uppercase bg-rose-100 text-rose-900 px-2.5 py-1 rounded-md">${p.badge}</span>
+              <h4 class="text-lg font-black text-brand-navy mt-2">${p.name}</h4>
+              <p class="text-xs text-slate-500 font-bold">${p.plan}</p>
+              <div class="mt-4 bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                <div class="text-xs text-slate-500 font-bold">अनुमानित प्रीमियम (18% GST सहित):</div>
+                <div class="text-2xl font-black text-rose-700 mt-1">₹ ${finalPrem.toLocaleString('en-IN')}</div>
+              </div>
+            </div>
+            <div class="mt-5 pt-3 border-t border-slate-100">
+              <button type="button" onclick="openInMiniWindow('${healthMiniUrl}', '${p.name} - Health Quotation')" class="w-full bg-brand-navy hover:bg-rose-700 text-white font-black py-3 px-4 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow">
+                <i class="fa-solid fa-print text-brand-gold"></i> <span>प्रिंट एवं कोटेशन सेव करें</span>
+              </button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    // ===================== 4. MISC (पशु / दुकान / किसान) SEARCH =====================
+    function renderMiscResults() {
+      const filter = document.getElementById('miscTypeFilter').value;
+      const val = Math.max(10000, Number(document.getElementById('miscValuation').value) || 100000);
+
+      const allMisc = [
+        { type: 'cattle', comp: 'Universal Sompo', title: 'पशुधन बीमा (Cattle & Livestock Insurance)', desc: 'गाय, भैंस और दुधारू पशुओं की बीमारी या दुर्घटना में मृत्यु पर 100% क्लेम कवर।', rate: 0.04 },
+        { type: 'shop', comp: 'United India Insurance', title: 'दुकान व गोदाम बीमा (Fire & Allied Perils)', desc: 'दुकान, मकान या गोदाम में आग, शॉर्ट सर्किट और प्राकृतिक आपदा से स्टॉक सुरक्षा।', rate: 0.0015 },
+        { type: 'farmer', comp: 'Universal Sompo', title: 'किसान पैकेज पॉलिसी (Farmer Package)', desc: 'किसान परिवार के लिए पंप सेट, ट्रैक्टर औजार और व्यक्तिगत दुर्घटना सुरक्षा।', rate: 0.0025 },
+        { type: 'shop', comp: 'SBI General Insurance', title: 'SBI शॉप एवं प्रॉपर्टी सुरक्षा (RAP)', desc: 'ग्रामीण व शहरी दुकानों के लिए संपूर्ण संपत्ति सुरक्षा पॉलिसी।', rate: 0.0015 }
+      ];
+
+      const list = filter === 'all' ? allMisc : allMisc.filter(m => m.type === filter);
+      document.getElementById('resultsBadge').innerText = `${list.length} Schemes`;
+      document.getElementById('filterHintText').innerText = `मूल्यांकन राशि (Valuation): ₹ ${val.toLocaleString('en-IN')}`;
+
+      const miscMiniUrl = `index.html?tab=misc&embed=1`;
+
+      document.getElementById('plansGrid').innerHTML = list.map(item => {
+        const prem = Math.round((val * item.rate) * 1.18);
+        return `
+          <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm hover:shadow-xl transition flex flex-col justify-between">
+            <div>
+              <span class="text-[10px] font-black uppercase bg-amber-100 text-amber-900 px-2.5 py-1 rounded-md">${item.comp}</span>
+              <h4 class="text-lg font-black text-brand-navy mt-2">${item.title}</h4>
+              <p class="text-xs text-slate-500 mt-1">${item.desc}</p>
+              <div class="mt-4 bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                <div class="text-xs text-slate-500 font-bold">अनुमानित प्रीमियम (GST सहित):</div>
+                <div class="text-2xl font-black text-emerald-700 mt-1">₹ ${prem.toLocaleString('en-IN')}</div>
+              </div>
+            </div>
+            <div class="mt-5 pt-3 border-t border-slate-100">
+              <button type="button" onclick="openInMiniWindow('${miscMiniUrl}', '${item.title}')" class="w-full bg-brand-navy hover:bg-amber-800 text-white font-black py-3 px-4 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow">
+                <i class="fa-solid fa-print text-brand-gold"></i> <span>प्रिंट एवं कोटेशन सेव करें</span>
+              </button>
+            </div>
+          </div>`;
       }).join('');
     }
 
