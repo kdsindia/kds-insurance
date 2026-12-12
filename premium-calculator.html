@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>रिटर्न से प्रीमियम कैलकुलेटर | KDS Insurance Services</title>
+  <title>अनुमानित लाभ से प्रीमियम कैलकुलेटर | KDS Insurance Services</title>
   <meta name="description" content="KDS Insurance Services (Manoher Singh) - अपने लक्ष्य रिटर्न (अनुमानित लाभ) के अनुसार जानें कि आपको हर महीने या साल कितना प्रीमियम भरना होगा।" />
   <link rel="icon" href="favicon.ico?v=2" sizes="any" />
 
@@ -21,7 +21,7 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Noto Sans Devanagari', 'Inter', 'sans-serif'],
+            sans: ['Inter', 'Noto Sans Devanagari', 'sans-serif'],
           },
           colors: {
             brand: {
@@ -38,74 +38,65 @@
       }
     }
   </script>
-
-  <style>
-    @media print {
-      body * { visibility: hidden; }
-      #scheduleModal, #scheduleModal * { visibility: visible; }
-      #scheduleModal { position: static !important; background: #fff !important; padding: 0 !important; }
-      .no-print { display: none !important; }
-    }
-  </style>
 </head>
 
 <body class="bg-brand-bgLight text-slate-800 font-sans antialiased min-h-screen flex flex-col">
 
   <!-- Top Advisor Bar -->
-  <div class="bg-brand-dark text-white text-xs py-2 px-4 border-b border-brand-lightBlue no-print">
+  <div class="bg-brand-dark text-white text-xs py-2 px-4 border-b border-brand-lightBlue">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
       <div class="flex items-center gap-2">
-        <span class="bg-brand-gold text-brand-dark font-black px-2 py-0.5 rounded text-[10px] uppercase">Authorized Advisor</span>
-        <span><i class="fa-solid fa-user-tie text-brand-gold mr-1"></i> <strong>MANOHER SINGH</strong> | KDS Insurance Services</span>
+        <span class="bg-brand-gold text-brand-dark font-black px-2 py-0.5 rounded text-[10px] uppercase">Authorized Insurance Agent</span>
+        <span><i class="fa-solid fa-user-tie text-brand-gold mr-1"></i> <strong>MANOHER SINGH</strong> | Insurance Advisory Point</span>
       </div>
       <div class="flex items-center gap-3">
         <a href="tel:8440096343" class="hover:text-brand-gold font-bold flex items-center gap-1">
           <i class="fa-solid fa-phone text-brand-gold"></i> 8440096343
         </a>
         <span class="text-slate-600">|</span>
-        <a href="https://wa.me/918440096343?text=नमस्ते%20मनोहर%20सिंह%20जी,%20मुझे%20अपने%20लक्ष्य%20रिटर्न%20के%20हिसाब%20से%20प्रीमियम%20जानना%20है।" target="_blank" class="text-emerald-400 hover:text-emerald-300 font-bold flex items-center gap-1">
-          <i class="fa-brands fa-whatsapp"></i> WhatsApp सलाह
+        <a href="https://wa.me/918440096343?text=Namaste%20Manoher%20Singh%20ji%2C%20mujhe%20Target%20Return%20ke%20hisab%20se%20Policy%20ki%20jaankari%20chahiye" target="_blank" class="text-emerald-400 hover:text-emerald-300 font-bold flex items-center gap-1">
+          <i class="fa-brands fa-whatsapp"></i> WhatsApp
         </a>
       </div>
     </div>
   </div>
 
   <!-- Navbar -->
-  <header class="bg-white shadow-sm border-b border-slate-200 sticky top-0 z-30 no-print">
+  <header class="bg-white shadow-sm border-b border-slate-200 sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
-      <a href="/" class="flex items-center gap-2.5">
+      <a href="index.html" class="flex items-center gap-2.5">
         <img src="logo.png" onerror="this.style.display='none'; document.getElementById('fallbackLogo').style.display='flex';" class="h-10 w-auto object-contain rounded-lg" alt="KDS Insurance" />
         <div id="fallbackLogo" class="hidden items-center gap-2">
           <div class="w-9 h-9 rounded-xl bg-brand-navy text-brand-gold flex items-center justify-center font-black text-sm">KDS</div>
           <div>
             <span class="text-base font-black text-brand-navy leading-none block">KDS <span class="text-brand-gold">INSURANCE</span></span>
-            <span class="text-[10px] text-slate-500 font-bold">लक्ष्य आधारित कैलकुलेटर</span>
+            <span class="text-[10px] text-slate-500 font-bold">Manoher Singh</span>
           </div>
         </div>
       </a>
 
       <div class="flex items-center gap-2">
-        <a href="/" class="bg-slate-100 hover:bg-slate-200 text-brand-navy font-bold px-3.5 py-2 rounded-xl text-xs transition flex items-center gap-1.5">
+        <a href="index.html" class="bg-slate-100 hover:bg-slate-200 text-brand-navy font-bold px-3.5 py-2 rounded-xl text-xs transition flex items-center gap-1.5">
           <i class="fa-solid fa-house text-brand-lightBlue"></i> <span>मुख्य पोर्टल (Home)</span>
         </a>
         <a href="premium-check.html" class="bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold px-3.5 py-2 rounded-xl text-xs border border-amber-300 transition flex items-center gap-1.5">
-          <i class="fa-solid fa-receipt text-amber-600"></i> <span>किस्त जाँचें</span>
+          <i class="fa-solid fa-receipt text-amber-600"></i> <span>Due Check</span>
         </a>
       </div>
     </div>
   </header>
 
   <!-- Hero Section -->
-  <section class="bg-gradient-to-br from-brand-dark via-brand-navy to-brand-lightBlue text-white py-8 px-4 no-print">
+  <section class="bg-gradient-to-br from-brand-dark via-brand-navy to-brand-lightBlue text-white py-8 px-4">
     <div class="max-w-7xl mx-auto text-center space-y-2">
-      <span class="inline-flex items-center gap-1.5 bg-brand-gold/20 border border-brand-gold/40 text-brand-gold text-xs font-bold px-3 py-1 rounded-full">
-        <i class="fa-solid fa-rotate"></i> मुख्य पोर्टल की योजनाओं से सीधा जुड़ा हुआ
+      <span class="inline-flex items-center gap-1.5 bg-white/10 border border-white/20 text-brand-gold text-xs font-bold px-3.5 py-1 rounded-full">
+        <i class="fa-solid fa-bullseye"></i> अनुमानित लाभ (Target Return) से प्रीमियम कैलकुलेटर
       </span>
       <h1 class="text-2xl sm:text-4xl font-black tracking-tight">
-        अनुमानित लाभ (Target Return) से प्रीमियम कैलकुलेटर
+        अपने लक्ष्य लाभ के अनुसार सही <span class="text-brand-gold">प्रीमियम</span> जानें
       </h1>
       <p class="text-slate-200 text-xs sm:text-sm max-w-2xl mx-auto">
-        आप भविष्य में कितना पैसा (रिटर्न) पाना चाहते हैं, वह दर्ज करें — हम आपको बताएंगे कि किस योजना में आपको कितना प्रीमियम भरना होगा।
+        आपको भविष्य में कितना रिटर्न चाहिए वह लिखें — नीचे हर योजना का आवश्यक प्रीमियम, कवर और राइडर्स दिखेंगे। किसी भी प्लान पर क्लिक करके सीधे मुख्य पोर्टल में ऑफिशियल चार्ट और कोटेशन सेव करें।
       </p>
     </div>
   </section>
@@ -113,20 +104,14 @@
   <!-- Main Content -->
   <main class="max-w-7xl mx-auto px-4 py-8 flex-grow w-full space-y-8">
 
-    <!-- Sync Status Banner -->
-    <div id="syncStatusBox" class="bg-blue-50 border border-blue-200 text-brand-navy rounded-2xl p-3.5 text-xs font-bold flex items-center justify-between no-print">
-      <span id="syncStatusText"><i class="fa-solid fa-spinner fa-spin mr-2 text-brand-lightBlue"></i> मुख्य पोर्टल से योजनाएं लोड की जा रही हैं...</span>
-      <span id="loadedPlansCount" class="bg-brand-navy text-brand-gold px-2.5 py-0.5 rounded-lg text-[11px] font-black">Loading...</span>
-    </div>
-
-    <!-- Search Card: Return se Premium Calculate Karein -->
-    <section class="bg-white rounded-3xl shadow-xl border border-slate-200 p-5 sm:p-7 no-print">
+    <!-- Search Card -->
+    <section class="bg-white rounded-3xl shadow-xl border border-slate-200 p-5 sm:p-7">
       <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 pb-4 border-b border-slate-100">
         <div>
           <h2 class="text-lg sm:text-xl font-black text-brand-navy flex items-center gap-2">
-            <i class="fa-solid fa-bullseye text-brand-gold"></i> 1. अपना लक्ष्य लाभ (Target Return) और समय चुनें
+            <i class="fa-solid fa-calculator text-brand-gold"></i> विवरण भरें (रिटर्न से प्रीमियम गणना)
           </h2>
-          <p class="text-xs text-slate-500 mt-0.5">जितना रिटर्न आपको चाहिए वह लिखें, नीचे हर योजना का आवश्यक प्रीमियम आ जाएगा</p>
+          <p class="text-xs text-slate-500 mt-0.5">अनुमानित लाभ, भरने की अवधि और परिपक्वता अवधि चुनें</p>
         </div>
 
         <!-- LIC / CSC Switcher -->
@@ -145,10 +130,10 @@
         <!-- Target Return (Anumanit Labh) -->
         <div class="sm:col-span-2 lg:col-span-2 bg-emerald-50/80 border-2 border-emerald-400 rounded-2xl p-4">
           <div class="flex justify-between items-center text-xs font-black text-emerald-950 mb-1.5">
-            <span><i class="fa-solid fa-sack-dollar text-emerald-700 mr-1"></i> आपको कितना अनुमानित लाभ (Return) चाहिए? (₹)</span>
-            <span id="targetLakhBadge" class="bg-emerald-700 text-white px-2.5 py-0.5 rounded-lg text-[11px]">₹ 10.00 लाख</span>
+            <span><i class="fa-solid fa-sack-dollar text-emerald-700 mr-1"></i> अनुमानित लाभ / Target Return (₹)</span>
+            <span id="targetLakhBadge" class="bg-emerald-700 text-white px-2.5 py-0.5 rounded-lg text-[11px]">₹ 25.00 लाख</span>
           </div>
-          <input type="number" id="targetReturnInput" min="50000" step="50000" value="1000000" oninput="updateTargetBadge(); calculateFromTargetReturn();" class="w-full bg-white border border-emerald-300 rounded-xl p-3 text-base font-black text-emerald-900 focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+          <input type="number" id="targetReturnInput" min="50000" step="50000" value="2500000" oninput="updateTargetBadge(); calculateFromTargetReturn();" class="w-full bg-white border border-emerald-300 rounded-xl p-3 text-base font-black text-emerald-900 focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
           <div class="flex flex-wrap gap-1.5 mt-2">
             <button type="button" onclick="setQuickTarget(500000)" class="text-[11px] font-bold bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-200 px-2.5 py-1 rounded-lg">₹ 5 लाख</button>
             <button type="button" onclick="setQuickTarget(1000000)" class="text-[11px] font-bold bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-200 px-2.5 py-1 rounded-lg">₹ 10 लाख</button>
@@ -157,31 +142,30 @@
           </div>
         </div>
 
-        <!-- Customer Name -->
+        <!-- Customer Name & Mode -->
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">आपका नाम (रसीद के लिए)</label>
-          <input type="text" id="custName" value="सम्मानित ग्राहक" placeholder="उदा. रमेश कुमार" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-sm font-bold text-slate-800 focus:ring-2 focus:ring-brand-lightBlue focus:outline-none" />
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">ग्राहक का नाम / Customer Name</label>
+          <input type="text" id="custName" value="Your Name" placeholder="उदा. मनोहर सिंह" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-sm font-bold text-slate-800 focus:ring-2 focus:ring-brand-lightBlue focus:outline-none" />
           
-          <label class="block text-xs font-bold text-slate-700 mt-3 mb-1">किस्त किस तरह देखनी है?</label>
+          <label class="block text-xs font-bold text-slate-700 mt-3 mb-1">प्रीमियम का प्रकार / Mode</label>
           <select id="payMode" onchange="calculateFromTargetReturn()" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs font-bold text-slate-800">
-            <option value="monthly" selected>मासिक किस्त (Monthly ₹)</option>
-            <option value="quarterly">त्रैमासिक किस्त (Quarterly ₹)</option>
-            <option value="half_yearly">छमाही किस्त (Half-Yearly ₹)</option>
-            <option value="yearly">वार्षिक किस्त (Yearly ₹)</option>
+            <option value="monthly" selected>मासिक / Monthly (₹/Mahina)</option>
+            <option value="yearly">वार्षिक / Yearly (₹/Saal)</option>
+            <option value="half_yearly">छमाही / Half-Yearly (₹/6 Mahine)</option>
+            <option value="quarterly">त्रैमासिक / Quarterly (₹/3 Mahine)</option>
           </select>
         </div>
 
-        <!-- Age -->
+        <!-- Age & Accident Cover -->
         <div>
           <div class="flex justify-between text-xs font-bold mb-1.5">
-            <span class="text-slate-700">आपकी वर्तमान उम्र</span>
-            <span id="ageBadge" class="bg-blue-100 text-brand-navy px-2 py-0.5 rounded font-black">30 वर्ष</span>
+            <span class="text-slate-700">आपकी उम्र / Age (Years)</span>
+            <span id="ageBadge" class="bg-blue-100 text-brand-navy px-2 py-0.5 rounded font-black">28 वर्ष</span>
           </div>
-          <input type="number" id="userAge" min="0" max="80" value="30" oninput="document.getElementById('ageBadge').innerText = this.value + ' वर्ष'; calculateFromTargetReturn();" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-sm font-black text-brand-navy focus:ring-2 focus:ring-brand-lightBlue focus:outline-none" />
+          <input type="number" id="userAge" min="0" max="80" value="28" oninput="document.getElementById('ageBadge').innerText = this.value + ' वर्ष'; calculateFromTargetReturn();" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-sm font-black text-brand-navy focus:ring-2 focus:ring-brand-lightBlue focus:outline-none" />
 
-          <!-- Accident Cover Option -->
           <label class="mt-3 bg-amber-50 border border-amber-200 rounded-xl p-2.5 flex items-center justify-between cursor-pointer">
-            <span class="text-[11px] font-black text-amber-950">दुर्घटना कवर (Accident Cover)</span>
+            <span class="text-[11px] font-black text-amber-950">दुर्घटना कवर / Accident Cover</span>
             <input type="checkbox" id="accidentCheck" checked onchange="calculateFromTargetReturn()" class="w-4 h-4 accent-amber-600 rounded cursor-pointer" />
           </label>
         </div>
@@ -189,149 +173,86 @@
         <!-- Bharne ki Avadhi (PPT) -->
         <div class="sm:col-span-1 lg:col-span-2 bg-amber-50/70 border border-amber-200 rounded-2xl p-3.5">
           <div class="flex justify-between text-xs font-bold mb-1">
-            <span class="text-amber-950">पैसे भरने की अवधि (PPT - कितने साल भरना है)</span>
+            <span class="text-amber-950">पैसे भरने की अवधि / Paying Term (PPT)</span>
             <span class="text-amber-900 font-black">वर्षों में</span>
           </div>
-          <input type="number" id="pptInput" min="1" max="50" value="15" oninput="calculateFromTargetReturn()" class="w-full bg-white border border-amber-300 rounded-xl p-2.5 text-sm font-black text-amber-950" />
-          <p class="text-[10.5px] text-amber-800 mt-1">उदा. 10, 15, 16 या 20 वर्ष (सिंगल प्रीमियम के लिए 1 लिखें)</p>
+          <input type="number" id="pptInput" min="1" max="50" value="25" oninput="calculateFromTargetReturn()" class="w-full bg-white border border-amber-300 rounded-xl p-2.5 text-sm font-black text-amber-950" />
         </div>
 
         <!-- Paripakvata Avadhi (Policy Term) -->
         <div class="sm:col-span-1 lg:col-span-2 bg-blue-50/70 border border-blue-200 rounded-2xl p-3.5">
           <div class="flex justify-between text-xs font-bold mb-1">
-            <span class="text-brand-navy">परिपक्वता अवधि (Term - पॉलिसी कब पूरी होगी)</span>
+            <span class="text-brand-navy">परिपक्वता अवधि / Policy Term</span>
             <span class="text-brand-lightBlue font-black">वर्षों में</span>
           </div>
-          <input type="number" id="termInput" min="5" max="100" value="21" oninput="calculateFromTargetReturn()" class="w-full bg-white border border-blue-300 rounded-xl p-2.5 text-sm font-black text-brand-navy" />
-          <p class="text-[10.5px] text-slate-600 mt-1">उदा. 16, 20, 21 या 25 वर्ष</p>
+          <input type="number" id="termInput" min="5" max="100" value="25" oninput="calculateFromTargetReturn()" class="w-full bg-white border border-blue-300 rounded-xl p-2.5 text-sm font-black text-brand-navy" />
         </div>
 
       </form>
     </section>
 
     <!-- Results Header & Mode Toggle -->
-    <section class="space-y-5 no-print">
+    <section class="space-y-5">
       <div class="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200 shadow-sm flex flex-col sm:flex-row justify-between sm:items-center gap-4">
         <div>
           <div class="flex items-center gap-2">
-            <h3 class="text-lg sm:text-xl font-black text-brand-navy">2. आपके लक्ष्य के अनुसार उपलब्ध योजनाएं</h3>
-            <span id="resultsBadge" class="bg-brand-navy text-white text-xs font-bold px-2.5 py-0.5 rounded-full">0 प्लान</span>
+            <h3 class="text-lg sm:text-xl font-black text-brand-navy">उपलब्ध प्लान्स / Available Plans</h3>
+            <span id="resultsBadge" class="bg-brand-navy text-white text-xs font-bold px-2.5 py-1 rounded-full">0 Plans Found</span>
           </div>
           <p id="filterHintText" class="text-xs text-slate-500 mt-1">आपकी चुनी गई अवधि और लक्ष्य लाभ के अनुसार</p>
         </div>
 
-        <!-- Exact Match vs Show All Plans Toggle -->
         <div class="inline-flex bg-slate-100 p-1 rounded-2xl border border-slate-200 text-xs font-bold">
           <button type="button" id="btnExactFilter" onclick="setFilterMode('exact')" class="px-3.5 py-2 rounded-xl bg-brand-navy text-white shadow-sm transition">
-            चुनी गई अवधि वाले प्लान
+            चुनी गई अवधि केवल / Selected Term & PPT
           </button>
           <button type="button" id="btnAllFilter" onclick="setFilterMode('all')" class="px-3.5 py-2 rounded-xl text-slate-700 hover:text-brand-navy transition">
-            सभी प्लान दिखाएं
+            सभी प्लान देखें / View All
           </button>
         </div>
       </div>
 
-      <!-- Plans Grid -->
+      <!-- Exact Screenshot Style Cards Grid -->
       <div id="plansGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
     </section>
 
   </main>
 
-  <!-- Year-by-Year Schedule & Print Modal -->
-  <div id="scheduleModal" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm hidden flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
-    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[95vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
-      <div class="bg-brand-navy text-white p-4 flex justify-between items-center no-print">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-brand-gold text-brand-dark flex items-center justify-center font-black">
-            <i class="fa-solid fa-file-invoice"></i>
-          </div>
-          <div>
-            <h3 class="text-base font-black">पॉलिसी लाभ एवं प्रीमियम विवरण चार्ट</h3>
-            <p class="text-[11px] text-slate-300">साल-दर-साल किस्त, सामान्य कवर, दुर्घटना कवर और अनुमानित वापसी</p>
-          </div>
-        </div>
-        <button onclick="closeModal()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">
-          <i class="fa-solid fa-xmark text-lg"></i>
-        </button>
-      </div>
-
-      <div id="modalPrintableArea" class="flex-grow overflow-y-auto p-4 sm:p-6 bg-white space-y-5"></div>
-
-      <div class="bg-slate-50 p-4 border-t border-slate-200 flex flex-col sm:flex-row justify-between items-center gap-3 no-print">
-        <span class="text-[11px] text-slate-500">*यह गणना मुख्य पोर्टल के नियमों के अनुसार एक अनुमान है।</span>
-        <div class="flex items-center gap-2.5 w-full sm:w-auto">
-          <button onclick="shareActivePlanOnWhatsApp()" class="flex-1 sm:flex-none bg-emerald-600 hover:bg-emerald-700 text-white font-black px-5 py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow">
-            <i class="fa-brands fa-whatsapp text-base"></i> WhatsApp पर भेजें
-          </button>
-          <button onclick="window.print()" class="flex-1 sm:flex-none bg-brand-navy hover:bg-brand-lightBlue text-white font-black px-5 py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow">
-            <i class="fa-solid fa-print text-brand-gold"></i> प्रिंट / PDF सेव करें
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- Footer -->
-  <footer class="bg-brand-dark text-slate-400 text-xs py-6 px-4 text-center border-t border-brand-lightBlue/30 mt-10 no-print">
+  <footer class="bg-brand-dark text-slate-400 text-xs py-6 px-4 text-center border-t border-brand-lightBlue/30 mt-10">
     <p class="text-white font-bold">KDS INSURANCE SERVICES & CSC SEVA KENDRA</p>
-    <p class="mt-1">सलाहकार: <strong>MANOHER SINGH</strong> | BASEMENT HALL MR COMPLEX, MALWARA, RANIWARA (RAJ.) 343039 | Mo: 8440096343</p>
+    <p class="mt-1">Authorized Agent: <strong>MANOHER SINGH</strong> | BASEMENT HALL MR COMPLEX, MALWARA, RANIWARA (RAJ.) 343039 | Mo: 8440096343</p>
   </footer>
 
-  <!-- SMART BRACKET-BALANCED EXTRACTOR FROM INDEX.HTML -->
   <script>
     let liveSchemesFromIndex = [];
     let liveRateEstimatorFn = null;
     let activeCompanyGroup = 'LIC';
     let filterMode = 'exact';
-    let activeModalData = null;
 
-    // Extracts balanced JS block `[ ... ]` or `{ ... }` safely without regex truncation
     function extractBalancedBlock(source, markerRegex, openChar, closeChar) {
       const match = markerRegex.exec(source);
       if (!match) return null;
       const startIdx = source.indexOf(openChar, match.index);
       if (startIdx === -1) return null;
 
-      let depth = 0;
-      let inString = false;
-      let quoteChar = '';
-      let escaped = false;
-
+      let depth = 0, inString = false, quoteChar = '', escaped = false;
       for (let i = startIdx; i < source.length; i++) {
         const ch = source[i];
-        if (escaped) {
-          escaped = false;
-          continue;
-        }
-        if (ch === '\\') {
-          escaped = true;
-          continue;
-        }
-        if (inString) {
-          if (ch === quoteChar) inString = false;
-          continue;
-        }
-        if (ch === '"' || ch === "'" || ch === '`') {
-          inString = true;
-          quoteChar = ch;
-          continue;
-        }
+        if (escaped) { escaped = false; continue; }
+        if (ch === '\\') { escaped = true; continue; }
+        if (inString) { if (ch === quoteChar) inString = false; continue; }
+        if (ch === '"' || ch === "'" || ch === '`') { inString = true; quoteChar = ch; continue; }
         if (ch === openChar) depth++;
         else if (ch === closeChar) {
           depth--;
-          if (depth === 0) {
-            return source.slice(startIdx, i + 1);
-          }
+          if (depth === 0) return source.slice(startIdx, i + 1);
         }
       }
       return null;
     }
 
     async function loadSchemesDirectlyFromIndex() {
-      const statusText = document.getElementById('syncStatusText');
-      const countBadge = document.getElementById('loadedPlansCount');
-
-      // Try multiple candidate URLs (root '/', './index.html', '/index.html')
       const candidateUrls = [
         './index.html?v=' + Date.now(),
         '/?v=' + Date.now(),
@@ -349,9 +270,7 @@
               break;
             }
           }
-        } catch (e) {
-          // try next url
-        }
+        } catch (e) {}
       }
 
       if (htmlText) {
@@ -360,129 +279,71 @@
           if (arrayLiteral) {
             liveSchemesFromIndex = (new Function('return ' + arrayLiteral))();
           }
-
           const fnBody = extractBalancedBlock(htmlText, /function\s+estimateLicTabularRatePer1000\s*\(/, '{', '}');
           if (fnBody) {
             liveRateEstimatorFn = new Function('scheme', 'age', 'term', 'ppt', fnBody.slice(1, -1));
           }
-        } catch (parseErr) {
-          console.error('Parse error:', parseErr);
-        }
+        } catch (e) {}
       }
 
-      if (liveSchemesFromIndex && liveSchemesFromIndex.length > 0) {
-        statusText.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i> मुख्य पोर्टल (<strong>index.html</strong>) से सभी <strong>${liveSchemesFromIndex.length} योजनाएं</strong> लाइव जुड़ गई हैं।`;
-        countBadge.innerText = `${liveSchemesFromIndex.length} Plans Live`;
-        calculateFromTargetReturn();
-      } else {
-        // Fallback so page never breaks even if server restricts self-fetch
-        statusText.innerHTML = `<i class="fa-solid fa-circle-info text-amber-600 mr-1.5"></i> स्टैंडर्ड प्लान डेटा मोड सक्रिय है।`;
-        countBadge.innerText = `Standard Mode`;
+      if (!liveSchemesFromIndex || liveSchemesFromIndex.length === 0) {
         loadFallbackSchemes();
-        calculateFromTargetReturn();
       }
+      calculateFromTargetReturn();
     }
 
     function loadFallbackSchemes() {
       liveSchemesFromIndex = [
         {
-          id: 'jeevan_labh', company: 'LIC', planNo: '736',
-          name: "LIC's Jeevan Labh Plan (736)", nameHi: "एलआईसी जीवन लाभ (736)",
-          tagline: 'कम साल भरें (10, 15, 16 वर्ष) और परिपक्वता पर बोनस + FAB सहित बड़ा फंड पाएं।',
-          minSumAssured: 200000, licFormat: 'par', deathCoverFactor: 1.0,
-          bonusRate4: 0.0040, bonusRate8: 0.0300, fabRate8: 0.10,
-          allowedCombinations: [{ term: 16, ppt: 10 }, { term: 21, ppt: 15 }, { term: 25, ppt: 16 }],
-          enforceRules: (term) => (term <= 18 ? { term: 16, ppt: 10 } : (term <= 23 ? { term: 21, ppt: 15 } : { term: 25, ppt: 16 }))
-        },
-        {
           id: 'new_endowment_plan', company: 'LIC', planNo: '714',
-          name: "LIC's New Endowment Plan (714)", nameHi: "एलआईसी न्यू एंडोमेंट प्लान (714)",
-          tagline: '12 से 35 वर्ष तक नियमित बचत और पूरे समय परिवार के लिए जीवन सुरक्षा।',
+          name: "LIC's New Endowment Plan (714)",
+          tagline: 'Regular Pay Par Endowment (12–35 yrs). Classic savings + life cover.',
           minSumAssured: 100000, licFormat: 'par', deathCoverFactor: 1.0,
           bonusRate4: 0.0115, bonusRate8: 0.0290, fabRate8: 0.10,
           isFlexible: true, minTerm: 12, maxTerm: 35,
           enforceRules: (term) => { const t = Math.max(12, Math.min(35, term || 20)); return { term: t, ppt: t }; }
         },
         {
+          id: 'jeevan_labh', company: 'LIC', planNo: '736',
+          name: "LIC's Jeevan Labh Plan (736)",
+          tagline: 'Limited Pay Par Endowment: 16/10, 21/15, 25/16 yrs. Bonus + FAB.',
+          minSumAssured: 200000, licFormat: 'par', deathCoverFactor: 1.0,
+          bonusRate4: 0.0040, bonusRate8: 0.0300, fabRate8: 0.10,
+          allowedCombinations: [{ term: 16, ppt: 10 }, { term: 21, ppt: 15 }, { term: 25, ppt: 16 }],
+          enforceRules: (term) => (term <= 18 ? { term: 16, ppt: 10 } : (term <= 23 ? { term: 21, ppt: 15 } : { term: 25, ppt: 16 }))
+        },
+        {
           id: 'jeevan_anand', company: 'LIC', planNo: '715',
-          name: "LIC's New Jeevan Anand (715)", nameHi: "एलआईसी न्यू जीवन आनंद (715)",
-          tagline: 'अवधि पूरी होने पर पूरा पैसा + उसके बाद भी आजीवन मुफ्त जीवन कवर।',
+          name: "LIC's New Jeevan Anand (715)",
+          tagline: '125% Death Cover during term + Maturity + Lifelong Free Basic SA Cover!',
           minSumAssured: 100000, licFormat: 'par', deathCoverFactor: 1.25,
           bonusRate4: 0.0080, bonusRate8: 0.0300, fabRate8: 0.10,
           isFlexible: true, minTerm: 15, maxTerm: 35,
           enforceRules: (term) => { const t = Math.max(15, Math.min(35, term || 25)); return { term: t, ppt: t }; }
         },
         {
-          id: 'jeevan_lakshya', company: 'LIC', planNo: '733',
-          name: "LIC's Jeevan Lakshya (733)", nameHi: "एलआईसी जीवन लक्ष्य (733)",
-          tagline: 'बच्चों के भविष्य के लिए: अनहोनी पर प्रीमियम माफ + हर साल 10% आय + परिपक्वता फंड।',
-          minSumAssured: 100000, licFormat: 'par', deathCoverFactor: 1.10,
-          bonusRate4: 0.0070, bonusRate8: 0.0320, fabRate8: 0.10,
-          isFlexible: true, minTerm: 13, maxTerm: 25,
-          enforceRules: (term) => { const t = Math.max(13, Math.min(25, term || 25)); return { term: t, ppt: t - 3 }; }
-        },
-        {
-          id: 'money_back_20', company: 'LIC', planNo: '720',
-          name: "LIC's New Money Back - 20 Yrs (720)", nameHi: "एलआईसी 20 वर्ष मनी बैक (720)",
-          tagline: '15 साल भरें: 5वें, 10वें, 15वें वर्ष 20%-20% वापसी + 20वें वर्ष 40% व बोनस।',
-          minSumAssured: 100000, licFormat: 'par', deathCoverFactor: 1.25, isMoneyBack20: true,
-          bonusRate4: 0.0070, bonusRate8: 0.0280, fabRate8: 0.025,
-          allowedCombinations: [{ term: 20, ppt: 15 }],
-          enforceRules: () => ({ term: 20, ppt: 15 })
-        },
-        {
-          id: 'money_back_25', company: 'LIC', planNo: '721',
-          name: "LIC's New Money Back - 25 Yrs (721)", nameHi: "एलआईसी 25 वर्ष मनी बैक (721)",
-          tagline: '20 साल भरें: 5वें, 10वें, 15वें, 20वें वर्ष 15%-15% वापसी + 25वें वर्ष 40% व बोनस।',
-          minSumAssured: 100000, licFormat: 'par', deathCoverFactor: 1.25, isMoneyBack25: true,
-          bonusRate4: 0.0070, bonusRate8: 0.0300, fabRate8: 0.10,
-          allowedCombinations: [{ term: 25, ppt: 20 }],
-          enforceRules: () => ({ term: 25, ppt: 20 })
-        },
-        {
-          id: 'new_bima_jyoti', company: 'LIC', planNo: '890',
-          name: "LIC's New Bima Jyoti (890)", nameHi: "एलआईसी न्यू बीमा ज्योति (890)",
-          tagline: '100% गारंटीड लाभ: हर साल संचित प्रीमियम पर 7.5% गारंटीड एडिशन।',
-          minSumAssured: 125000, licFormat: 'nonpar', isNonPar: true, isBimaJyoti: true, deathCoverFactor: 1.25,
-          isFlexible: true, minTerm: 15, maxTerm: 20,
-          enforceRules: (term) => { const t = Math.max(15, Math.min(20, term || 20)); return { term: t, ppt: t - 5 }; }
-        },
-        {
           id: 'sbi_platina_plus', company: 'SBI Life', planNo: 'SBI-01',
-          name: "SBI Life - Smart Platina Plus", nameHi: "एसबीआई लाइफ - स्मार्ट प्लेटिना प्लस",
-          tagline: 'तय वर्षों तक किस्त भरें, उसके बाद हर साल गारंटीड आय + 110% प्रीमियम वापसी।',
+          name: "SBI Life - Smart Platina Plus",
+          tagline: 'Guaranteed regular income post PPT + 110% Return of Premium at maturity.',
           minSumAssured: 250000, isWholeLifeIncome: true,
           allowedPptOptions: [7, 8, 10, 12, 15, 20],
           enforceRules: (term, ppt) => ({ term: Math.max(15, Math.min(35, term || 25)), ppt: Math.min(20, ppt || 15) })
-        },
-        {
-          id: 'indiafirst_gold', company: 'IndiaFirst', planNo: 'CSC-02',
-          name: "IndiaFirst G.O.L.D Plan", nameHi: "इंडियाफर्स्ट गोल्ड (लाइफ ड्रीम्स)",
-          tagline: 'सीमित वर्षों तक किस्त भरें, फिर नियमित गारंटीड आय + 100% प्रीमियम वापसी।',
-          minSumAssured: 150000, isWholeLifeIncome: true,
-          allowedPptOptions: [5, 6, 8, 10, 12, 15, 20],
-          enforceRules: (term, ppt) => ({ term: Math.max(20, Math.min(40, term || 30)), ppt: Math.min(20, ppt || 15) })
         }
       ];
     }
 
     function fallbackRatePer1000(scheme, age, term, ppt) {
       if (liveRateEstimatorFn) {
-        try {
-          return liveRateEstimatorFn(scheme, age, term, ppt);
-        } catch (e) {}
+        try { return liveRateEstimatorFn(scheme, age, term, ppt); } catch (e) {}
       }
-      const a = Math.max(0, Math.min(80, age || 30));
+      const a = Math.max(0, Math.min(80, age || 28));
       const ageLoad = Math.max(0, a - 25) * 0.28;
+      if (scheme.id === 'new_endowment_plan') return (1000 / term) + 1.085 + ageLoad;
       if (scheme.id === 'jeevan_labh') {
         const base30 = term <= 16 ? 88.84 : (term <= 21 ? 58.51 : 50.125);
         return Math.max(46, base30 + ((a - 30) * 0.35));
       }
-      if (scheme.id === 'new_endowment_plan') return (1000 / term) + 1.085 + ageLoad;
       if (scheme.id === 'jeevan_anand') return (1000 / term) + 7.30 + (Math.max(0, a - 25) * 0.35);
-      if (scheme.id === 'jeevan_lakshya') return (1000 / ppt) * 0.985 + 0.08 + (Math.max(0, a - 25) * 0.25);
-      if (scheme.id === 'money_back_20') return 78.91 + (Math.max(0, a - 25) * 0.30);
-      if (scheme.id === 'money_back_25') return 61.365 + (Math.max(0, a - 25) * 0.30);
       return (1000 / Math.max(1, ppt)) + 2.50 + ageLoad;
     }
 
@@ -504,107 +365,65 @@
       return enforced.term === inputTerm && enforced.ppt === inputPpt;
     }
 
-    function simulateForwardForBudget(scheme, userAge, annualBudget, inputTerm, inputPpt, includeAccident) {
+    // Matches index.html exact calculation & rider logic
+    function simulatePlanExact(scheme, userAge, annualBudget, inputTerm, inputPpt, includeAccident) {
       const validated = scheme.enforceRules ? scheme.enforceRules(inputTerm, inputPpt, userAge) : { term: inputTerm, ppt: inputPpt };
       const term = validated.term;
       const ppt = validated.ppt;
-      const totalPaid = annualBudget * ppt;
+      const totalInvestment = annualBudget * ppt;
 
       if (scheme.company !== 'LIC') {
         const sumAssured = Math.max(scheme.minSumAssured || 100000, Math.round((annualBudget * 10) / 25000) * 25000);
         const addbCover = (includeAccident && !scheme.isPureTerm && userAge >= 18 && userAge <= 65) ? Math.min(sumAssured, 10000000) : 0;
-        let regularIncome = 0;
-        let maturityReturn = 0;
+        const trCover = (!scheme.isPureTerm && userAge >= 18 && userAge <= 50) ? Math.min(sumAssured, 5000000) : 0;
+        const cirCover = (userAge >= 18 && userAge <= 55) ? Math.min(sumAssured, Math.max(250000, Math.round(sumAssured * 0.25))) : 0;
 
+        let regularAnnualIncome = 0;
+        let estimatedMaturity = 0;
         if (scheme.isWholeLifeIncome || scheme.id.includes('platina_plus') || scheme.id.includes('gold') || scheme.id.includes('income')) {
-          regularIncome = Math.round(annualBudget * 0.92);
-          const refund = Math.round(totalPaid * 1.10);
-          maturityReturn = (regularIncome * Math.max(1, term - ppt)) + refund;
-        } else if (scheme.category === 'term') {
-          maturityReturn = Math.round(totalPaid * 1.15);
+          regularAnnualIncome = Math.round(annualBudget * 0.92);
+          estimatedMaturity = (regularAnnualIncome * Math.max(1, term - ppt)) + Math.round(totalInvestment * 1.10);
         } else {
-          maturityReturn = Math.round(totalPaid * 2.18);
+          estimatedMaturity = Math.round(totalInvestment * 2.18);
         }
 
+        const normalCover = scheme.isPureTerm ? sumAssured : (sumAssured + trCover);
+        const accidentalCover = scheme.isPureTerm ? sumAssured : (sumAssured + trCover + addbCover);
+
         return {
-          scheme, term, ppt, annualBudget, totalPaid, sumAssured, addbCover,
-          normalCover: sumAssured,
-          accidentCover: sumAssured + addbCover,
-          primaryReturnValue: maturityReturn,
-          regularIncome,
-          displayBenefit: regularIncome > 0
-            ? `₹ ${regularIncome.toLocaleString('en-IN')}/वर्ष आय + 110% वापसी (कुल: ₹ ${maturityReturn.toLocaleString('en-IN')})`
-            : `₹ ${maturityReturn.toLocaleString('en-IN')}*`
+          scheme, term, ppt, annualBudget, totalInvestment, sumAssured,
+          addbCover, trCover, cirCover, normalCover, accidentalCover,
+          primaryReturnValue: estimatedMaturity,
+          displayReturn: regularAnnualIncome > 0
+            ? `₹ ${regularAnnualIncome.toLocaleString('en-IN')}/yr + 110% Refund`
+            : `₹ ${estimatedMaturity.toLocaleString('en-IN')}*`
         };
       }
 
       const ratePer1000 = fallbackRatePer1000(scheme, userAge, term, ppt);
-      let sumAssured = 0;
-      if (scheme.isUlip) {
-        sumAssured = (scheme.id === 'new_pension_plus') ? 0 : Math.max(scheme.minSumAssured || 125000, annualBudget * (scheme.isProtectionPlus ? 7 : 10));
-      } else if (scheme.isAnnuity) {
-        sumAssured = Math.max(scheme.minSumAssured || 100000, totalPaid);
-      } else {
-        const rawSA = (annualBudget / ratePer1000) * 1000;
-        const step = scheme.id === 'bima_shree_748' ? 100000 : (scheme.isPureTerm ? 100000 : 5000);
-        sumAssured = Math.max(scheme.minSumAssured || 100000, Math.round(rawSA / step) * step);
-      }
+      const stepSize = scheme.id === 'bima_shree_748' ? 100000 : (scheme.isPureTerm ? 100000 : 5000);
+      const rawSA = (annualBudget / ratePer1000) * 1000;
+      const sumAssured = Math.max(scheme.minSumAssured || 100000, Math.round(rawSA / stepSize) * stepSize);
 
       const noRiders = scheme.isPureTerm || scheme.isHealthPlan || scheme.isAnnuity || scheme.id === 'single_premium_endowment';
       const addbCover = (includeAccident && !noRiders && userAge >= 18 && userAge <= 65) ? Math.min(sumAssured, 10000000) : 0;
+      const trCover = (!noRiders && !scheme.isUlip && scheme.id !== 'bima_shree_748' && userAge >= 18 && userAge <= 50) ? Math.min(sumAssured, 5000000) : 0;
+      const cirCover = (!scheme.isHealthPlan && !scheme.isAnnuity && userAge >= 18 && userAge <= 55) ? Math.min(sumAssured, Math.max(250000, Math.round(sumAssured * 0.25))) : 0;
 
-      let accruedGA = 0;
-      let totalSurvival = 0;
-      let mat8 = 0;
-      let regularIncome = 0;
-      const utsavGaYears = scheme.isJeevanUtsavSp ? 17 : ppt;
-      const utsavStartYear = scheme.isJeevanUtsavSp ? 18 : (ppt <= 8 ? 11 : (ppt + 3));
+      let mat4 = 0, mat8 = 0, totalSurvival = 0, regularAnnualIncome = 0, accruedGA = 0, cumul = 0;
+      if (scheme.id === 'jeevan_umang') regularAnnualIncome = Math.round(sumAssured * 0.08);
+      else if (scheme.isJeevanUtsav || scheme.isJeevanUtsavSp || scheme.isBimaPlatinum) regularAnnualIncome = Math.round(sumAssured * 0.10);
 
-      if (scheme.id === 'jeevan_umang') regularIncome = Math.round(sumAssured * 0.08);
-      else if (scheme.isJeevanUtsav || scheme.isJeevanUtsavSp || scheme.isBimaPlatinum) regularIncome = Math.round(sumAssured * 0.10);
-      else if (scheme.id === 'jeevan_shanti_858') regularIncome = Math.round(totalPaid * (0.065 + Math.min(12, term) * 0.0040));
-      else if (scheme.id === 'jeevan_akshay_857') regularIncome = Math.round(totalPaid * 0.065);
-
-      let cumul = 0;
       for (let y = 1; y <= term; y++) {
         cumul += (y <= ppt ? annualBudget : 0);
         if (scheme.licFormat === 'nonpar') {
-          if (scheme.isBimaPlatinum) {
-            if (y <= ppt) accruedGA += cumul * 0.09;
-            if (y >= ppt && y < term) totalSurvival += Math.round(sumAssured * 0.10);
-            if (y === ppt + 5 && y < term) totalSurvival += Math.round(sumAssured * 0.70);
-            if (y === term) mat8 = Math.round(sumAssured + accruedGA);
-          } else if (scheme.isJeevanUtsav || scheme.isJeevanUtsavSp) {
-            if (y <= utsavGaYears) accruedGA = sumAssured * 0.040 * y;
-            if (y >= utsavStartYear && (!scheme.isJeevanUtsavSp || y < term)) totalSurvival += Math.round(sumAssured * 0.10);
-            if (scheme.isJeevanUtsavSp && y === term) mat8 = Math.round(sumAssured + accruedGA);
-          } else if (scheme.isBimaJyoti) {
-            accruedGA += cumul * 0.075;
-            if (y === term) mat8 = Math.round(sumAssured + accruedGA);
-          } else if (scheme.isNavJeevanShree) {
-            accruedGA += cumul * 0.095;
-            if (y === term) mat8 = Math.round(sumAssured + accruedGA);
-          } else if (scheme.isAmritbaal) {
-            accruedGA = sumAssured * 0.080 * y;
-            if (y === term) mat8 = Math.round(sumAssured + accruedGA);
-          } else if (scheme.isDhanRekha) {
-            accruedGA = sumAssured * 0.050 * y;
-            if ((term === 20 && (y === 10 || y === 15)) || (term === 30 && (y === 15 || y === 20 || y === 25)) || (term === 40 && (y === 20 || y === 25 || y === 30 || y === 35))) {
-              totalSurvival += Math.round(sumAssured * (term === 20 ? 0.10 : (term === 30 ? 0.15 : 0.20)));
-            }
-            if (y === term) mat8 = Math.round(sumAssured + accruedGA);
-          }
-        } else if (scheme.licFormat === 'ulip') {
-          if (y === term) mat8 = Math.round(totalPaid * Math.pow(1.062, Math.max(1, term - (ppt / 2))));
+          if (scheme.isBimaJyoti) accruedGA += cumul * 0.075;
+          else if (scheme.isNavJeevanShree) accruedGA += cumul * 0.095;
+          else if (scheme.isAmritbaal) accruedGA = sumAssured * 0.080 * y;
+          if (y === term) { mat4 = Math.round(sumAssured + accruedGA); mat8 = mat4; }
         } else if (scheme.licFormat === 'par') {
-          let gMat = 0;
-          if (scheme.isBimaShree) {
-            if (y <= ppt) accruedGA += sumAssured * (y <= 5 ? 0.050 : 0.055);
-            const sbPct = term <= 14 ? 0.30 : (term <= 16 ? 0.35 : (term <= 18 ? 0.40 : 0.45));
-            const matPct = term <= 14 ? 0.40 : (term <= 16 ? 0.30 : (term <= 18 ? 0.20 : 0.10));
-            if (y === term - 4 || y === term - 2) totalSurvival += Math.round(sumAssured * sbPct);
-            if (y === term) gMat = Math.round(sumAssured * matPct) + Math.round(accruedGA);
-          } else if (scheme.isMoneyBack20) {
+          let gMat = (y === term) ? sumAssured : 0;
+          if (scheme.isMoneyBack20) {
             if (y === 5 || y === 10 || y === 15) totalSurvival += Math.round(sumAssured * 0.20);
             if (y === 20) gMat = Math.round(sumAssured * 0.40);
           } else if (scheme.isMoneyBack25) {
@@ -612,66 +431,47 @@
             if (y === 25) gMat = Math.round(sumAssured * 0.40);
           } else if (scheme.id === 'jeevan_umang') {
             if (y >= ppt && y < term) totalSurvival += Math.round(sumAssured * 0.08);
-            if (y === term) gMat = sumAssured;
-          } else {
-            if (y === term) gMat = sumAssured;
           }
-
           if (y === term) {
-            let b8 = 0, fab8 = 0;
-            if (scheme.isBimaShree) {
-              fab8 = Math.round(sumAssured * (term >= 28 ? 0.78 : (term >= 20 ? 0.35 : 0.18)));
-            } else if (scheme.id === 'jeevan_umang') {
-              b8 = Math.round(sumAssured * ((ppt * (scheme.bonusRate8Ppt || 0.052)) + (Math.max(0, term - ppt) * (scheme.bonusRate8Post || 0.026))));
-              if (term >= 15) fab8 = Math.round(sumAssured * 8.222);
-            } else {
-              b8 = Math.round(sumAssured * (scheme.bonusRate8 || 0.029) * term);
-              if (term >= 15) fab8 = Math.round(sumAssured * (scheme.fabRate8 || 0.10));
-            }
+            const b4 = Math.round(sumAssured * (scheme.bonusRate4 || 0) * term);
+            const b8 = Math.round(sumAssured * (scheme.bonusRate8 || 0.029) * term);
+            const fab8 = term >= 15 ? Math.round(sumAssured * (scheme.fabRate8 || 0.10)) : 0;
+            mat4 = gMat + b4;
             mat8 = gMat + b8 + fab8;
           }
         }
       }
 
-      const normalCover = Math.round(sumAssured * (scheme.deathCoverFactor || 1.0));
-      let primaryReturnValue = mat8 + totalSurvival;
-      if (scheme.isPureTerm || scheme.isHealthPlan) primaryReturnValue = sumAssured;
-      else if (scheme.isAnnuity) primaryReturnValue = regularIncome * 15;
+      const baseDeathSA = Math.round(sumAssured * (scheme.deathCoverFactor || 1.0));
+      const yr1Bonus8 = Math.round(sumAssured * (scheme.bonusRate8 || 0.029));
+      const normalCover = Math.max(baseDeathSA + trCover + yr1Bonus8, Math.round(annualBudget * 1.05));
+      const accidentalCover = normalCover + addbCover;
 
-      let displayBenefit = '';
-      if (scheme.isPureTerm) displayBenefit = `₹ ${(sumAssured / 100000).toFixed(1)} लाख जीवन सुरक्षा कवर`;
-      else if (scheme.isHealthPlan) displayBenefit = `₹ ${sumAssured.toLocaleString('en-IN')} स्वास्थ्य सुरक्षा लाभ`;
-      else if (scheme.isAnnuity) displayBenefit = `₹ ${regularIncome.toLocaleString('en-IN')}/वर्ष आजीवन गारंटीड पेंशन`;
-      else if (scheme.isJeevanUtsav || scheme.isJeevanUtsavSp) displayBenefit = `₹ ${regularIncome.toLocaleString('en-IN')}/वर्ष आजीवन गारंटीड आय`;
-      else if (totalSurvival > 0 && mat8 > 0) displayBenefit = `बीच में ₹ ${totalSurvival.toLocaleString('en-IN')} + अंत में ₹ ${mat8.toLocaleString('en-IN')}*`;
-      else displayBenefit = `₹ ${mat8.toLocaleString('en-IN')}*`;
+      let displayReturn = '';
+      if (scheme.isPureTerm) displayReturn = `₹ ${(sumAssured / 100000).toFixed(0)} Lakh Pure Life Cover`;
+      else if (scheme.isJeevanUtsav || scheme.isJeevanUtsavSp) displayReturn = `₹ ${regularAnnualIncome.toLocaleString('en-IN')}/yr (Lifelong Guaranteed)`;
+      else if (scheme.isNonPar) displayReturn = `₹ ${mat8.toLocaleString('en-IN')} (Guaranteed)`;
+      else if (totalSurvival > 0) displayReturn = `SB ₹${(totalSurvival / 100000).toFixed(2)}L + Mat. ₹${(mat8 / 100000).toFixed(2)}L (@8%)`;
+      else displayReturn = `₹ ${mat4.toLocaleString('en-IN')} (@4%) | ₹ ${mat8.toLocaleString('en-IN')} (@8%)`;
 
       return {
-        scheme, term, ppt, annualBudget, totalPaid, sumAssured, addbCover,
-        normalCover,
-        accidentCover: normalCover + addbCover,
-        primaryReturnValue,
-        regularIncome,
-        displayBenefit
+        scheme, term, ppt, annualBudget, totalInvestment, sumAssured,
+        addbCover, trCover, cirCover, normalCover, accidentalCover,
+        primaryReturnValue: (mat8 + totalSurvival) || sumAssured,
+        displayReturn
       };
     }
 
     function solveRequiredPremiumForTarget(scheme, userAge, targetReturn, inputTerm, inputPpt, includeAccident) {
-      let low = 1200;
-      let high = 10000000;
-
+      let low = 1200, high = 10000000;
       for (let iter = 0; iter < 28; iter++) {
         const mid = Math.round((low + high) / 2);
-        const sim = simulateForwardForBudget(scheme, userAge, mid, inputTerm, inputPpt, includeAccident);
-        if (sim.primaryReturnValue < targetReturn) {
-          low = mid + 100;
-        } else {
-          high = mid;
-        }
+        const sim = simulatePlanExact(scheme, userAge, mid, inputTerm, inputPpt, includeAccident);
+        if (sim.primaryReturnValue < targetReturn) low = mid + 100;
+        else high = mid;
       }
-
       const cleanAnnual = Math.max(1200, Math.round(high / 120) * 120);
-      return simulateForwardForBudget(scheme, userAge, cleanAnnual, inputTerm, inputPpt, includeAccident);
+      return simulatePlanExact(scheme, userAge, cleanAnnual, inputTerm, inputPpt, includeAccident);
     }
 
     function setQuickTarget(val) {
@@ -681,7 +481,7 @@
     }
 
     function updateTargetBadge() {
-      const val = Number(document.getElementById('targetReturnInput').value) || 1000000;
+      const val = Number(document.getElementById('targetReturnInput').value) || 2500000;
       document.getElementById('targetLakhBadge').innerText = `₹ ${(val / 100000).toFixed(2)} लाख`;
     }
 
@@ -707,21 +507,32 @@
       calculateFromTargetReturn();
     }
 
-    function getInstallmentFromAnnual(annualPrem, mode) {
-      if (mode === 'monthly') return { amount: Math.round(annualPrem / 12), label: 'माह (Monthly)' };
-      if (mode === 'quarterly') return { amount: Math.round(annualPrem / 4), label: 'तिमाही (Quarterly)' };
-      if (mode === 'half_yearly') return { amount: Math.round(annualPrem / 2), label: 'छमाही (Half-Yearly)' };
-      return { amount: Math.round(annualPrem), label: 'वर्ष (Yearly)' };
+    function getModeInstallment(annualPrem, mode) {
+      if (mode === 'monthly') return { val: Math.round(annualPrem / 12), short: 'Month' };
+      if (mode === 'quarterly') return { val: Math.round(annualPrem / 4), short: 'Quarter' };
+      if (mode === 'half_yearly') return { val: Math.round(annualPrem / 2), short: 'Half-Yr' };
+      return { val: Math.round(annualPrem), short: 'Year' };
+    }
+
+    // Opens index.html in a new tab with exact selected scheme & calculated premium
+    function buildIndexActionUrl(schemeId, calc, actionType) {
+      const custName = encodeURIComponent(document.getElementById('custName').value || 'Customer');
+      const age = Number(document.getElementById('userAge').value) || 28;
+      const mode = document.getElementById('payMode').value;
+      const accident = document.getElementById('accidentCheck').checked ? '1' : '0';
+      const inst = getModeInstallment(calc.annualBudget, mode);
+
+      return `index.html?plan=${encodeURIComponent(schemeId)}&name=${custName}&age=${age}&mode=${mode}&budget=${inst.val}&term=${calc.term}&ppt=${calc.ppt}&accident=${accident}&action=${actionType}`;
     }
 
     function calculateFromTargetReturn() {
       if (!liveSchemesFromIndex || liveSchemesFromIndex.length === 0) return;
 
-      const targetReturn = Math.max(50000, Number(document.getElementById('targetReturnInput').value) || 1000000);
-      const age = Number(document.getElementById('userAge').value) || 30;
+      const targetReturn = Math.max(50000, Number(document.getElementById('targetReturnInput').value) || 2500000);
+      const age = Number(document.getElementById('userAge').value) || 28;
       const mode = document.getElementById('payMode').value;
-      const inputTerm = Number(document.getElementById('termInput').value) || 21;
-      const inputPpt = Number(document.getElementById('pptInput').value) || 15;
+      const inputTerm = Number(document.getElementById('termInput').value) || 25;
+      const inputPpt = Number(document.getElementById('pptInput').value) || 25;
       const includeAccident = document.getElementById('accidentCheck').checked;
 
       let pool = activeCompanyGroup === 'LIC'
@@ -732,212 +543,106 @@
         ? pool.filter(s => checkPlanEligibility(s, inputTerm, inputPpt))
         : pool;
 
-      document.getElementById('resultsBadge').innerText = `${matched.length} प्लान मिले`;
+      document.getElementById('resultsBadge').innerText = `${matched.length} Plans Found`;
       document.getElementById('filterHintText').innerHTML = filterMode === 'exact'
-        ? `<strong>₹ ${targetReturn.toLocaleString('en-IN')}</strong> के लक्ष्य लाभ के लिए <strong>${inputPpt} वर्ष भरने</strong> व <strong>${inputTerm} वर्ष परिपक्वता</strong> वाले प्लान`
-        : `<strong>₹ ${targetReturn.toLocaleString('en-IN')}</strong> के लक्ष्य लाभ के लिए सभी उपलब्ध प्लान्स की आवश्यक किस्त`;
+        ? `लक्ष्य लाभ <strong>₹ ${targetReturn.toLocaleString('en-IN')}</strong> के लिए <b>Term: ${inputTerm} Saal</b> और <b>Paying Term: ${inputPpt} Saal</b> वाले प्लान`
+        : `लक्ष्य लाभ <strong>₹ ${targetReturn.toLocaleString('en-IN')}</strong> के लिए सभी उपलब्ध प्लान्स`;
 
       const grid = document.getElementById('plansGrid');
 
       if (matched.length === 0) {
         grid.innerHTML = `
           <div class="col-span-full bg-amber-50 border-2 border-dashed border-amber-300 rounded-3xl p-8 text-center space-y-3">
-            <h4 class="text-base font-black text-amber-950">
-              ${inputPpt} वर्ष भरने और ${inputTerm} वर्ष परिपक्वता अवधि पर सीधा प्लान उपलब्ध नहीं है
-            </h4>
-            <p class="text-xs text-amber-800 max-w-md mx-auto">
-              आप "सभी प्लान दिखाएं" दबाकर सभी योजनाओं के लिए आवश्यक प्रीमियम देख सकते हैं।
-            </p>
-            <button type="button" onclick="setFilterMode('all')" class="bg-brand-navy hover:bg-brand-lightBlue text-white font-black px-5 py-2.5 rounded-xl text-xs shadow">
-              सभी प्लान दिखाएं
+            <h4 class="text-base sm:text-lg font-black text-amber-950">Is Term (${inputTerm} Saal) aur Paying Term (${inputPpt} Saal) par koi exact scheme match nahi hui</h4>
+            <button type="button" onclick="setFilterMode('all')" class="bg-brand-navy hover:bg-brand-lightBlue text-white font-black px-6 py-3 rounded-xl text-xs transition shadow-md">
+              Sabhi Plans Dekhein
             </button>
           </div>
         `;
         return;
       }
 
-      window._reversePlanResults = {};
-
       grid.innerHTML = matched.map(scheme => {
         const calc = solveRequiredPremiumForTarget(scheme, age, targetReturn, inputTerm, inputPpt, includeAccident);
-        const inst = getInstallmentFromAnnual(calc.annualBudget, mode);
-        calc.installment = inst;
-        window._reversePlanResults[scheme.id] = calc;
+        const inst = getModeInstallment(calc.annualBudget, mode);
+        const companyBadge = scheme.company === 'LIC' ? 'bg-blue-100 text-brand-navy' : 'bg-amber-100 text-amber-950';
 
-        const titleHindi = scheme.nameHi || scheme.name;
-        const descHindi = scheme.benefitSummaryHi || scheme.tagline || '';
+        const previewUrl = buildIndexActionUrl(scheme.id, calc, 'preview');
+        const saveUrl = buildIndexActionUrl(scheme.id, calc, 'save');
 
         return `
-          <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm hover:shadow-xl transition flex flex-col justify-between">
+          <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm hover:shadow-xl transition flex flex-col justify-between">
             <div>
-              <div class="flex justify-between items-center gap-2 mb-2.5">
-                <span class="text-[11px] font-black px-2.5 py-1 rounded-lg ${scheme.company === 'LIC' ? 'bg-blue-100 text-brand-navy' : 'bg-amber-100 text-amber-950'}">
+              <div class="flex justify-between items-start mb-3">
+                <span class="text-[11px] font-black uppercase tracking-wider px-2.5 py-1 rounded-md ${companyBadge}">
                   ${scheme.company} • ${scheme.planNo}
                 </span>
-                <span class="text-[11px] font-bold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-lg">
-                  भरें: ${calc.ppt} वर्ष | अवधि: ${calc.term} वर्ष
-                </span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-800">Pay: ${calc.ppt} Yrs</span>
+              </div>
+              <h4 class="text-xl font-black text-brand-navy">${scheme.name}</h4>
+              <p class="text-xs text-slate-500 font-medium line-clamp-2 mt-1">${scheme.tagline || ''}</p>
+              
+              <!-- Required Premium Pill -->
+              <div class="mt-3 bg-blue-950 text-white rounded-2xl px-4 py-2.5 flex justify-between items-center">
+                <span class="text-[11px] text-sky-200 font-bold">आवश्यक किस्त / Premium:</span>
+                <span class="text-base font-black text-brand-gold">₹ ${inst.val.toLocaleString('en-IN')} / ${inst.short}</span>
               </div>
 
-              <h4 class="text-lg font-black text-brand-navy">${titleHindi}</h4>
-              <p class="text-[11px] text-slate-500 font-semibold">${scheme.name}</p>
-              <p class="text-xs text-slate-600 mt-1.5 line-clamp-2 leading-relaxed">${descHindi}</p>
-
-              <!-- Required Premium Highlight -->
-              <div class="mt-4 bg-gradient-to-r from-brand-navy to-brand-lightBlue text-white rounded-2xl p-3.5 shadow-sm">
-                <span class="text-[10.5px] text-sky-200 font-bold block">इस लक्ष्य के लिए आवश्यक प्रीमियम:</span>
-                <div class="text-2xl font-black text-brand-gold mt-0.5">
-                  ₹ ${inst.amount.toLocaleString('en-IN')} <span class="text-xs font-bold text-white">/ ${inst.label}</span>
+              <div class="mt-3 bg-slate-50 rounded-2xl p-4 border border-slate-100 space-y-2 text-xs">
+                <div class="flex justify-between pb-1.5 border-b border-slate-200">
+                  <span class="text-slate-500">अवधि / Term (PPT):</span>
+                  <span class="font-bold text-slate-800">${calc.term} Saal (Pay: ${calc.ppt} Saal)</span>
                 </div>
-                <div class="text-[10.5px] text-slate-200 mt-1">
-                  वार्षिक प्रीमियम: <strong>₹ ${calc.annualBudget.toLocaleString('en-IN')}</strong> | कुल जमा: <strong>₹ ${calc.totalPaid.toLocaleString('en-IN')}</strong>
+                ${scheme.company === 'LIC' && calc.sumAssured > 0 ? `
+                <div class="flex justify-between pb-1.5 border-b border-slate-200">
+                  <span class="text-slate-500">मूल बीमाधन / Basic SA:</span>
+                  <span class="font-bold text-brand-navy">₹ ${calc.sumAssured.toLocaleString('en-IN')}</span>
+                </div>` : ''}
+                <div class="flex justify-between pb-1.5 border-b border-slate-200">
+                  <span class="text-slate-500">कुल जमा / Total Paid:</span>
+                  <span class="font-bold text-slate-800">₹ ${calc.totalInvestment.toLocaleString('en-IN')}</span>
                 </div>
-              </div>
-
-              <!-- Estimated Return & Covers -->
-              <div class="mt-3 bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80 space-y-2 text-xs">
-                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2">
-                  <span class="text-[10.5px] font-bold text-emerald-800 block">अनुमानित लाभ (रिटर्न)*:</span>
-                  <strong class="text-xs font-black text-emerald-950">${calc.displayBenefit}</strong>
+                <div class="flex justify-between items-center text-emerald-700 font-bold pb-1.5 border-b border-slate-200 gap-2">
+                  <span class="shrink-0">अनुमानित लाभ*:</span>
+                  <span class="text-[11.5px] font-black text-right">${calc.displayReturn}</span>
+                </div>
+                
+                <div class="flex justify-between text-[11px] font-bold text-slate-700 pt-0.5">
+                  <span>Normal Cover: <strong class="text-blue-900">₹${(calc.normalCover / 100000).toFixed(2)}L</strong></span>
+                  <span>Accidental: <strong class="text-emerald-800">₹${(calc.accidentalCover / 100000).toFixed(2)}L</strong></span>
                 </div>
 
-                <div class="grid grid-cols-2 gap-2">
-                  <div class="bg-blue-50 border border-blue-200 rounded-xl p-2 text-center">
-                    <span class="text-[10px] font-bold text-slate-600 block">सामान्य कवर (Normal)</span>
-                    <strong class="text-xs font-black text-brand-navy">₹ ${calc.normalCover.toLocaleString('en-IN')}</strong>
+                <div class="mt-2 pt-2 border-t border-slate-200/80 bg-white p-2 rounded-xl text-[10.5px]">
+                  <div class="flex justify-between items-center mb-1 text-slate-500 font-bold">
+                    <span>सक्रिय राइडर्स / Active Riders:</span>
+                    <a href="${previewUrl}" target="_blank" class="text-brand-lightBlue hover:underline font-black text-[10px]">
+                      बदलें / Edit &nearr;
+                    </a>
                   </div>
-                  <div class="bg-amber-50 border border-amber-200 rounded-xl p-2 text-center">
-                    <span class="text-[10px] font-bold text-amber-900 block">दुर्घटना कवर (Accident)</span>
-                    <strong class="text-xs font-black text-amber-950">₹ ${calc.accidentCover.toLocaleString('en-IN')}</strong>
+                  <div class="grid grid-cols-3 gap-1 text-center font-bold text-slate-800">
+                    <span class="bg-emerald-50 text-emerald-900 border border-emerald-200 rounded px-1 py-0.5">ADDB: ${calc.addbCover > 0 ? '₹' + (calc.addbCover / 100000).toFixed(1) + 'L' : 'No'}</span>
+                    <span class="bg-blue-50 text-blue-900 border border-blue-200 rounded px-1 py-0.5">TR: ${calc.trCover > 0 ? '₹' + (calc.trCover / 100000).toFixed(1) + 'L' : 'No'}</span>
+                    <span class="bg-rose-50 text-rose-900 border border-rose-200 rounded px-1 py-0.5">CIR: ${calc.cirCover > 0 ? '₹' + (calc.cirCover / 100000).toFixed(1) + 'L' : 'No'}</span>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div class="mt-4 pt-3 border-t border-slate-100">
-              <button type="button" onclick="openScheduleModal('${scheme.id}')" class="w-full bg-brand-gold hover:bg-amber-400 text-brand-dark font-black py-3 px-4 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow">
-                <i class="fa-solid fa-file-invoice"></i>
-                <span>पूरा विवरण व प्रिंट देखें</span>
-              </button>
+            <!-- Action Buttons: Open index.html in New Tab with Selected Scheme & Return Budget -->
+            <div class="mt-5 pt-3 border-t border-slate-100 space-y-2">
+              <a href="${previewUrl}" target="_blank" class="w-full bg-brand-navy hover:bg-brand-lightBlue text-white font-black py-2.5 px-4 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-sm">
+                <i class="fa-solid fa-print text-brand-gold text-sm"></i>
+                <span>शेड्यूल देखें व प्रिंट निकालें / Preview & Print</span>
+              </a>
+
+              <a href="${saveUrl}" target="_blank" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 px-4 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-sm">
+                <i class="fa-solid fa-floppy-disk text-sm"></i>
+                <span>कोटेशन सेव करें / Save Quotation</span>
+              </a>
             </div>
           </div>
         `;
       }).join('');
-    }
-
-    function openScheduleModal(schemeId) {
-      const calc = window._reversePlanResults && window._reversePlanResults[schemeId];
-      if (!calc) return;
-      activeModalData = calc;
-
-      const custName = document.getElementById('custName').value.trim() || 'सम्मानित ग्राहक';
-      const age = Number(document.getElementById('userAge').value) || 30;
-
-      let rowsHtml = '';
-      for (let y = 1; y <= calc.term; y++) {
-        const yrPrem = y <= calc.ppt ? calc.annualBudget : 0;
-        const isLast = y === calc.term;
-        rowsHtml += `
-          <tr class="${isLast ? 'bg-amber-100 font-black' : 'even:bg-slate-50'}">
-            <td class="p-1.5 text-center border border-slate-300">${y}</td>
-            <td class="p-1.5 text-center border border-slate-300">${age + y - 1} वर्ष</td>
-            <td class="p-1.5 text-right border border-slate-300">${yrPrem > 0 ? '₹ ' + yrPrem.toLocaleString('en-IN') : 'बंद (0)'}</td>
-            <td class="p-1.5 text-right border border-slate-300 font-bold">₹ ${calc.normalCover.toLocaleString('en-IN')}</td>
-            <td class="p-1.5 text-right border border-slate-300 font-bold text-amber-900">₹ ${calc.accidentCover.toLocaleString('en-IN')}</td>
-            <td class="p-1.5 text-right border border-slate-300 font-bold ${isLast ? 'text-emerald-800' : 'text-slate-400'}">${isLast ? calc.displayBenefit : '-'}</td>
-          </tr>
-        `;
-      }
-
-      document.getElementById('modalPrintableArea').innerHTML = `
-        <div class="space-y-4 text-slate-800">
-          <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-2 border-b-2 border-brand-navy pb-3">
-            <div>
-              <h2 class="text-base font-black text-brand-navy">KDS INSURANCE SERVICES & CSC SEVA KENDRA</h2>
-              <p class="text-[11px] text-slate-600">सलाहकार: <strong>MANOHER SINGH</strong> (Mo: 8440096343) | मालवाड़ा, रानीवाड़ा (राज.)</p>
-            </div>
-            <span class="bg-brand-gold text-brand-dark font-black text-[10px] px-2.5 py-1 rounded self-start">
-              ${calc.scheme.company} • ${calc.scheme.nameHi || calc.scheme.name}
-            </span>
-          </div>
-
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200 text-xs">
-            <div>
-              <span class="text-slate-500 block text-[10.5px]">ग्राहक / उम्र</span>
-              <strong>${custName} (${age} वर्ष)</strong>
-            </div>
-            <div>
-              <span class="text-slate-500 block text-[10.5px]">आवश्यक किस्त</span>
-              <strong class="text-brand-navy">₹ ${calc.installment.amount.toLocaleString('en-IN')} / ${calc.installment.label}</strong>
-            </div>
-            <div>
-              <span class="text-slate-500 block text-[10.5px]">भरने की अवधि / परिपक्वता</span>
-              <strong>${calc.ppt} वर्ष / ${calc.term} वर्ष</strong>
-            </div>
-            <div>
-              <span class="text-slate-500 block text-[10.5px]">कुल जमा राशि</span>
-              <strong>₹ ${calc.totalPaid.toLocaleString('en-IN')}</strong>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-            <div class="bg-emerald-50 border border-emerald-200 p-3 rounded-xl">
-              <span class="text-emerald-800 font-bold block text-[10.5px]">अनुमानित लाभ (रिटर्न)*</span>
-              <strong class="text-emerald-950 font-black text-sm">${calc.displayBenefit}</strong>
-            </div>
-            <div class="bg-blue-50 border border-blue-200 p-3 rounded-xl">
-              <span class="text-brand-lightBlue font-bold block text-[10.5px]">सामान्य जीवन कवर</span>
-              <strong class="text-brand-navy font-black text-sm">₹ ${calc.normalCover.toLocaleString('en-IN')}</strong>
-            </div>
-            <div class="bg-amber-50 border border-amber-200 p-3 rounded-xl">
-              <span class="text-amber-800 font-bold block text-[10.5px]">दुर्घटना कवर (Accident)</span>
-              <strong class="text-amber-950 font-black text-sm">₹ ${calc.accidentCover.toLocaleString('en-IN')}</strong>
-            </div>
-          </div>
-
-          <div class="overflow-x-auto border border-slate-300 rounded-xl">
-            <table class="w-full text-left border-collapse text-[11px]">
-              <thead>
-                <tr class="bg-brand-navy text-white">
-                  <th class="p-2 text-center border border-slate-400">वर्ष</th>
-                  <th class="p-2 text-center border border-slate-400">उम्र</th>
-                  <th class="p-2 text-right border border-slate-400">सालाना प्रीमियम</th>
-                  <th class="p-2 text-right border border-slate-400">सामान्य कवर</th>
-                  <th class="p-2 text-right border border-slate-400">दुर्घटना कवर</th>
-                  <th class="p-2 text-right border border-slate-400 bg-brand-lightBlue">अनुमानित वापसी*</th>
-                </tr>
-              </thead>
-              <tbody>${rowsHtml}</tbody>
-            </table>
-          </div>
-        </div>
-      `;
-
-      document.getElementById('scheduleModal').classList.remove('hidden');
-    }
-
-    function closeModal() {
-      document.getElementById('scheduleModal').classList.add('hidden');
-    }
-
-    function shareActivePlanOnWhatsApp() {
-      if (!activeModalData) return;
-      const c = activeModalData;
-      const custName = document.getElementById('custName').value.trim() || 'ग्राहक';
-      const age = document.getElementById('userAge').value;
-      const msg = encodeURIComponent(
-        `*KDS Insurance Services - लक्ष्य रिटर्न कोटेशन*\n\n` +
-        `• *नाम:* ${custName} (उम्र: ${age} वर्ष)\n` +
-        `• *योजना:* ${c.scheme.nameHi || c.scheme.name}\n` +
-        `• *आवश्यक प्रीमियम:* ₹ ${c.installment.amount.toLocaleString('en-IN')} / ${c.installment.label}\n` +
-        `• *भरने की अवधि:* ${c.ppt} वर्ष | *परिपक्वता:* ${c.term} वर्ष\n` +
-        `• *कुल जमा राशि:* ₹ ${c.totalPaid.toLocaleString('en-IN')}\n` +
-        `• *अनुमानित लाभ:* ${c.displayBenefit}\n` +
-        `• *सामान्य कवर:* ₹ ${c.normalCover.toLocaleString('en-IN')}\n` +
-        `• *दुर्घटना कवर:* ₹ ${c.accidentCover.toLocaleString('en-IN')}\n\n` +
-        `सलाहकार: *मनोहर सिंह (8440096343)*`
-      );
-      window.open(`https://wa.me/918440096343?text=${msg}`, '_blank');
     }
 
     window.addEventListener('DOMContentLoaded', loadSchemesDirectlyFromIndex);
