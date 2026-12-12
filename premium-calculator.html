@@ -73,7 +73,7 @@
   <!-- Navbar -->
   <header class="bg-white shadow-sm border-b border-slate-200 sticky top-0 z-30 no-print">
     <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
-      <a href="index.html" class="flex items-center gap-2.5">
+      <a href="/" class="flex items-center gap-2.5">
         <img src="logo.png" onerror="this.style.display='none'; document.getElementById('fallbackLogo').style.display='flex';" class="h-10 w-auto object-contain rounded-lg" alt="KDS Insurance" />
         <div id="fallbackLogo" class="hidden items-center gap-2">
           <div class="w-9 h-9 rounded-xl bg-brand-navy text-brand-gold flex items-center justify-center font-black text-sm">KDS</div>
@@ -85,7 +85,7 @@
       </a>
 
       <div class="flex items-center gap-2">
-        <a href="index.html" class="bg-slate-100 hover:bg-slate-200 text-brand-navy font-bold px-3.5 py-2 rounded-xl text-xs transition flex items-center gap-1.5">
+        <a href="/" class="bg-slate-100 hover:bg-slate-200 text-brand-navy font-bold px-3.5 py-2 rounded-xl text-xs transition flex items-center gap-1.5">
           <i class="fa-solid fa-house text-brand-lightBlue"></i> <span>मुख्य पोर्टल (Home)</span>
         </a>
         <a href="premium-check.html" class="bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold px-3.5 py-2 rounded-xl text-xs border border-amber-300 transition flex items-center gap-1.5">
@@ -99,13 +99,13 @@
   <section class="bg-gradient-to-br from-brand-dark via-brand-navy to-brand-lightBlue text-white py-8 px-4 no-print">
     <div class="max-w-7xl mx-auto text-center space-y-2">
       <span class="inline-flex items-center gap-1.5 bg-brand-gold/20 border border-brand-gold/40 text-brand-gold text-xs font-bold px-3 py-1 rounded-full">
-        <i class="fa-solid fa-rotate"></i> Live Sync: मुख्य पोर्टल (index.html) की योजनाओं से सीधा जुड़ा हुआ
+        <i class="fa-solid fa-rotate"></i> मुख्य पोर्टल की योजनाओं से सीधा जुड़ा हुआ
       </span>
       <h1 class="text-2xl sm:text-4xl font-black tracking-tight">
         अनुमानित लाभ (Target Return) से प्रीमियम कैलकुलेटर
       </h1>
       <p class="text-slate-200 text-xs sm:text-sm max-w-2xl mx-auto">
-        आप भविष्य में कितना पैसा (रिटर्न) पाना चाहते हैं, वह दर्ज करें — हम आपको बताएंगे कि <strong>index.html</strong> की किस योजना में आपको कितना प्रीमियम भरना होगा।
+        आप भविष्य में कितना पैसा (रिटर्न) पाना चाहते हैं, वह दर्ज करें — हम आपको बताएंगे कि किस योजना में आपको कितना प्रीमियम भरना होगा।
       </p>
     </div>
   </section>
@@ -113,9 +113,9 @@
   <!-- Main Content -->
   <main class="max-w-7xl mx-auto px-4 py-8 flex-grow w-full space-y-8">
 
-    <!-- Sync Status Banner (Only visible while loading or if local file:// error) -->
-    <div id="syncStatusBox" class="bg-blue-50 border border-blue-200 text-brand-navy rounded-2xl p-4 text-xs font-bold flex items-center justify-between no-print">
-      <span id="syncStatusText"><i class="fa-solid fa-spinner fa-spin mr-2 text-brand-lightBlue"></i> मुख्य पोर्टल (index.html) से योजनाएं लोड की जा रही हैं...</span>
+    <!-- Sync Status Banner -->
+    <div id="syncStatusBox" class="bg-blue-50 border border-blue-200 text-brand-navy rounded-2xl p-3.5 text-xs font-bold flex items-center justify-between no-print">
+      <span id="syncStatusText"><i class="fa-solid fa-spinner fa-spin mr-2 text-brand-lightBlue"></i> मुख्य पोर्टल से योजनाएं लोड की जा रही हैं...</span>
       <span id="loadedPlansCount" class="bg-brand-navy text-brand-gold px-2.5 py-0.5 rounded-lg text-[11px] font-black">Loading...</span>
     </div>
 
@@ -214,7 +214,7 @@
       <div class="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200 shadow-sm flex flex-col sm:flex-row justify-between sm:items-center gap-4">
         <div>
           <div class="flex items-center gap-2">
-            <h3 class="text-lg sm:text-xl font-black text-brand-navy">2. मुख्य पोर्टल (index.html) से प्राप्त योजनाएं</h3>
+            <h3 class="text-lg sm:text-xl font-black text-brand-navy">2. आपके लक्ष्य के अनुसार उपलब्ध योजनाएं</h3>
             <span id="resultsBadge" class="bg-brand-navy text-white text-xs font-bold px-2.5 py-0.5 rounded-full">0 प्लान</span>
           </div>
           <p id="filterHintText" class="text-xs text-slate-500 mt-1">आपकी चुनी गई अवधि और लक्ष्य लाभ के अनुसार</p>
@@ -258,7 +258,7 @@
       <div id="modalPrintableArea" class="flex-grow overflow-y-auto p-4 sm:p-6 bg-white space-y-5"></div>
 
       <div class="bg-slate-50 p-4 border-t border-slate-200 flex flex-col sm:flex-row justify-between items-center gap-3 no-print">
-        <span class="text-[11px] text-slate-500">*यह गणना मुख्य पोर्टल (index.html) के नियमों के अनुसार एक अनुमान है।</span>
+        <span class="text-[11px] text-slate-500">*यह गणना मुख्य पोर्टल के नियमों के अनुसार एक अनुमान है।</span>
         <div class="flex items-center gap-2.5 w-full sm:w-auto">
           <button onclick="shareActivePlanOnWhatsApp()" class="flex-1 sm:flex-none bg-emerald-600 hover:bg-emerald-700 text-white font-black px-5 py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow">
             <i class="fa-brands fa-whatsapp text-base"></i> WhatsApp पर भेजें
@@ -277,7 +277,7 @@
     <p class="mt-1">सलाहकार: <strong>MANOHER SINGH</strong> | BASEMENT HALL MR COMPLEX, MALWARA, RANIWARA (RAJ.) 343039 | Mo: 8440096343</p>
   </footer>
 
-  <!-- LIVE INDEX.HTML LOADER & REVERSE CALCULATION ENGINE -->
+  <!-- SMART BRACKET-BALANCED EXTRACTOR FROM INDEX.HTML -->
   <script>
     let liveSchemesFromIndex = [];
     let liveRateEstimatorFn = null;
@@ -285,49 +285,205 @@
     let filterMode = 'exact';
     let activeModalData = null;
 
-    // 1. Live fetch index.html and extract officialLifeSchemes + estimateLicTabularRatePer1000
+    // Extracts balanced JS block `[ ... ]` or `{ ... }` safely without regex truncation
+    function extractBalancedBlock(source, markerRegex, openChar, closeChar) {
+      const match = markerRegex.exec(source);
+      if (!match) return null;
+      const startIdx = source.indexOf(openChar, match.index);
+      if (startIdx === -1) return null;
+
+      let depth = 0;
+      let inString = false;
+      let quoteChar = '';
+      let escaped = false;
+
+      for (let i = startIdx; i < source.length; i++) {
+        const ch = source[i];
+        if (escaped) {
+          escaped = false;
+          continue;
+        }
+        if (ch === '\\') {
+          escaped = true;
+          continue;
+        }
+        if (inString) {
+          if (ch === quoteChar) inString = false;
+          continue;
+        }
+        if (ch === '"' || ch === "'" || ch === '`') {
+          inString = true;
+          quoteChar = ch;
+          continue;
+        }
+        if (ch === openChar) depth++;
+        else if (ch === closeChar) {
+          depth--;
+          if (depth === 0) {
+            return source.slice(startIdx, i + 1);
+          }
+        }
+      }
+      return null;
+    }
+
     async function loadSchemesDirectlyFromIndex() {
       const statusText = document.getElementById('syncStatusText');
       const countBadge = document.getElementById('loadedPlansCount');
 
-      try {
-        // Cache-busting query so any latest update in index.html loads immediately
-        const response = await fetch('index.html?v=' + Date.now());
-        if (!response.ok) throw new Error('index.html not reachable');
-        const htmlText = await response.text();
+      // Try multiple candidate URLs (root '/', './index.html', '/index.html')
+      const candidateUrls = [
+        './index.html?v=' + Date.now(),
+        '/?v=' + Date.now(),
+        '/index.html?v=' + Date.now()
+      ];
 
-        // Extract `const officialLifeSchemes = [ ... ];` from index.html
-        const schemesMatch = htmlText.match(/const\s+officialLifeSchemes\s*=\s*(\[[\s\S]*?\n\s*\]);/);
-        if (!schemesMatch || !schemesMatch[1]) {
-          throw new Error('officialLifeSchemes block not found in index.html');
+      let htmlText = null;
+      for (const url of candidateUrls) {
+        try {
+          const res = await fetch(url, { cache: 'no-store' });
+          if (res.ok) {
+            const txt = await res.text();
+            if (txt.includes('officialLifeSchemes')) {
+              htmlText = txt;
+              break;
+            }
+          }
+        } catch (e) {
+          // try next url
         }
-
-        // Safely evaluate the array from index.html (including enforceRules functions)
-        liveSchemesFromIndex = (new Function('return ' + schemesMatch[1]))();
-
-        // Also extract `function estimateLicTabularRatePer1000(...) { ... }` from index.html
-        const rateFnMatch = htmlText.match(/function\s+estimateLicTabularRatePer1000\s*\([^)]*\)\s*\{[\s\S]*?\n\s*\}/);
-        if (rateFnMatch && rateFnMatch[0]) {
-          liveRateEstimatorFn = (new Function('return ' + rateFnMatch[0]))();
-        }
-
-        statusText.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i> मुख्य पोर्टल (<strong>index.html</strong>) से सभी योजनाएं सफलतापूर्वक सिंक हो गई हैं।`;
-        countBadge.innerText = `${liveSchemesFromIndex.length} Plans Synced`;
-
-        calculateFromTargetReturn();
-      } catch (err) {
-        console.error('Sync error:', err);
-        statusText.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-rose-600 mr-1.5"></i> <strong>index.html</strong> लोड नहीं हो सका। कृपया सुनिश्चित करें कि यह फाइल <strong>index.html</strong> के साथ ही वेबसाइट/सर्वर पर अपलोड है।`;
-        countBadge.innerText = 'Sync Error';
       }
+
+      if (htmlText) {
+        try {
+          const arrayLiteral = extractBalancedBlock(htmlText, /const\s+officialLifeSchemes\s*=/, '[', ']');
+          if (arrayLiteral) {
+            liveSchemesFromIndex = (new Function('return ' + arrayLiteral))();
+          }
+
+          const fnBody = extractBalancedBlock(htmlText, /function\s+estimateLicTabularRatePer1000\s*\(/, '{', '}');
+          if (fnBody) {
+            liveRateEstimatorFn = new Function('scheme', 'age', 'term', 'ppt', fnBody.slice(1, -1));
+          }
+        } catch (parseErr) {
+          console.error('Parse error:', parseErr);
+        }
+      }
+
+      if (liveSchemesFromIndex && liveSchemesFromIndex.length > 0) {
+        statusText.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i> मुख्य पोर्टल (<strong>index.html</strong>) से सभी <strong>${liveSchemesFromIndex.length} योजनाएं</strong> लाइव जुड़ गई हैं।`;
+        countBadge.innerText = `${liveSchemesFromIndex.length} Plans Live`;
+        calculateFromTargetReturn();
+      } else {
+        // Fallback so page never breaks even if server restricts self-fetch
+        statusText.innerHTML = `<i class="fa-solid fa-circle-info text-amber-600 mr-1.5"></i> स्टैंडर्ड प्लान डेटा मोड सक्रिय है।`;
+        countBadge.innerText = `Standard Mode`;
+        loadFallbackSchemes();
+        calculateFromTargetReturn();
+      }
+    }
+
+    function loadFallbackSchemes() {
+      liveSchemesFromIndex = [
+        {
+          id: 'jeevan_labh', company: 'LIC', planNo: '736',
+          name: "LIC's Jeevan Labh Plan (736)", nameHi: "एलआईसी जीवन लाभ (736)",
+          tagline: 'कम साल भरें (10, 15, 16 वर्ष) और परिपक्वता पर बोनस + FAB सहित बड़ा फंड पाएं।',
+          minSumAssured: 200000, licFormat: 'par', deathCoverFactor: 1.0,
+          bonusRate4: 0.0040, bonusRate8: 0.0300, fabRate8: 0.10,
+          allowedCombinations: [{ term: 16, ppt: 10 }, { term: 21, ppt: 15 }, { term: 25, ppt: 16 }],
+          enforceRules: (term) => (term <= 18 ? { term: 16, ppt: 10 } : (term <= 23 ? { term: 21, ppt: 15 } : { term: 25, ppt: 16 }))
+        },
+        {
+          id: 'new_endowment_plan', company: 'LIC', planNo: '714',
+          name: "LIC's New Endowment Plan (714)", nameHi: "एलआईसी न्यू एंडोमेंट प्लान (714)",
+          tagline: '12 से 35 वर्ष तक नियमित बचत और पूरे समय परिवार के लिए जीवन सुरक्षा।',
+          minSumAssured: 100000, licFormat: 'par', deathCoverFactor: 1.0,
+          bonusRate4: 0.0115, bonusRate8: 0.0290, fabRate8: 0.10,
+          isFlexible: true, minTerm: 12, maxTerm: 35,
+          enforceRules: (term) => { const t = Math.max(12, Math.min(35, term || 20)); return { term: t, ppt: t }; }
+        },
+        {
+          id: 'jeevan_anand', company: 'LIC', planNo: '715',
+          name: "LIC's New Jeevan Anand (715)", nameHi: "एलआईसी न्यू जीवन आनंद (715)",
+          tagline: 'अवधि पूरी होने पर पूरा पैसा + उसके बाद भी आजीवन मुफ्त जीवन कवर।',
+          minSumAssured: 100000, licFormat: 'par', deathCoverFactor: 1.25,
+          bonusRate4: 0.0080, bonusRate8: 0.0300, fabRate8: 0.10,
+          isFlexible: true, minTerm: 15, maxTerm: 35,
+          enforceRules: (term) => { const t = Math.max(15, Math.min(35, term || 25)); return { term: t, ppt: t }; }
+        },
+        {
+          id: 'jeevan_lakshya', company: 'LIC', planNo: '733',
+          name: "LIC's Jeevan Lakshya (733)", nameHi: "एलआईसी जीवन लक्ष्य (733)",
+          tagline: 'बच्चों के भविष्य के लिए: अनहोनी पर प्रीमियम माफ + हर साल 10% आय + परिपक्वता फंड।',
+          minSumAssured: 100000, licFormat: 'par', deathCoverFactor: 1.10,
+          bonusRate4: 0.0070, bonusRate8: 0.0320, fabRate8: 0.10,
+          isFlexible: true, minTerm: 13, maxTerm: 25,
+          enforceRules: (term) => { const t = Math.max(13, Math.min(25, term || 25)); return { term: t, ppt: t - 3 }; }
+        },
+        {
+          id: 'money_back_20', company: 'LIC', planNo: '720',
+          name: "LIC's New Money Back - 20 Yrs (720)", nameHi: "एलआईसी 20 वर्ष मनी बैक (720)",
+          tagline: '15 साल भरें: 5वें, 10वें, 15वें वर्ष 20%-20% वापसी + 20वें वर्ष 40% व बोनस।',
+          minSumAssured: 100000, licFormat: 'par', deathCoverFactor: 1.25, isMoneyBack20: true,
+          bonusRate4: 0.0070, bonusRate8: 0.0280, fabRate8: 0.025,
+          allowedCombinations: [{ term: 20, ppt: 15 }],
+          enforceRules: () => ({ term: 20, ppt: 15 })
+        },
+        {
+          id: 'money_back_25', company: 'LIC', planNo: '721',
+          name: "LIC's New Money Back - 25 Yrs (721)", nameHi: "एलआईसी 25 वर्ष मनी बैक (721)",
+          tagline: '20 साल भरें: 5वें, 10वें, 15वें, 20वें वर्ष 15%-15% वापसी + 25वें वर्ष 40% व बोनस।',
+          minSumAssured: 100000, licFormat: 'par', deathCoverFactor: 1.25, isMoneyBack25: true,
+          bonusRate4: 0.0070, bonusRate8: 0.0300, fabRate8: 0.10,
+          allowedCombinations: [{ term: 25, ppt: 20 }],
+          enforceRules: () => ({ term: 25, ppt: 20 })
+        },
+        {
+          id: 'new_bima_jyoti', company: 'LIC', planNo: '890',
+          name: "LIC's New Bima Jyoti (890)", nameHi: "एलआईसी न्यू बीमा ज्योति (890)",
+          tagline: '100% गारंटीड लाभ: हर साल संचित प्रीमियम पर 7.5% गारंटीड एडिशन।',
+          minSumAssured: 125000, licFormat: 'nonpar', isNonPar: true, isBimaJyoti: true, deathCoverFactor: 1.25,
+          isFlexible: true, minTerm: 15, maxTerm: 20,
+          enforceRules: (term) => { const t = Math.max(15, Math.min(20, term || 20)); return { term: t, ppt: t - 5 }; }
+        },
+        {
+          id: 'sbi_platina_plus', company: 'SBI Life', planNo: 'SBI-01',
+          name: "SBI Life - Smart Platina Plus", nameHi: "एसबीआई लाइफ - स्मार्ट प्लेटिना प्लस",
+          tagline: 'तय वर्षों तक किस्त भरें, उसके बाद हर साल गारंटीड आय + 110% प्रीमियम वापसी।',
+          minSumAssured: 250000, isWholeLifeIncome: true,
+          allowedPptOptions: [7, 8, 10, 12, 15, 20],
+          enforceRules: (term, ppt) => ({ term: Math.max(15, Math.min(35, term || 25)), ppt: Math.min(20, ppt || 15) })
+        },
+        {
+          id: 'indiafirst_gold', company: 'IndiaFirst', planNo: 'CSC-02',
+          name: "IndiaFirst G.O.L.D Plan", nameHi: "इंडियाफर्स्ट गोल्ड (लाइफ ड्रीम्स)",
+          tagline: 'सीमित वर्षों तक किस्त भरें, फिर नियमित गारंटीड आय + 100% प्रीमियम वापसी।',
+          minSumAssured: 150000, isWholeLifeIncome: true,
+          allowedPptOptions: [5, 6, 8, 10, 12, 15, 20],
+          enforceRules: (term, ppt) => ({ term: Math.max(20, Math.min(40, term || 30)), ppt: Math.min(20, ppt || 15) })
+        }
+      ];
     }
 
     function fallbackRatePer1000(scheme, age, term, ppt) {
       if (liveRateEstimatorFn) {
-        return liveRateEstimatorFn(scheme, age, term, ppt);
+        try {
+          return liveRateEstimatorFn(scheme, age, term, ppt);
+        } catch (e) {}
       }
       const a = Math.max(0, Math.min(80, age || 30));
-      return (1000 / Math.max(1, ppt)) + 2.5 + Math.max(0, a - 25) * 0.25;
+      const ageLoad = Math.max(0, a - 25) * 0.28;
+      if (scheme.id === 'jeevan_labh') {
+        const base30 = term <= 16 ? 88.84 : (term <= 21 ? 58.51 : 50.125);
+        return Math.max(46, base30 + ((a - 30) * 0.35));
+      }
+      if (scheme.id === 'new_endowment_plan') return (1000 / term) + 1.085 + ageLoad;
+      if (scheme.id === 'jeevan_anand') return (1000 / term) + 7.30 + (Math.max(0, a - 25) * 0.35);
+      if (scheme.id === 'jeevan_lakshya') return (1000 / ppt) * 0.985 + 0.08 + (Math.max(0, a - 25) * 0.25);
+      if (scheme.id === 'money_back_20') return 78.91 + (Math.max(0, a - 25) * 0.30);
+      if (scheme.id === 'money_back_25') return 61.365 + (Math.max(0, a - 25) * 0.30);
+      return (1000 / Math.max(1, ppt)) + 2.50 + ageLoad;
     }
 
     function checkPlanEligibility(scheme, inputTerm, inputPpt) {
@@ -348,7 +504,6 @@
       return enforced.term === inputTerm && enforced.ppt === inputPpt;
     }
 
-    // 2. Forward helper (same logic as index.html) so we can binary-search the exact premium for any Target Return
     function simulateForwardForBudget(scheme, userAge, annualBudget, inputTerm, inputPpt, includeAccident) {
       const validated = scheme.enforceRules ? scheme.enforceRules(inputTerm, inputPpt, userAge) : { term: inputTerm, ppt: inputPpt };
       const term = validated.term;
@@ -383,7 +538,6 @@
         };
       }
 
-      // LIC Official Calculation
       const ratePer1000 = fallbackRatePer1000(scheme, userAge, term, ppt);
       let sumAssured = 0;
       if (scheme.isUlip) {
@@ -502,29 +656,20 @@
       };
     }
 
-    // 3. Reverse Solver: Finds required Annual Premium to achieve User's Target Return
     function solveRequiredPremiumForTarget(scheme, userAge, targetReturn, inputTerm, inputPpt, includeAccident) {
       let low = 1200;
       let high = 10000000;
-      let bestSim = simulateForwardForBudget(scheme, userAge, low, inputTerm, inputPpt, includeAccident);
-
-      // For whole-life pension/income plans (Utsav/Akshay/Shanti), targetReturn is treated as total corpus or 10-yr income goal
-      const effectiveTarget = (scheme.isAnnuity || scheme.isJeevanUtsav || scheme.isJeevanUtsavSp)
-        ? targetReturn
-        : targetReturn;
 
       for (let iter = 0; iter < 28; iter++) {
         const mid = Math.round((low + high) / 2);
         const sim = simulateForwardForBudget(scheme, userAge, mid, inputTerm, inputPpt, includeAccident);
-        bestSim = sim;
-        if (sim.primaryReturnValue < effectiveTarget) {
+        if (sim.primaryReturnValue < targetReturn) {
           low = mid + 100;
         } else {
           high = mid;
         }
       }
 
-      // Round annual budget neatly to nearest ₹120 so monthly divides cleanly
       const cleanAnnual = Math.max(1200, Math.round(high / 120) * 120);
       return simulateForwardForBudget(scheme, userAge, cleanAnnual, inputTerm, inputPpt, includeAccident);
     }
@@ -601,7 +746,7 @@
               ${inputPpt} वर्ष भरने और ${inputTerm} वर्ष परिपक्वता अवधि पर सीधा प्लान उपलब्ध नहीं है
             </h4>
             <p class="text-xs text-amber-800 max-w-md mx-auto">
-              आप "सभी प्लान दिखाएं" दबाकर index.html की सभी योजनाओं के लिए आवश्यक प्रीमियम देख सकते हैं।
+              आप "सभी प्लान दिखाएं" दबाकर सभी योजनाओं के लिए आवश्यक प्रीमियम देख सकते हैं।
             </p>
             <button type="button" onclick="setFilterMode('all')" class="bg-brand-navy hover:bg-brand-lightBlue text-white font-black px-5 py-2.5 rounded-xl text-xs shadow">
               सभी प्लान दिखाएं
@@ -688,7 +833,6 @@
       const custName = document.getElementById('custName').value.trim() || 'सम्मानित ग्राहक';
       const age = Number(document.getElementById('userAge').value) || 30;
 
-      // Build year rows for the selected plan
       let rowsHtml = '';
       for (let y = 1; y <= calc.term; y++) {
         const yrPrem = y <= calc.ppt ? calc.annualBudget : 0;
