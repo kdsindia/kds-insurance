@@ -5194,10 +5194,90 @@ function printFinalSavedQuotation() {
       switchMainTab('lic');
       checkInitialLanguagePrompt();
       checkAuthStatus();
-// URL Parameters se direct scheme aur calculated premium load karne ke liye
+
+// URL Parameters se direct Print Table ya Save Quotation Popup kholne ke liye
       const urlParams = new URLSearchParams(window.location.search);
+      const paramTab = urlParams.get('tab');
       const paramPlan = urlParams.get('plan');
-      if (paramPlan) {
+      const paramAction = urlParams.get('action');
+      const isEmbed = urlParams.get('embed') === '1';
+
+      if (isEmbed) {
+        const hdr = document.querySelector('header');
+        const ftr = document.querySelector('footer');
+        if (hdr) hdr.style.display = 'none';
+        if (ftr) ftr.style.display = 'none';
+      }
+
+      if (paramTab === 'motor') {
+        switchMainTab('motor');
+        const vType = urlParams.get('vType') || 'car';
+        const coverType = urlParams.get('coverType') || 'comprehensive';
+        const idv = Number(urlParams.get('idv')) || 500000;
+        const company = urlParams.get('company') || 'New India Assurance (Govt PSU)';
+        const total = Number(urlParams.get('total')) || 12000;
+        const tp = Number(urlParams.get('tp')) || 3416;
+        const od = Number(urlParams.get('od')) || 6000;
+        const zd = Number(urlParams.get('zd')) || 0;
+        const pa = Number(urlParams.get('pa')) || 330;
+        const gst = Number(urlParams.get('gst')) || 1754;
+
+        document.getElementById('motorVehicleType').value = vType;
+        adjustEngineSlabs();
+        document.getElementById('motorCoverType').value = coverType;
+        document.getElementById('motorIdv').value = idv;
+        searchMotorPolicies();
+
+        setTimeout(() => {
+          if (paramAction === 'save') {
+            triggerQuickMotorSave(company, total, idv);
+          } else {
+            openMotorQuotationModal(company, total, idv, tp, od, zd, pa, gst);
+          }
+        }, 250);
+
+      } else if (paramTab === 'health') {
+        switchMainTab('health');
+        const pType = urlParams.get('pType') || 'family';
+        const age = Number(urlParams.get('age')) || 40;
+        const si = Number(urlParams.get('si')) || 1000000;
+        const tenure = Number(urlParams.get('tenure')) || 1;
+        const company = urlParams.get('company') || 'Star Health & Allied Insurance';
+        const plan = urlParams.get('planName') || 'Star Comprehensive';
+        const total = Number(urlParams.get('total')) || 15000;
+
+        document.getElementById('healthPlanType').value = pType;
+        document.getElementById('healthEldestAge').value = String(age);
+        document.getElementById('healthSumInsured').value = String(si);
+        document.getElementById('healthTenure').value = String(tenure);
+        searchHealthPolicies();
+
+        setTimeout(() => {
+          if (paramAction === 'save') {
+            triggerQuickHealthSave(company, plan, total, si);
+          } else {
+            openHealthQuotationModal(company, plan, total, si, pType, age, tenure);
+          }
+        }, 250);
+
+      } else if (paramTab === 'misc') {
+        switchMainTab('misc');
+        calculateMiscQuotes();
+        const comp = urlParams.get('company') || 'Universal Sompo';
+        const title = urlParams.get('title') || 'Cattle And Live Stock Insurance';
+        const val = Number(urlParams.get('val')) || 50000;
+        const rateStr = urlParams.get('rate') || '4.0%';
+        const priceStr = urlParams.get('price') || '₹ 2,360';
+
+        setTimeout(() => {
+          if (paramAction === 'save') {
+            saveMiscQuoteFlow(comp, title, val, priceStr);
+          } else {
+            openMiscPrint(comp, title, 'CSC Official Scheme', val, rateStr, priceStr);
+          }
+        }, 250);
+
+      } else if (paramPlan) {
         const targetScheme = officialLifeSchemes.find(s => s.id === paramPlan);
         if (targetScheme) {
           switchMainTab(targetScheme.company === 'LIC' ? 'lic' : 'csc');
@@ -5209,20 +5289,19 @@ function printFinalSavedQuotation() {
           if (urlParams.get('ppt')) document.getElementById('calcPptInput').value = urlParams.get('ppt');
 
           handleInputsChange();
-          const accParam = urlParams.get('accident');
-          if (accParam === '0') {
+          if (urlParams.get('accident') === '0') {
             document.getElementById('riderAddbCheck').checked = false;
             document.getElementById('riderAddbValue').value = 0;
             applyPolicyFilters();
           }
 
           setTimeout(() => {
-            if (urlParams.get('action') === 'save') {
+            if (paramAction === 'save') {
               triggerQuickCardSave(paramPlan);
             } else {
               openQuotationPreviewModal(paramPlan);
             }
-          }, 300);
+          }, 250);
         }
       }
 		
