@@ -4232,7 +4232,12 @@ function checkAuthStatus() {
     }
   }
 }
-
+const authAction = new URLSearchParams(window.location.search).get('action');
+      if (authAction === 'dashboard') {
+        setTimeout(() => openDashboardModal(), 300);
+      } else if (authAction === 'login' && !currentLoggedInUser) {
+        setTimeout(() => openAuthModal(), 300);
+      }
     function updateAuthNavUI() {
     const btn = document.getElementById('authBtn');
     const lbl = document.getElementById('authBtnLabel');
