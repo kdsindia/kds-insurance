@@ -24,11 +24,14 @@ document.addEventListener("DOMContentLoaded", function () {
   <header class="bg-white/95 backdrop-blur-md shadow-sm border-b border-slate-200 sticky top-0 z-40 no-print">
     <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 flex flex-wrap justify-between items-center gap-2">
       <!-- Logo -->
-      <a href="index.html" class="flex items-center gap-2 shrink-0">
-        <img src="logo.png" onerror="this.style.display='none';" class="h-9 sm:h-10 w-auto object-contain rounded-lg" alt="KDS INSURANCE" />
-        <div>
-          <span class="text-sm sm:text-base font-black text-brand-navy leading-none block">KDS <span class="text-brand-gold">INSURANCE</span></span>
-          <span class="text-[9.5px] text-slate-500 font-bold">Manoher Singh • Malwara, Raniwara</span>
+      <a href="index.html" class="flex items-center gap-1.5 shrink-0">
+        <img src="logo.png" onerror="this.style.display='none'; document.getElementById('kdsLogoFallback').style.display='flex';" class="h-8 sm:h-10 w-auto max-w-[140px] object-contain rounded-lg" alt="KDS INSURANCE" />
+        <div id="kdsLogoFallback" class="hidden items-center gap-1.5">
+          <div class="w-8 h-8 rounded-xl bg-brand-navy flex items-center justify-center text-brand-gold font-black text-sm">KDS</div>
+          <div>
+            <span class="text-xs sm:text-sm font-black text-brand-navy leading-none block">KDS <span class="text-brand-gold">INSURANCE</span></span>
+            <span class="text-[8px] text-slate-500 font-bold">Manoher Singh</span>
+          </div>
         </div>
       </a>
 
@@ -224,7 +227,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   const hBox = document.getElementById("kds-header");
   const fBox = document.getElementById("kds-footer");
-  if (hBox) hBox.innerHTML = headerHTML;
+  if (hBox) hBox.outerHTML = headerHTML;
   if (fBox) fBox.innerHTML = footerHTML;
 });
 
