@@ -164,13 +164,19 @@ document.addEventListener("DOMContentLoaded", function () {
             <span>Claim</span>
           </a>
 
+          <a href="download.html" class="bg-sky-600 hover:bg-sky-700 text-white px-2.5 py-2 rounded-xl transition flex items-center gap-1 shadow-xs" title="Policy PDF Download (Login Required)">
+            <i class="fa-solid fa-file-arrow-down text-amber-300"></i>
+            <span class="hidden sm:inline">Download</span>
+            <span class="sm:hidden">PDF</span>
+          </a>
+
           <a href="premium-check.html" class="bg-amber-100 hover:bg-amber-200 text-amber-950 px-2.5 py-2 rounded-xl border border-amber-300 transition flex items-center gap-1 shadow-xs">
             <i class="fa-solid fa-receipt text-amber-600"></i>
             <span class="hidden sm:inline">Due Check</span>
             <span class="sm:hidden">Due</span>
           </a>
 
-          <button type="button" onclick="triggerHeaderCallback()" class="hidden md:inline-flex bg-brand-navy hover:bg-brand-lightBlue text-white font-bold px-3 py-2 rounded-xl transition items-center gap-1.5 shadow-xs">
+          <button type="button" onclick="triggerHeaderCallback()" class="hidden xl:inline-flex bg-brand-navy hover:bg-brand-lightBlue text-white font-bold px-2.5 py-2 rounded-xl transition items-center gap-1 shadow-xs">
             <i class="fa-solid fa-headset text-brand-gold"></i>
             <span>Callback</span>
           </button>
