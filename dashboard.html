@@ -114,6 +114,10 @@
             <button type="button" onclick="dashEmailLogin()" class="bg-brand-navy hover:bg-brand-lightBlue text-white font-black py-2.5 rounded-xl">Login</button>
             <button type="button" onclick="dashEmailSignup()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 rounded-xl">Signup</button>
           </div>
+          <div id="dashVerifyNotice" class="hidden bg-amber-50 border border-amber-300 text-amber-900 rounded-xl p-2.5 text-[11px] font-bold space-y-1.5">
+            <div id="dashVerifyNoticeText">Email verify होने के बाद ही account active होगा।</div>
+            <button type="button" onclick="dashResendVerification()" class="bg-amber-600 hover:bg-amber-700 text-white font-black px-3 py-1 rounded-lg text-[10.5px]">Resend Verification Mail</button>
+          </div>
         </div>
 
         <!-- Firebase Phone Auth (SMS OTP) -->
@@ -768,6 +772,25 @@
       await verifyAndEnterDashboard();
     }
 
+    let lastUnverifiedEmailUser = null;
+
+    function showDashVerifyNotice(msg) {
+      const box = document.getElementById('dashVerifyNotice');
+      const txt = document.getElementById('dashVerifyNoticeText');
+      if (txt) txt.innerText = msg;
+      if (box) box.classList.remove('hidden');
+    }
+
+    function dashResendVerification() {
+      if (!lastUnverifiedEmailUser) {
+        showToast('पहले Email और Password डालकर Login/Signup करें।');
+        return;
+      }
+      lastUnverifiedEmailUser.sendEmailVerification()
+        .then(() => showToast('Verification mail दोबारा भेज दिया गया है!'))
+        .catch(err => showToast(err.message || 'Mail भेजने में समस्या आई।'));
+    }
+
     function dashEmailSignup() {
       const name = (document.getElementById('dashAuthName')?.value || '').trim() || 'Client';
       const email = (document.getElementById('dashAuthEmail')?.value || '').trim().toLowerCase();
@@ -776,9 +799,12 @@
 
       auth.createUserWithEmailAndPassword(email, pass)
         .then(async (cred) => {
-          await db.collection('users').doc(email).set({ email, name, mobile: '', altMobile: '' }, { merge: true }).catch(() => {});
-          await finalizeDashAuth({ name, email, photo: '', id: cred.user.uid, mobile: '', altMobile: '' }, false);
-          showToast('Signup सफल!');
+          lastUnverifiedEmailUser = cred.user;
+          sessionStorage.setItem('kds_pending_verify_' + email, name);
+          await cred.user.sendEmailVerification().catch(() => {});
+          await auth.signOut().catch(() => {});
+          showDashVerifyNotice(`${email} पर verification link भेजा गया है। Inbox/Spam में verify करने के बाद ही Login करें।`);
+          showToast('Verification link भेज दिया गया है!');
         })
         .catch(err => showToast(err.message || 'Signup failed'));
     }
@@ -790,8 +816,18 @@
 
       auth.signInWithEmailAndPassword(email, pass)
         .then(async (cred) => {
-          await finalizeDashAuth({ name: cred.user.displayName || email.split('@')[0], email, photo: '', id: cred.user.uid, mobile: '', altMobile: '' }, false);
-          showToast('Login सफल!');
+          if (!cred.user.emailVerified) {
+            lastUnverifiedEmailUser = cred.user;
+            await auth.signOut().catch(() => {});
+            showDashVerifyNotice('आपका Email अभी verify नहीं हुआ है। पहले verification link पर क्लिक करें।');
+            showToast('पहले Email verify करें!');
+            return;
+          }
+          const savedName = sessionStorage.getItem('kds_pending_verify_' + email) || cred.user.displayName || email.split('@')[0];
+          sessionStorage.removeItem('kds_pending_verify_' + email);
+          await db.collection('users').doc(email).set({ email, name: savedName, emailVerified: true }, { merge: true }).catch(() => {});
+          await finalizeDashAuth({ name: savedName, email, photo: '', id: cred.user.uid, mobile: '', altMobile: '' }, false);
+          showToast('Email verified — Login सफल!');
         })
         .catch(err => showToast(err.message || 'Login failed'));
     }
