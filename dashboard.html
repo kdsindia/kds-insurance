@@ -95,9 +95,7 @@
         </p>
       </div>
       <div id="dashGoogleBtnDiv" class="flex justify-center pt-1"></div>
-      <div id="dashGoogleBtnDiv" class="flex justify-center pt-1"></div>
 
-      <!-- YAHAN LINE 98 PAR PASTE KAREIN -->
       <div id="dashRecaptchaContainer" class="flex justify-center mt-2"></div>
 
       <div class="mt-4 pt-4 border-t border-slate-100 text-left space-y-3 text-xs">
@@ -132,7 +130,6 @@
         </div>
       </div>
 
-      <p class="text-[11px] text-slate-400">सुरक्षित Google Authentication • केवल आपकी अपनी पॉलिसियां ही दिखेंगी</p>
       <p class="text-[11px] text-slate-400">सुरक्षित Google Authentication • केवल आपकी अपनी पॉलिसियां ही दिखेंगी</p>
     </section>
 
@@ -699,9 +696,143 @@
       }).join('');
     }
 
+    let dashOtpConfirmation = null;
+    let dashRecaptchaVerifier = null;
+
+    function switchDashAuthTab(mode) {
+      const gDiv = document.getElementById('dashGoogleBtnDiv');
+      const eBox = document.getElementById('dashEmailAuthBox');
+      const pBox = document.getElementById('dashPhoneAuthBox');
+      const tG = document.getElementById('dashTabGoogle');
+      const tE = document.getElementById('dashTabEmail');
+      const tP = document.getElementById('dashTabPhone');
+
+      if (gDiv) gDiv.classList.toggle('hidden', mode !== 'google');
+      if (eBox) eBox.classList.toggle('hidden', mode !== 'email');
+      if (pBox) pBox.classList.toggle('hidden', mode !== 'phone');
+
+      const idle = 'py-1.5 rounded-lg text-slate-700 cursor-pointer';
+      if (tG) tG.className = mode === 'google' ? 'py-1.5 rounded-lg bg-brand-navy text-white cursor-pointer' : idle;
+      if (tE) tE.className = mode === 'email' ? 'py-1.5 rounded-lg bg-brand-navy text-white cursor-pointer' : idle;
+      if (tP) tP.className = mode === 'phone' ? 'py-1.5 rounded-lg bg-emerald-600 text-white cursor-pointer' : idle;
+    }
+
+    async function fetchUserQuotationsByMobile(mobile10) {
+      const cleanMob = String(mobile10 || '').replace(/\D/g, '').slice(-10);
+      if (!cleanMob) return;
+      document.getElementById('dashLoadingBox')?.classList.remove('hidden');
+
+      let fbQuotes = [];
+      try {
+        const [s1, s2] = await Promise.all([
+          db.collection('quotations').where('holderPhone', '==', cleanMob).get(),
+          db.collection('quotations').where('mobile1', '==', cleanMob).get()
+        ]);
+        const map = new Map();
+        s1.forEach(doc => map.set(doc.id, { ...doc.data(), rowId: doc.id }));
+        s2.forEach(doc => map.set(doc.id, { ...doc.data(), rowId: doc.id }));
+        fbQuotes = Array.from(map.values());
+      } catch (e) {}
+
+      let sheetQuotes = [];
+      try {
+        const r = await fetch(GOOGLE_SHEET_API_URL + '?action=getUserQuotations&mobile1=' + encodeURIComponent(cleanMob));
+        const res = await r.json();
+        if (res && res.status === 'success' && Array.isArray(res.quotations)) sheetQuotes = res.quotations;
+      } catch (e) {}
+
+      const merged = new Map();
+      sheetQuotes.forEach(q => merged.set(q.quotationNumber, q));
+      fbQuotes.forEach(q => merged.set(q.quotationNumber, q));
+      allQuotations = Array.from(merged.values());
+      renderDashboardList();
+      document.getElementById('dashLoadingBox')?.classList.add('hidden');
+    }
+
+    async function finalizeDashAuth(userObj, isPhone) {
+      loggedUser = userObj;
+      sessionStorage.setItem('kds_logged_user', JSON.stringify(userObj));
+      localStorage.setItem('kds_logged_user', JSON.stringify(userObj));
+      if (typeof updateSharedAuthUI === 'function') updateSharedAuthUI();
+
+      if (isPhone && userObj.mobile) {
+        document.getElementById('dashLoginSection')?.classList.add('hidden');
+        document.getElementById('dashMainContent')?.classList.remove('hidden');
+        document.getElementById('dashHeaderActions')?.classList.remove('hidden');
+        const sName = document.getElementById('statUserName');
+        if (sName) sName.innerText = userObj.name || userObj.mobile;
+        updateContactUI();
+        await fetchUserQuotationsByMobile(userObj.mobile);
+        return;
+      }
+      await verifyAndEnterDashboard();
+    }
+
+    function dashEmailSignup() {
+      const name = (document.getElementById('dashAuthName')?.value || '').trim() || 'Client';
+      const email = (document.getElementById('dashAuthEmail')?.value || '').trim().toLowerCase();
+      const pass = (document.getElementById('dashAuthPass')?.value || '').trim();
+      if (!email || pass.length < 6) { showToast('सही Email और कम से कम 6 अक्षर का Password डालें।'); return; }
+
+      auth.createUserWithEmailAndPassword(email, pass)
+        .then(async (cred) => {
+          await db.collection('users').doc(email).set({ email, name, mobile: '', altMobile: '' }, { merge: true }).catch(() => {});
+          await finalizeDashAuth({ name, email, photo: '', id: cred.user.uid, mobile: '', altMobile: '' }, false);
+          showToast('Signup सफल!');
+        })
+        .catch(err => showToast(err.message || 'Signup failed'));
+    }
+
+    function dashEmailLogin() {
+      const email = (document.getElementById('dashAuthEmail')?.value || '').trim().toLowerCase();
+      const pass = (document.getElementById('dashAuthPass')?.value || '').trim();
+      if (!email || !pass) { showToast('Email और Password डालें।'); return; }
+
+      auth.signInWithEmailAndPassword(email, pass)
+        .then(async (cred) => {
+          await finalizeDashAuth({ name: cred.user.displayName || email.split('@')[0], email, photo: '', id: cred.user.uid, mobile: '', altMobile: '' }, false);
+          showToast('Login सफल!');
+        })
+        .catch(err => showToast(err.message || 'Login failed'));
+    }
+
+    function dashSendPhoneOtp() {
+      const phone = (document.getElementById('dashPhoneNum')?.value || '').trim().replace(/\D/g, '');
+      if (phone.length !== 10) { showToast('10 अंकों का Mobile नंबर डालें।'); return; }
+
+      if (!dashRecaptchaVerifier) {
+        dashRecaptchaVerifier = new firebase.auth.RecaptchaVerifier('dashRecaptchaContainer', { size: 'invisible' });
+      }
+      auth.signInWithPhoneNumber('+91' + phone, dashRecaptchaVerifier)
+        .then(conf => { dashOtpConfirmation = conf; showToast('OTP भेज दिया गया है।'); })
+        .catch(err => showToast(err.message || 'OTP भेजने में समस्या आई।'));
+    }
+
+    function dashVerifyPhoneOtp() {
+      const code = (document.getElementById('dashPhoneOtp')?.value || '').trim();
+      const name = (document.getElementById('dashPhoneName')?.value || '').trim() || 'Client';
+      const phone = (document.getElementById('dashPhoneNum')?.value || '').trim().replace(/\D/g, '');
+      if (!dashOtpConfirmation || !code) { showToast('OTP दर्ज करें।'); return; }
+
+      dashOtpConfirmation.confirm(code)
+        .then(async (cred) => {
+          await finalizeDashAuth({
+            name,
+            email: cred.user.email || `phone_${phone}@phone.kdsinsurance.local`,
+            photo: '',
+            id: cred.user.uid,
+            mobile: phone,
+            altMobile: ''
+          }, true);
+          showToast('Mobile OTP से Login सफल!');
+        })
+        .catch(() => showToast('गलत OTP!'));
+    }
+
     function dashHandleLogout() {
       sessionStorage.removeItem('kds_logged_user');
       localStorage.removeItem('kds_logged_user');
+      if (typeof auth !== 'undefined') auth.signOut().catch(() => {});
       window.location.reload();
     }
 
