@@ -327,10 +327,11 @@
     </div>
   </div>
 
-<!-- Main Responsive Navbar (Zero Overflow & Mobile Adaptive) -->
+<!-- Main Responsive Navbar (Plans & Guides Dropdown Up + 5 Service Tabs Below) -->
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md shadow-sm border-b border-slate-200">
     <div class="max-w-7xl mx-auto px-2 sm:px-4">
       
+      <!-- ROW 1: Logo + Plans/Guides Dropdown + Claim, Due Check, About, Callback, Login -->
       <div class="flex justify-between items-center min-h-[3.75rem] sm:min-h-[4.25rem] py-1 gap-1 sm:gap-2">
         <!-- Logo Section -->
         <a href="javascript:void(0)" onclick="switchMainTab('lic')" class="flex items-center gap-1.5 shrink-0">
@@ -344,28 +345,74 @@
           </div>
         </a>
 
-        <!-- Desktop 5 Services Tab Bar (Compact & Sleek) -->
-        <div class="hidden xl:flex items-center bg-slate-100 p-1 rounded-2xl border border-slate-200 shrink-0 text-[11px] font-bold">
-          <button id="navTabLic" onclick="switchMainTab('lic')" class="px-2.5 py-1.5 rounded-xl transition flex items-center gap-1 bg-brand-navy text-white shadow-xs font-black">
-            <i class="fa-solid fa-shield-halved text-brand-gold"></i><span>LIC</span>
-          </button>
-          <button id="navTabCsc" onclick="switchMainTab('csc')" class="px-2.5 py-1.5 rounded-xl text-slate-700 hover:text-amber-700 transition flex items-center gap-1">
-            <i class="fa-solid fa-building-columns text-amber-600"></i><span>CSC Life</span>
-          </button>
-          <button id="navTabMotor" onclick="switchMainTab('motor')" class="px-2.5 py-1.5 rounded-xl text-slate-700 hover:text-emerald-700 transition flex items-center gap-1">
-            <i class="fa-solid fa-car-burst text-emerald-600"></i><span>Motor</span>
-          </button>
-          <button id="navTabHealth" onclick="switchMainTab('health')" class="px-2.5 py-1.5 rounded-xl text-slate-700 hover:text-rose-700 transition flex items-center gap-1">
-            <i class="fa-solid fa-heart-pulse text-rose-600"></i><span>Health</span>
-          </button>
-          <button id="navTabMisc" onclick="switchMainTab('misc')" class="px-2.5 py-1.5 rounded-xl text-slate-700 hover:text-amber-900 transition flex items-center gap-1">
-            <i class="fa-solid fa-cow text-amber-600"></i><span>Misc. (पशु/दुकान)</span>
-          </button>
-        </div>
+        <!-- Center Navigation: Home + Plans / Products Dropdown + Guides Dropdown -->
+        <nav class="hidden lg:flex items-center gap-1.5 text-xs font-bold">
+          <a href="index.html" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-brand-navy transition">Home</a>
 
-        <!-- Right Side Buttons (Never Overflows, Login Always Visible) -->
+          <!-- PLANS / PRODUCTS MULTI-LEVEL DROPDOWN -->
+          <div class="relative group">
+            <a href="plans.html" class="px-3 py-1.5 rounded-xl bg-brand-navy text-white font-black flex items-center gap-1.5 shadow-xs hover:bg-brand-lightBlue transition">
+              <i class="fa-solid fa-layer-group text-brand-gold"></i> <span>Plans / Products</span> <i class="fa-solid fa-chevron-down text-[10px]"></i>
+            </a>
+            <div class="absolute left-0 top-full pt-2 w-64 hidden group-hover:block z-50">
+              <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 p-2 space-y-1 text-left">
+                <a href="plans.html" class="block px-3 py-2 rounded-xl bg-slate-50 hover:bg-blue-50 text-brand-navy font-black">🌟 सभी उत्पाद / All Products</a>
+                <div class="relative group/life">
+                  <a href="plans-life.html" class="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-blue-50 text-brand-navy font-black">
+                    <span>🛡️ Life Insurance (जीवन बीमा)</span>
+                    <i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>
+                  </a>
+                  <div class="absolute left-full top-0 pl-1.5 w-64 hidden group-hover/life:block">
+                    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 p-2 space-y-1">
+                      <a href="plans-lic.html" class="block px-3 py-1.5 rounded-xl bg-blue-50 text-brand-navy font-black">🌟 LIC - सभी / All Plans</a>
+                      <a href="plans-lic-endowment.html" class="block px-3 py-1.5 rounded-xl hover:bg-slate-50 text-slate-700">💰 बचत व एंडोमेंट / Endowment</a>
+                      <a href="plans-lic-money-back.html" class="block px-3 py-1.5 rounded-xl hover:bg-slate-50 text-slate-700">🔄 मनी बैक / Money Back</a>
+                      <a href="plans-lic-whole-life.html" class="block px-3 py-1.5 rounded-xl hover:bg-slate-50 text-slate-700">♾️ आजीवन आय / Whole Life</a>
+                      <a href="plans-lic-term.html" class="block px-3 py-1.5 rounded-xl hover:bg-slate-50 text-slate-700">🛡️ टर्म प्लान / Pure Term</a>
+                      <a href="plans-lic-pension.html" class="block px-3 py-1.5 rounded-xl hover:bg-slate-50 text-slate-700">👴 पेंशन प्लान / Pension</a>
+                      <a href="plans-lic-ulip.html" class="block px-3 py-1.5 rounded-xl hover:bg-slate-50 text-slate-700">📈 शेयर मार्केट / ULIP</a>
+                      <a href="plans-lic-health.html" class="block px-3 py-1.5 rounded-xl hover:bg-slate-50 text-slate-700">🎗️ कैंसर व हेल्थ / Health</a>
+                      <div class="border-t border-slate-100 my-1"></div>
+                      <a href="plans-csc.html" class="block px-3 py-1.5 rounded-xl bg-amber-50 text-amber-900 font-black">🏛️ CSC / Other Life Plans</a>
+                    </div>
+                  </div>
+                </div>
+                <a href="plans-motor.html" class="block px-3 py-2 rounded-xl hover:bg-emerald-50 text-emerald-900 font-black">🚗 Motor Insurance (वाहन)</a>
+                <a href="plans-health.html" class="block px-3 py-2 rounded-xl hover:bg-rose-50 text-rose-900 font-black">❤️ Health Insurance (स्वास्थ्य)</a>
+                <a href="plans-misc.html" class="block px-3 py-2 rounded-xl hover:bg-amber-50 text-amber-900 font-black">🐄 Misc. (पशु / दुकान / किसान)</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- GUIDES DROPDOWN -->
+          <div class="relative group">
+            <a href="guides.html" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-brand-navy font-bold flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-book-open text-brand-lightBlue"></i> <span>Guides (गाइड)</span> <i class="fa-solid fa-chevron-down text-[10px]"></i>
+            </a>
+            <div class="absolute left-0 top-full pt-2 w-64 hidden group-hover:block z-50">
+              <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 p-2 space-y-1 text-left">
+                <a href="guides.html" class="block px-3 py-2 rounded-xl bg-blue-50 text-brand-navy font-black">📚 सभी बीमा गाइड (Main Hub)</a>
+                <a href="lic-jeevan-labh-vs-jeevan-anand.html" class="block px-3 py-1.5 rounded-xl hover:bg-slate-50 text-slate-700">• जीवन लाभ vs जीवन आनंद</a>
+                <a href="term-vs-endowment.html" class="block px-3 py-1.5 rounded-xl hover:bg-slate-50 text-slate-700">• टर्म प्लान vs बचत प्लान</a>
+                <a href="child-education-plan.html" class="block px-3 py-1.5 rounded-xl hover:bg-slate-50 text-slate-700">• बच्चों की शिक्षा (अमृतबाल)</a>
+                <a href="lic-policy-loan-surrender.html" class="block px-3 py-1.5 rounded-xl hover:bg-slate-50 text-slate-700">• पॉलिसी लोन व सरेंडर नियम</a>
+                <a href="motor-insurance.html" class="block px-3 py-1.5 rounded-xl hover:bg-slate-50 text-slate-700">• मोटर बीमा गाइड</a>
+                <a href="car-zero-dep-guide.html" class="block px-3 py-1.5 rounded-xl hover:bg-slate-50 text-slate-700">• कार जीरो डेप (0-Dep) गाइड</a>
+                <a href="health-insurance.html" class="block px-3 py-1.5 rounded-xl hover:bg-slate-50 text-slate-700">• हेल्थ व कैशलेस गाइड</a>
+                <a href="cattle-shop-insurance.html" class="block px-3 py-1.5 rounded-xl hover:bg-slate-50 text-slate-700">• पशु व दुकान बीमा गाइड</a>
+                <div class="border-t border-slate-100 my-1"></div>
+                <a href="tax-calculator.html" class="block px-3 py-1.5 rounded-xl hover:bg-emerald-50 text-emerald-900 font-bold">💸 टैक्स बचत कैलकुलेटर (80C/D)</a>
+                <a href="claim-checklist.html" class="block px-3 py-1.5 rounded-xl hover:bg-slate-50 text-slate-700 font-bold">📋 क्लेम डॉक्यूमेंट चेकलिस्ट</a>
+                <a href="faq.html" class="block px-3 py-1.5 rounded-xl hover:bg-slate-50 text-slate-700 font-bold">❓ सवाल-जवाब (FAQ)</a>
+                <a href="contact.html" class="block px-3 py-1.5 rounded-xl hover:bg-slate-50 text-slate-700 font-bold">📍 संपर्क करें (Contact)</a>
+              </div>
+            </div>
+          </div>
+        </nav>
+
+        <!-- Right Side Buttons (Claim, Due Check, About, Callback, Login) -->
         <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-          <a href="https://kdsinsurance.in/claim" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-xl text-[10.5px] sm:text-xs transition flex items-center gap-1 shadow-xs">
+          <a href="claim.html" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-xl text-[10.5px] sm:text-xs transition flex items-center gap-1 shadow-xs">
             <i class="fa-solid fa-shield-halved text-amber-300"></i>
             <span>Claim</span>
           </a>
@@ -376,7 +423,7 @@
             <span class="sm:hidden">Due</span>
           </a>
 
-          <a href="about.html" class="hidden 2xl:inline-flex bg-white hover:bg-slate-100 text-brand-navy border border-slate-200 font-bold px-2.5 py-2 rounded-xl text-xs transition items-center gap-1 shadow-xs">
+          <a href="about.html" class="hidden xl:inline-flex bg-white hover:bg-slate-100 text-brand-navy border border-slate-200 font-bold px-2.5 py-2 rounded-xl text-xs transition items-center gap-1 shadow-xs">
             <i class="fa-solid fa-user-tie text-brand-gold"></i>
             <span>About</span>
           </a>
@@ -386,7 +433,7 @@
             <span>Callback</span>
           </button>
 
-          <!-- Login / Dashboard Button (Always On Screen) -->
+          <!-- Login / Dashboard Button -->
           <button id="authBtn" onclick="handleAuthButtonClick()" class="bg-brand-gold hover:bg-amber-400 text-brand-dark font-black px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl text-[11px] sm:text-xs transition flex items-center gap-1 shadow-xs shrink-0">
             <i class="fa-solid fa-user-circle"></i>
             <span id="authBtnLabel">Login</span>
@@ -394,35 +441,35 @@
         </div>
       </div>
 
-      <!-- Dedicated 5-Grid Sub Bar for Laptops & Mobiles (Screen Fit Guarantee) -->
-      <div class="xl:hidden pb-2 pt-0.5">
-        <div class="grid grid-cols-5 gap-1 bg-slate-100 p-1 rounded-2xl border border-slate-200">
-          <button id="mobileNavLic" onclick="switchMainTab('lic')" class="py-1.5 rounded-xl text-[10px] font-black transition flex flex-col items-center justify-center gap-0.5 bg-brand-navy text-white">
-            <i class="fa-solid fa-shield-halved text-brand-gold text-[11px]"></i>
+      <!-- ROW 2: 5 Services Tab Bar (Neeche sabhi screens ke liye: LIC, CSC Life, Motor, Health, Misc.) -->
+      <div class="pb-2 pt-1 border-t border-slate-100">
+        <div class="grid grid-cols-5 gap-1 sm:gap-2 bg-slate-100 p-1 rounded-2xl border border-slate-200 max-w-3xl mx-auto">
+          <button id="navTabLic" onclick="switchMainTab('lic')" class="py-1.5 px-2 rounded-xl text-[10px] sm:text-xs font-black transition flex items-center justify-center gap-1.5 bg-brand-navy text-white shadow-xs">
+            <i class="fa-solid fa-shield-halved text-brand-gold"></i>
             <span>LIC</span>
           </button>
-          <button id="mobileNavCsc" onclick="switchMainTab('csc')" class="py-1.5 rounded-xl text-[10px] font-bold text-slate-700 transition flex flex-col items-center justify-center gap-0.5">
-            <i class="fa-solid fa-building-columns text-amber-600 text-[11px]"></i>
-            <span>CSC</span>
+          <button id="navTabCsc" onclick="switchMainTab('csc')" class="py-1.5 px-2 rounded-xl text-[10px] sm:text-xs font-bold text-slate-700 hover:text-amber-700 transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-building-columns text-amber-600"></i>
+            <span>CSC Life</span>
           </button>
-          <button id="mobileNavMotor" onclick="switchMainTab('motor')" class="py-1.5 rounded-xl text-[10px] font-bold text-slate-700 transition flex flex-col items-center justify-center gap-0.5">
-            <i class="fa-solid fa-car-burst text-emerald-600 text-[11px]"></i>
+          <button id="navTabMotor" onclick="switchMainTab('motor')" class="py-1.5 px-2 rounded-xl text-[10px] sm:text-xs font-bold text-slate-700 hover:text-emerald-700 transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-car-burst text-emerald-600"></i>
             <span>Motor</span>
           </button>
-          <button id="mobileNavHealth" onclick="switchMainTab('health')" class="py-1.5 rounded-xl text-[10px] font-bold text-slate-700 transition flex flex-col items-center justify-center gap-0.5">
-            <i class="fa-solid fa-heart-pulse text-rose-600 text-[11px]"></i>
+          <button id="navTabHealth" onclick="switchMainTab('health')" class="py-1.5 px-2 rounded-xl text-[10px] sm:text-xs font-bold text-slate-700 hover:text-rose-700 transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-heart-pulse text-rose-600"></i>
             <span>Health</span>
           </button>
-          <button id="mobileNavMisc" onclick="switchMainTab('misc')" class="py-1.5 rounded-xl text-[10px] font-bold text-slate-700 transition flex flex-col items-center justify-center gap-0.5">
-            <i class="fa-solid fa-cow text-amber-700 text-[11px]"></i>
-            <span>Misc.</span>
+          <button id="navTabMisc" onclick="switchMainTab('misc')" class="py-1.5 px-2 rounded-xl text-[10px] sm:text-xs font-bold text-slate-700 hover:text-amber-900 transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-cow text-amber-700"></i>
+            <span class="hidden sm:inline">Misc. (पशु/दुकान)</span>
+            <span class="sm:hidden">Misc.</span>
           </button>
         </div>
       </div>
 
     </div>
   </header>
-
   <!-- LIFE INSURANCE WRAPPER -->
   <div id="lifeInsuranceWrapper" class="block space-y-12">
     <section class="relative bg-gradient-to-br from-brand-dark via-brand-navy to-brand-lightBlue text-white py-12 px-4 sm:px-6 lg:px-8 overflow-hidden">
