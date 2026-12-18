@@ -105,6 +105,7 @@
   <!-- Firebase App & Authentication SDKs -->
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
   
   <!-- Google Fonts & Font Awesome Icons -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1552,6 +1553,7 @@
       firebase.initializeApp(firebaseConfig);
     }
     const db = firebase.firestore();
+	const auth = firebase.auth();
 
     let currentPdfLang = 'hi';
     let activeQuotationData = null;
