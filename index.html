@@ -1340,8 +1340,42 @@
       <!-- Official Google Button Render Container -->
       <div id="googleSignInButtonDiv" class="flex justify-center pt-2"></div>
 
-      <button type="button" onclick="closeAuthModal()" class="text-xs text-slate-400 hover:text-slate-600 block mx-auto pt-2">
-        Band karein / Close
+<!-- Official Google Button Render Container -->
+      <div id="googleSignInButtonDiv" class="flex justify-center pt-2"></div>
+
+      <!-- (C) YAHAN RAKHEIN: Google + Email/Password + Mobile OTP Tabs -->
+      <div id="recaptcha-container" class="flex justify-center mt-2"></div>
+
+      <div class="mt-4 pt-4 border-t border-slate-100 text-left space-y-3 text-xs">
+        <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl font-bold text-[11px]">
+          <button type="button" id="idxTabGoogle" onclick="switchIndexAuthTab('google')" class="py-1.5 rounded-lg bg-brand-navy text-white">Google</button>
+          <button type="button" id="idxTabEmail" onclick="switchIndexAuthTab('email')" class="py-1.5 rounded-lg text-slate-700">Email</button>
+          <button type="button" id="idxTabPhone" onclick="switchIndexAuthTab('phone')" class="py-1.5 rounded-lg text-slate-700">Mobile OTP</button>
+        </div>
+
+        <!-- Email / Password Signup & Login -->
+        <div id="idxEmailAuthBox" class="hidden space-y-2">
+          <input type="text" id="idxAuthName" placeholder="आपका पूरा नाम (Signup के लिए)" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
+          <input type="email" id="idxAuthEmail" placeholder="Email *" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
+          <input type="password" id="idxAuthPass" placeholder="Password (कम से कम 6 अक्षर) *" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="idxEmailLogin()" class="bg-brand-navy hover:bg-brand-lightBlue text-white font-black py-2.5 rounded-xl">Login</button>
+            <button type="button" onclick="idxEmailSignup()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 rounded-xl">Signup</button>
+          </div>
+        </div>
+
+        <!-- Firebase Phone Auth (SMS OTP) -->
+        <div id="idxPhoneAuthBox" class="hidden space-y-2">
+          <input type="text" id="idxPhoneName" placeholder="आपका पूरा नाम *" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
+          <div class="flex gap-2">
+            <input type="tel" id="idxPhoneNum" maxlength="10" placeholder="10-digit Mobile *" class="flex-1 border border-slate-300 rounded-xl p-2.5 font-bold" />
+            <button type="button" onclick="idxSendPhoneOtp()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black px-3 rounded-xl shrink-0">OTP भेजें</button>
+          </div>
+          <div class="flex gap-2">
+            <input type="text" id="idxPhoneOtp" maxlength="6" placeholder="6-digit OTP" class="flex-1 border border-slate-300 rounded-xl p-2.5 font-mono font-black" />
+            <button type="button" onclick="idxVerifyPhoneOtp()" class="bg-brand-navy hover:bg-brand-lightBlue text-white font-black px-4 rounded-xl shrink-0">Verify</button>
+          </div>
+        </div>
       </button>
     </div>
   </div>
@@ -4244,7 +4278,117 @@ function handleGoogleCredentialResponse(response) {
     function closeAuthModal() {
       document.getElementById('authModal').classList.add('hidden');
     }
+function closeAuthModal() {
+      document.getElementById('authModal').classList.add('hidden');
+    }
 
+    // <-- YAHAN LINE 4281 PAR PASTE KAREIN -->
+    let idxOtpConfirmation = null;
+    let idxRecaptchaVerifier = null;
+
+    function switchIndexAuthTab(mode) {
+      const gDiv = document.getElementById('googleSignInButtonDiv');
+      const eBox = document.getElementById('idxEmailAuthBox');
+      const pBox = document.getElementById('idxPhoneAuthBox');
+      const tG = document.getElementById('idxTabGoogle');
+      const tE = document.getElementById('idxTabEmail');
+      const tP = document.getElementById('idxTabPhone');
+
+      if (gDiv) gDiv.classList.toggle('hidden', mode !== 'google');
+      if (eBox) eBox.classList.toggle('hidden', mode !== 'email');
+      if (pBox) pBox.classList.toggle('hidden', mode !== 'phone');
+
+      const idle = 'py-1.5 rounded-lg text-slate-700';
+      if (tG) tG.className = mode === 'google' ? 'py-1.5 rounded-lg bg-brand-navy text-white' : idle;
+      if (tE) tE.className = mode === 'email' ? 'py-1.5 rounded-lg bg-brand-navy text-white' : idle;
+      if (tP) tP.className = mode === 'phone' ? 'py-1.5 rounded-lg bg-emerald-600 text-white' : idle;
+    }
+
+    async function finalizeFirebaseUserSession(userObj, isPhoneLogin) {
+      currentLoggedInUser = userObj;
+      sessionStorage.setItem('kds_logged_user', JSON.stringify(userObj));
+      localStorage.setItem('kds_logged_user', JSON.stringify(userObj));
+      closeAuthModal();
+      updateAuthNavUI();
+
+      const emailClean = String(userObj.email || '').trim().toLowerCase();
+      if (emailClean && !emailClean.endsWith('@phone.kdsinsurance.local')) {
+        const doc = await db.collection('users').doc(emailClean).get().catch(() => null);
+        if (doc && doc.exists && doc.data().mobile) {
+          userObj.mobile = doc.data().mobile;
+          userObj.altMobile = doc.data().altMobile || '';
+          userObj.name = doc.data().name || userObj.name;
+          sessionStorage.setItem('kds_logged_user', JSON.stringify(userObj));
+          localStorage.setItem('kds_logged_user', JSON.stringify(userObj));
+        }
+        fetchUserQuotationsFromSheet(emailClean);
+      } else if (isPhoneLogin && userObj.mobile && typeof fetchUserQuotationsByMobile === 'function') {
+        fetchUserQuotationsByMobile(userObj.mobile);
+      }
+    }
+
+    function idxEmailSignup() {
+      const name = (document.getElementById('idxAuthName')?.value || '').trim() || 'Client';
+      const email = (document.getElementById('idxAuthEmail')?.value || '').trim().toLowerCase();
+      const pass = (document.getElementById('idxAuthPass')?.value || '').trim();
+      if (!email || pass.length < 6) { showToast('सही Email और कम से कम 6 अक्षर का Password डालें।'); return; }
+
+      auth.createUserWithEmailAndPassword(email, pass)
+        .then(async (cred) => {
+          await db.collection('users').doc(email).set({ email, name, mobile: '', altMobile: '' }, { merge: true }).catch(() => {});
+          await finalizeFirebaseUserSession({ name, email, photo: '', id: cred.user.uid, mobile: '', altMobile: '' }, false);
+          showToast('Signup सफल!');
+        })
+        .catch(err => showToast(err.message || 'Signup failed'));
+    }
+
+    function idxEmailLogin() {
+      const email = (document.getElementById('idxAuthEmail')?.value || '').trim().toLowerCase();
+      const pass = (document.getElementById('idxAuthPass')?.value || '').trim();
+      if (!email || !pass) { showToast('Email और Password डालें।'); return; }
+
+      auth.signInWithEmailAndPassword(email, pass)
+        .then(async (cred) => {
+          await finalizeFirebaseUserSession({ name: cred.user.displayName || email.split('@')[0], email, photo: '', id: cred.user.uid, mobile: '', altMobile: '' }, false);
+          showToast('Login सफल!');
+        })
+        .catch(err => showToast(err.message || 'Login failed'));
+    }
+
+    function idxSendPhoneOtp() {
+      const phone = (document.getElementById('idxPhoneNum')?.value || '').trim().replace(/\D/g, '');
+      if (phone.length !== 10) { showToast('10 अंकों का Mobile नंबर डालें।'); return; }
+
+      if (!idxRecaptchaVerifier) {
+        idxRecaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container', { size: 'invisible' });
+      }
+      auth.signInWithPhoneNumber('+91' + phone, idxRecaptchaVerifier)
+        .then(conf => { idxOtpConfirmation = conf; showToast('OTP भेज दिया गया है।'); })
+        .catch(err => showToast(err.message || 'OTP भेजने में समस्या आई।'));
+    }
+
+    function idxVerifyPhoneOtp() {
+      const code = (document.getElementById('idxPhoneOtp')?.value || '').trim();
+      const name = (document.getElementById('idxPhoneName')?.value || '').trim() || 'Client';
+      const phone = (document.getElementById('idxPhoneNum')?.value || '').trim().replace(/\D/g, '');
+      if (!idxOtpConfirmation || !code) { showToast('OTP दर्ज करें।'); return; }
+
+      idxOtpConfirmation.confirm(code)
+        .then(async (cred) => {
+          await finalizeFirebaseUserSession({
+            name,
+            email: cred.user.email || `phone_${phone}@phone.kdsinsurance.local`,
+            photo: '',
+            id: cred.user.uid,
+            mobile: phone,
+            altMobile: ''
+          }, true);
+          showToast('Mobile OTP से Login सफल!');
+        })
+        .catch(() => showToast('गलत OTP!'));
+    }
+
+    async function fetchUserQuotationsFromSheet(userEmail) {
 async function fetchUserQuotationsFromSheet(userEmail) {
       if (!userEmail) return;
 
@@ -4662,6 +4806,7 @@ function printFinalSavedQuotation() {
     function handleLogout() {
   sessionStorage.removeItem('kds_logged_user');
   localStorage.removeItem('kds_logged_user');
+  if (typeof auth !== 'undefined') auth.signOut().catch(() => {});
   window.serverFetchedQuotations = null;
   currentLoggedInUser = null;
   updateAuthNavUI();
