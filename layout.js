@@ -463,6 +463,17 @@ function updateSharedAuthUI() {
 function sharedHandleLogout() {
   sessionStorage.removeItem('kds_logged_user');
   localStorage.removeItem('kds_logged_user');
+  function sharedHandleLogout() {
+  sessionStorage.removeItem('kds_logged_user');
+  localStorage.removeItem('kds_logged_user');
+  if (typeof firebase !== 'undefined' && firebase.auth) {
+    firebase.auth().signOut().catch(() => {});
+  }
+  if (typeof handleLogout === "function") {
+    try { handleLogout(); } catch (e) {}
+  }
+  window.location.href = "index.html";
+}
   if (typeof handleLogout === "function") {
     try { handleLogout(); } catch (e) {}
   }
