@@ -1,7 +1,6 @@
 // layout.js - KDS Insurance Services Master Header, Callback Modal, Floating Button & Footer
 document.addEventListener("DOMContentLoaded", function () {
   const headerHTML = `
-  <!-- Top Advisor Bar (Matching index.html) -->
   <div class="bg-brand-dark text-white text-xs py-2 px-3 sm:px-4 border-b border-brand-lightBlue no-print">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
       <div class="flex items-center gap-2">
@@ -22,7 +21,6 @@ document.addEventListener("DOMContentLoaded", function () {
     </div>
   </div>
 
-  <!-- Main Navbar with Multi-Level Plans Dropdown & All index.html Action Buttons -->
   <header class="bg-white/95 backdrop-blur-md shadow-sm border-b border-slate-200 sticky top-0 z-40 no-print">
     <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 flex flex-wrap justify-between items-center gap-2">
       <!-- Logo -->
@@ -34,42 +32,75 @@ document.addEventListener("DOMContentLoaded", function () {
         </div>
       </a>
 
-      <!-- Center Navigation: Home + Plans Dropdown + Guides -->
+      <!-- Center Navigation: Plans (Products) + Guides Dropdowns -->
       <nav class="flex flex-wrap items-center gap-1.5 text-xs font-bold">
         <a href="index.html" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-brand-navy transition">Home</a>
 
-        <!-- MULTI-LEVEL PLANS DROPDOWN -->
+        <!-- PLANS / PRODUCTS MULTI-LEVEL DROPDOWN -->
         <div class="relative group">
-          <button type="button" class="px-3 py-1.5 rounded-xl bg-brand-navy text-white font-black flex items-center gap-1.5 shadow-xs hover:bg-brand-lightBlue transition">
-            <i class="fa-solid fa-layer-group text-brand-gold"></i> <span>Plans</span> <i class="fa-solid fa-chevron-down text-[10px]"></i>
-          </button>
+          <a href="plans.html" class="px-3 py-1.5 rounded-xl bg-brand-navy text-white font-black flex items-center gap-1.5 shadow-xs hover:bg-brand-lightBlue transition">
+            <i class="fa-solid fa-layer-group text-brand-gold"></i> <span>Plans / Products</span> <i class="fa-solid fa-chevron-down text-[10px]"></i>
+          </a>
           <div class="absolute left-0 top-full pt-2 w-64 hidden group-hover:block z-50">
             <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 p-2 space-y-1 text-left">
-              <a href="index.html?tab=lic" class="block px-3 py-2 rounded-xl hover:bg-blue-50 text-brand-navy font-black">🛡️ LIC जीवन बीमा प्लान्स</a>
-              <a href="index.html?tab=csc" class="block px-3 py-1.5 pl-6 rounded-xl hover:bg-amber-50 text-amber-900 font-bold">• CSC / SBI / IndiaFirst Life</a>
-              <a href="lic-jeevan-labh-vs-jeevan-anand.html" class="block px-3 py-1.5 pl-6 rounded-xl hover:bg-slate-50 text-slate-600">• जीवन लाभ vs जीवन आनंद</a>
-              <a href="term-vs-endowment.html" class="block px-3 py-1.5 pl-6 rounded-xl hover:bg-slate-50 text-slate-600">• टर्म प्लान vs बचत प्लान</a>
-              <a href="child-education-plan.html" class="block px-3 py-1.5 pl-6 rounded-xl hover:bg-slate-50 text-slate-600">• बच्चों की शिक्षा (अमृतबाल)</a>
-              <a href="lic-policy-loan-surrender.html" class="block px-3 py-1.5 pl-6 rounded-xl hover:bg-slate-50 text-slate-600">• पॉलिसी लोन व सरेंडर नियम</a>
-              <div class="border-t border-slate-100 my-1"></div>
-              <a href="index.html?tab=motor" class="block px-3 py-2 rounded-xl hover:bg-emerald-50 text-emerald-900 font-black">🚗 मोटर (वाहन) बीमा</a>
-              <a href="motor-insurance.html" class="block px-3 py-1.5 pl-6 rounded-xl hover:bg-slate-50 text-slate-600">• मोटर बीमा गाइड</a>
-              <a href="car-zero-dep-guide.html" class="block px-3 py-1.5 pl-6 rounded-xl hover:bg-slate-50 text-slate-600">• कार जीरो डेप (0-Dep) गाइड</a>
-              <div class="border-t border-slate-100 my-1"></div>
-              <a href="index.html?tab=health" class="block px-3 py-2 rounded-xl hover:bg-rose-50 text-rose-900 font-black">❤️ स्वास्थ्य (Health) बीमा</a>
-              <a href="health-insurance.html" class="block px-3 py-1.5 pl-6 rounded-xl hover:bg-slate-50 text-slate-600">• हेल्थ व कैशलेस गाइड</a>
-              <div class="border-t border-slate-100 my-1"></div>
-              <a href="index.html?tab=misc" class="block px-3 py-2 rounded-xl hover:bg-amber-50 text-amber-900 font-black">🐄 पशु व दुकान बीमा (Misc.)</a>
-              <a href="cattle-shop-insurance.html" class="block px-3 py-1.5 pl-6 rounded-xl hover:bg-slate-50 text-slate-600">• पशु व दुकान बीमा गाइड</a>
+              <a href="plans.html" class="block px-3 py-2 rounded-xl bg-slate-50 hover:bg-blue-50 text-brand-navy font-black">🌟 सभी उत्पाद / All Products</a>
+              
+              <!-- LIFE SUB-MENU -->
+              <div class="relative group/life">
+                <a href="plans-life.html" class="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-blue-50 text-brand-navy font-black">
+                  <span>🛡️ Life Insurance (जीवन बीमा)</span>
+                  <i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>
+                </a>
+                <div class="absolute left-full top-0 pl-1.5 w-64 hidden group-hover/life:block">
+                  <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 p-2 space-y-1">
+                    <a href="plans-lic.html" class="block px-3 py-1.5 rounded-xl bg-blue-50 text-brand-navy font-black">🌟 LIC - सभी / All Plans</a>
+                    <a href="plans-lic-endowment.html" class="block px-3 py-1.5 rounded-xl hover:bg-slate-50 text-slate-700">💰 बचत व एंडोमेंट / Endowment</a>
+                    <a href="plans-lic-money-back.html" class="block px-3 py-1.5 rounded-xl hover:bg-slate-50 text-slate-700">🔄 मनी बैक / Money Back</a>
+                    <a href="plans-lic-whole-life.html" class="block px-3 py-1.5 rounded-xl hover:bg-slate-50 text-slate-700">♾️ आजीवन आय / Whole Life</a>
+                    <a href="plans-lic-term.html" class="block px-3 py-1.5 rounded-xl hover:bg-slate-50 text-slate-700">🛡️ टर्म प्लान / Pure Term</a>
+                    <a href="plans-lic-pension.html" class="block px-3 py-1.5 rounded-xl hover:bg-slate-50 text-slate-700">👴 पेंशन प्लान / Pension</a>
+                    <a href="plans-lic-ulip.html" class="block px-3 py-1.5 rounded-xl hover:bg-slate-50 text-slate-700">📈 शेयर मार्केट / ULIP</a>
+                    <a href="plans-lic-health.html" class="block px-3 py-1.5 rounded-xl hover:bg-slate-50 text-slate-700">🎗️ कैंसर व हेल्थ / Health</a>
+                    <div class="border-t border-slate-100 my-1"></div>
+                    <a href="plans-csc.html" class="block px-3 py-1.5 rounded-xl bg-amber-50 text-amber-900 font-black">🏛️ CSC / Other Life Plans</a>
+                  </div>
+                </div>
+              </div>
+
+              <a href="plans-motor.html" class="block px-3 py-2 rounded-xl hover:bg-emerald-50 text-emerald-900 font-black">🚗 Motor Insurance (वाहन)</a>
+              <a href="plans-health.html" class="block px-3 py-2 rounded-xl hover:bg-rose-50 text-rose-900 font-black">❤️ Health Insurance (स्वास्थ्य)</a>
+              <a href="plans-misc.html" class="block px-3 py-2 rounded-xl hover:bg-amber-50 text-amber-900 font-black">🐄 Misc. (पशु / दुकान / किसान)</a>
             </div>
           </div>
         </div>
 
-        <a href="guides.html" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-brand-navy transition">Guides</a>
-        <a href="tax-calculator.html" class="hidden sm:inline-block px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-brand-navy transition">Tax Calc</a>
+        <!-- GUIDES DROPDOWN -->
+        <div class="relative group">
+          <a href="guides.html" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-brand-navy font-bold flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-book-open text-brand-lightBlue"></i> <span>Guides (गाइड)</span> <i class="fa-solid fa-chevron-down text-[10px]"></i>
+          </a>
+          <div class="absolute left-0 top-full pt-2 w-64 hidden group-hover:block z-50">
+            <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 p-2 space-y-1 text-left">
+              <a href="guides.html" class="block px-3 py-2 rounded-xl bg-blue-50 text-brand-navy font-black">📚 सभी बीमा गाइड (Main Hub)</a>
+              <a href="lic-jeevan-labh-vs-jeevan-anand.html" class="block px-3 py-1.5 rounded-xl hover:bg-slate-50 text-slate-700">• जीवन लाभ vs जीवन आनंद</a>
+              <a href="term-vs-endowment.html" class="block px-3 py-1.5 rounded-xl hover:bg-slate-50 text-slate-700">• टर्म प्लान vs बचत प्लान</a>
+              <a href="child-education-plan.html" class="block px-3 py-1.5 rounded-xl hover:bg-slate-50 text-slate-700">• बच्चों की शिक्षा (अमृतबाल)</a>
+              <a href="lic-policy-loan-surrender.html" class="block px-3 py-1.5 rounded-xl hover:bg-slate-50 text-slate-700">• पॉलिसी लोन व सरेंडर नियम</a>
+              <a href="motor-insurance.html" class="block px-3 py-1.5 rounded-xl hover:bg-slate-50 text-slate-700">• मोटर बीमा गाइड</a>
+              <a href="car-zero-dep-guide.html" class="block px-3 py-1.5 rounded-xl hover:bg-slate-50 text-slate-700">• कार जीरो डेप (0-Dep) गाइड</a>
+              <a href="health-insurance.html" class="block px-3 py-1.5 rounded-xl hover:bg-slate-50 text-slate-700">• हेल्थ व कैशलेस गाइड</a>
+              <a href="cattle-shop-insurance.html" class="block px-3 py-1.5 rounded-xl hover:bg-slate-50 text-slate-700">• पशु व दुकान बीमा गाइड</a>
+              <div class="border-t border-slate-100 my-1"></div>
+              <a href="tax-calculator.html" class="block px-3 py-1.5 rounded-xl hover:bg-emerald-50 text-emerald-900 font-bold">💸 टैक्स बचत कैलकुलेटर (80C/D)</a>
+              <a href="claim-checklist.html" class="block px-3 py-1.5 rounded-xl hover:bg-slate-50 text-slate-700 font-bold">📋 क्लेम डॉक्यूमेंट चेकलिस्ट</a>
+              <a href="faq.html" class="block px-3 py-1.5 rounded-xl hover:bg-slate-50 text-slate-700 font-bold">❓ सवाल-जवाब (FAQ)</a>
+              <a href="contact.html" class="block px-3 py-1.5 rounded-xl hover:bg-slate-50 text-slate-700 font-bold">📍 संपर्क करें (Contact)</a>
+            </div>
+          </div>
+        </div>
       </nav>
 
-      <!-- Right Action Buttons (Exact match with index.html) -->
+      <!-- Right Action Buttons: Claim, Due Check, About, Callback, Login -->
       <div class="flex items-center gap-1.5 shrink-0 text-xs font-black">
         <a href="claim.html" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-xl transition flex items-center gap-1 shadow-xs">
           <i class="fa-solid fa-shield-halved text-amber-300"></i> <span>Claim</span>
@@ -84,14 +115,13 @@ document.addEventListener("DOMContentLoaded", function () {
           <i class="fa-solid fa-headset text-brand-gold"></i> <span>Callback</span>
         </button>
         <a href="index.html" class="bg-brand-gold hover:bg-amber-400 text-brand-dark px-2.5 py-1.5 rounded-xl transition flex items-center gap-1 shadow-xs">
-          <i class="fa-solid fa-user-circle"></i> <span>Portal</span>
+          <i class="fa-solid fa-user-circle"></i> <span>Login</span>
         </a>
       </div>
     </div>
   </header>`;
 
   const footerHTML = `
-  <!-- Regulatory Compliant Footer (All index.html & New Guide Links) -->
   <footer class="bg-brand-dark text-slate-400 text-xs border-t border-brand-lightBlue/40 py-8 px-4 sm:px-6 lg:px-8 mt-12 no-print">
     <div class="max-w-7xl mx-auto space-y-4">
       <div class="flex flex-col md:flex-row justify-between items-center gap-4 text-center md:text-left">
@@ -102,20 +132,19 @@ document.addEventListener("DOMContentLoaded", function () {
         </div>
 
         <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-5 text-xs text-slate-300 font-bold">
-          <a href="index.html?tab=lic" class="hover:text-brand-gold transition">Life (LIC)</a>
-          <a href="index.html?tab=csc" class="hover:text-brand-gold transition">Life (CSC)</a>
-          <a href="motor-insurance.html" class="hover:text-brand-gold transition">Motor</a>
-          <a href="health-insurance.html" class="hover:text-brand-gold transition">Health</a>
-          <a href="cattle-shop-insurance.html" class="hover:text-brand-gold transition">पशु/दुकान</a>
+          <a href="plans-lic.html" class="hover:text-brand-gold transition">LIC Plans</a>
+          <a href="plans-csc.html" class="hover:text-brand-gold transition">CSC Life</a>
+          <a href="plans-motor.html" class="hover:text-brand-gold transition">Motor</a>
+          <a href="plans-health.html" class="hover:text-brand-gold transition">Health</a>
+          <a href="plans-misc.html" class="hover:text-brand-gold transition">पशु/दुकान</a>
           <a href="premium-calculator.html" class="text-brand-gold hover:underline">Return Calc</a>
-          <a href="premium-check.html" class="text-cyan-400 hover:text-brand-gold">Premium Check</a>
+          <a href="premium-check.html" class="text-cyan-400 hover:text-brand-gold">Due Check</a>
           <a href="claim.html" class="text-emerald-400 hover:text-emerald-300 font-black">Claim Portal</a>
         </div>
       </div>
 
-      <!-- Guides, Tools & Legal Links -->
       <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 text-[11px] text-slate-400 border-t border-b border-slate-800/80 py-2.5">
-        <a href="guides.html" class="hover:text-white transition">बीमा गाइड (Blog)</a>
+        <a href="guides.html" class="hover:text-white transition">बीमा गाइड (Guides)</a>
         <span>•</span>
         <a href="tax-calculator.html" class="hover:text-white transition">टैक्स कैलकुलेटर</a>
         <span>•</span>
@@ -147,7 +176,7 @@ document.addEventListener("DOMContentLoaded", function () {
     </div>
   </footer>
 
-  <!-- Shared Callback Modal (Connected to your exact Google Sheet Script) -->
+  <!-- Shared Callback Modal -->
   <div id="sharedLeadModal" class="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm hidden flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 p-6">
       <div class="flex justify-between items-center pb-3 border-b border-slate-100">
@@ -219,4 +248,49 @@ function submitSharedLead(e) {
   }).finally(() => {
     btn.disabled = false; btn.innerText = "अनुरोध भेजें / Send Request";
   });
+}
+
+// Helper: Live Extractor from index.html so plans always stay in sync!
+function extractBalancedBlock(source, markerRegex, openChar, closeChar) {
+  const match = markerRegex.exec(source);
+  if (!match) return null;
+  const startIdx = source.indexOf(openChar, match.index);
+  if (startIdx === -1) return null;
+  let depth = 0, inString = false, quoteChar = '', escaped = false;
+  for (let i = startIdx; i < source.length; i++) {
+    const ch = source[i];
+    if (escaped) { escaped = false; continue; }
+    if (ch === '\\') { escaped = true; continue; }
+    if (inString) { if (ch === quoteChar) inString = false; continue; }
+    if (ch === '"' || ch === "'" || ch === '`') { inString = true; quoteChar = ch; continue; }
+    if (ch === openChar) depth++;
+    else if (ch === closeChar) {
+      depth--;
+      if (depth === 0) return source.slice(startIdx, i + 1);
+    }
+  }
+  return null;
+}
+
+async function fetchIndexPlansData() {
+  const urls = ['./index.html?v=' + Date.now(), '/?v=' + Date.now(), '/index.html?v=' + Date.now()];
+  for (const url of urls) {
+    try {
+      const res = await fetch(url, { cache: 'no-store' });
+      if (res.ok) {
+        const txt = await res.text();
+        if (txt.includes('officialLifeSchemes')) {
+          const lifeStr = extractBalancedBlock(txt, /const\s+officialLifeSchemes\s*=/, '[', ']');
+          const motorStr = extractBalancedBlock(txt, /const\s+generalInsurers\s*=/, '[', ']');
+          const healthStr = extractBalancedBlock(txt, /const\s+healthInsurers\s*=/, '[', ']');
+          return {
+            life: lifeStr ? (new Function('return ' + lifeStr))() : [],
+            motor: motorStr ? (new Function('return ' + motorStr))() : [],
+            health: healthStr ? (new Function('return ' + healthStr))() : []
+          };
+        }
+      }
+    } catch (e) {}
+  }
+  return { life: [], motor: [], health: [] };
 }

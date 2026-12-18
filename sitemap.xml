@@ -1,60 +1,38 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-
-  <!-- Home Page -->
-  <url>
-    <loc>https://www.kdsinsurance.in/</loc>
-    <lastmod>2026-10-13</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>1.0</priority>
-  </url>
-
-  <!-- LIC Premium Check Tool -->
-  <url>
-    <loc>https://www.kdsinsurance.in/premium-check.html</loc>
-    <lastmod>2026-10-13</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-
-  <!-- Claim Support (Life, Motor & Health) -->
-  <url>
-    <loc>https://www.kdsinsurance.in/claim.html</loc>
-    <lastmod>2026-10-13</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-
-  <!-- About Us (Services, Office & Contact) -->
-  <url>
-    <loc>https://www.kdsinsurance.in/about.html</loc>
-    <lastmod>2026-10-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-
-  <!-- Privacy Policy -->
-  <url>
-    <loc>https://www.kdsinsurance.in/privacy.html</loc>
-    <lastmod>2026-10-13</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.5</priority>
-  </url>
-
-  <!-- Terms & Conditions -->
-  <url>
-    <loc>https://www.kdsinsurance.in/terms.html</loc>
-    <lastmod>2026-10-13</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.5</priority>
-  </url>
-
-  <!-- Legal & Regulatory Disclaimer -->
-  <url>
-    <loc>https://www.kdsinsurance.in/disclaimer.html</loc>
-    <lastmod>2026-10-13</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.5</priority>
-  </url>
-
+  <url><loc>https://www.kdsinsurance.in/</loc><priority>1.0</priority></url>
+  <url><loc>https://www.kdsinsurance.in/plans.html</loc><priority>0.8</priority></url>
+  <url><loc>https://www.kdsinsurance.in/plans-life.html</loc><priority>0.8</priority></url>
+  <url><loc>https://www.kdsinsurance.in/plans-lic.html</loc><priority>0.8</priority></url>
+  <url><loc>https://www.kdsinsurance.in/plans-lic-endowment.html</loc><priority>0.8</priority></url>
+  <url><loc>https://www.kdsinsurance.in/plans-lic-money-back.html</loc><priority>0.8</priority></url>
+  <url><loc>https://www.kdsinsurance.in/plans-lic-whole-life.html</loc><priority>0.8</priority></url>
+  <url><loc>https://www.kdsinsurance.in/plans-lic-term.html</loc><priority>0.8</priority></url>
+  <url><loc>https://www.kdsinsurance.in/plans-lic-pension.html</loc><priority>0.8</priority></url>
+  <url><loc>https://www.kdsinsurance.in/plans-lic-ulip.html</loc><priority>0.8</priority></url>
+  <url><loc>https://www.kdsinsurance.in/plans-lic-health.html</loc><priority>0.8</priority></url>
+  <url><loc>https://www.kdsinsurance.in/plans-csc.html</loc><priority>0.8</priority></url>
+  <url><loc>https://www.kdsinsurance.in/plans-motor.html</loc><priority>0.8</priority></url>
+  <url><loc>https://www.kdsinsurance.in/plans-health.html</loc><priority>0.8</priority></url>
+  <url><loc>https://www.kdsinsurance.in/plans-misc.html</loc><priority>0.8</priority></url>
+  <url><loc>https://www.kdsinsurance.in/premium-calculator.html</loc><priority>0.8</priority></url>
+  <url><loc>https://www.kdsinsurance.in/guides.html</loc><priority>0.8</priority></url>
+  <url><loc>https://www.kdsinsurance.in/motor-insurance.html</loc><priority>0.8</priority></url>
+  <url><loc>https://www.kdsinsurance.in/health-insurance.html</loc><priority>0.8</priority></url>
+  <url><loc>https://www.kdsinsurance.in/cattle-shop-insurance.html</loc><priority>0.8</priority></url>
+  <url><loc>https://www.kdsinsurance.in/lic-jeevan-labh-vs-jeevan-anand.html</loc><priority>0.8</priority></url>
+  <url><loc>https://www.kdsinsurance.in/term-vs-endowment.html</loc><priority>0.8</priority></url>
+  <url><loc>https://www.kdsinsurance.in/child-education-plan.html</loc><priority>0.8</priority></url>
+  <url><loc>https://www.kdsinsurance.in/lic-policy-loan-surrender.html</loc><priority>0.8</priority></url>
+  <url><loc>https://www.kdsinsurance.in/car-zero-dep-guide.html</loc><priority>0.8</priority></url>
+  <url><loc>https://www.kdsinsurance.in/tax-calculator.html</loc><priority>0.8</priority></url>
+  <url><loc>https://www.kdsinsurance.in/claim-checklist.html</loc><priority>0.8</priority></url>
+  <url><loc>https://www.kdsinsurance.in/faq.html</loc><priority>0.8</priority></url>
+  <url><loc>https://www.kdsinsurance.in/contact.html</loc><priority>0.8</priority></url>
+  <url><loc>https://www.kdsinsurance.in/premium-check.html</loc><priority>0.8</priority></url>
+  <url><loc>https://www.kdsinsurance.in/claim.html</loc><priority>0.8</priority></url>
+  <url><loc>https://www.kdsinsurance.in/about.html</loc><priority>0.8</priority></url>
+  <url><loc>https://www.kdsinsurance.in/privacy.html</loc><priority>0.8</priority></url>
+  <url><loc>https://www.kdsinsurance.in/terms.html</loc><priority>0.8</priority></url>
+  <url><loc>https://www.kdsinsurance.in/disclaimer.html</loc><priority>0.8</priority></url>
 </urlset>
