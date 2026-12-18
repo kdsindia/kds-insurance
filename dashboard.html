@@ -665,16 +665,65 @@
       window.location.reload();
     }
 
+    async function verifyAndEnterDashboard() {
+      if (!loggedUser || !loggedUser.email) {
+        initGoogleLoginButton();
+        return;
+      }
+
+      // 1. If mobile already exists locally, show dashboard immediately
+      if (loggedUser.mobile && String(loggedUser.mobile).trim().length >= 10) {
+        showDashboardView();
+        return;
+      }
+
+      // 2. Check Firestore users/{email} (handles case/trim differences too)
+      const emailClean = String(loggedUser.email).trim().toLowerCase();
+      try {
+        let doc = await db.collection("users").doc(loggedUser.email).get();
+        if (!doc.exists && emailClean !== loggedUser.email) {
+          doc = await db.collection("users").doc(emailClean).get();
+        }
+        if (doc.exists && doc.data() && doc.data().mobile) {
+          const u = doc.data();
+          loggedUser.name = u.name || loggedUser.name;
+          loggedUser.mobile = String(u.mobile).trim();
+          loggedUser.altMobile = String(u.altMobile || '').trim();
+          sessionStorage.setItem('kds_logged_user', JSON.stringify(loggedUser));
+          localStorage.setItem('kds_logged_user', JSON.stringify(loggedUser));
+          showDashboardView();
+          return;
+        }
+      } catch (e) {}
+
+      // 3. Fallback: Check Google Sheet profile status
+      try {
+        const r = await fetch(GOOGLE_SHEET_API_URL + "?action=checkUserStatus&email=" + encodeURIComponent(loggedUser.email));
+        const res = await r.json();
+        if (res && res.status === "success" && res.hasProfile && res.user && res.user.mobile) {
+          loggedUser.name = res.user.name || loggedUser.name;
+          loggedUser.mobile = String(res.user.mobile).trim();
+          loggedUser.altMobile = String(res.user.altMobile || '').trim();
+          sessionStorage.setItem('kds_logged_user', JSON.stringify(loggedUser));
+          localStorage.setItem('kds_logged_user', JSON.stringify(loggedUser));
+          db.collection("users").doc(emailClean).set({
+            email: emailClean, name: loggedUser.name, mobile: loggedUser.mobile, altMobile: loggedUser.altMobile
+          }, { merge: true }).catch(() => {});
+          showDashboardView();
+          return;
+        }
+      } catch (e) {}
+
+      // 4. Only if neither local, Firestore, nor Sheet has profile -> show setup
+      showProfileSetupView();
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       try {
         const raw = sessionStorage.getItem('kds_logged_user') || localStorage.getItem('kds_logged_user');
         if (raw) {
           loggedUser = JSON.parse(raw);
-          if (!loggedUser.mobile || loggedUser.mobile.trim() === '') {
-            showProfileSetupView();
-          } else {
-            showDashboardView();
-          }
+          verifyAndEnterDashboard();
           return;
         }
       } catch (e) {}
