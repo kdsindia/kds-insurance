@@ -257,11 +257,26 @@ function extractBalancedBlock(source, markerRegex, openChar, closeChar) {
   const startIdx = source.indexOf(openChar, match.index);
   if (startIdx === -1) return null;
   let depth = 0, inString = false, quoteChar = '', escaped = false;
+  let inLineComment = false, inBlockComment = false;
   for (let i = startIdx; i < source.length; i++) {
     const ch = source[i];
-    if (escaped) { escaped = false; continue; }
-    if (ch === '\\') { escaped = true; continue; }
-    if (inString) { if (ch === quoteChar) inString = false; continue; }
+    const next = source[i + 1];
+    if (inLineComment) {
+      if (ch === '\n' || ch === '\r') inLineComment = false;
+      continue;
+    }
+    if (inBlockComment) {
+      if (ch === '*' && next === '/') { inBlockComment = false; i++; }
+      continue;
+    }
+    if (inString) {
+      if (escaped) { escaped = false; continue; }
+      if (ch === '\\') { escaped = true; continue; }
+      if (ch === quoteChar) inString = false;
+      continue;
+    }
+    if (ch === '/' && next === '/') { inLineComment = true; i++; continue; }
+    if (ch === '/' && next === '*') { inBlockComment = true; i++; continue; }
     if (ch === '"' || ch === "'" || ch === '`') { inString = true; quoteChar = ch; continue; }
     if (ch === openChar) depth++;
     else if (ch === closeChar) {
