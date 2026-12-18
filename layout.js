@@ -1,7 +1,11 @@
 // layout.js - KDS Insurance Services Advance Unified Header, Mobile Drawer, Callback Modal & 4-Column Corporate Footer
+// Updated: Fixed dashboard.html & download.html links, fixed duplicate click listener leak, clean auth sync
+
 document.addEventListener("DOMContentLoaded", function () {
   const path = window.location.pathname.toLowerCase();
   const isHome = path === "/" || path.endsWith("/index.html") || path.endsWith("index.html");
+  const isDashboard = path.endsWith("/dashboard.html") || path.endsWith("dashboard.html");
+  const isDownload = path.endsWith("/download.html") || path.endsWith("download.html");
 
   const headerHTML = `
   <!-- 1. TOP UTILITY BAR -->
@@ -16,7 +20,7 @@ document.addEventListener("DOMContentLoaded", function () {
           <i class="fa-solid fa-phone text-brand-gold text-[11px]"></i> <span>8440096343</span>
         </a>
         <span class="text-slate-600">|</span>
-        <a href="https://wa.me/918440096343?text=Namaste%20Manoher%20Singh%20ji%2C%20mujhe%20Insurance%20ki%20jaankari%20chahiye" target="_blank" class="hover:text-emerald-300 text-emerald-400 font-bold flex items-center gap-1">
+        <a href="https://wa.me/918440096343?text=Namaste%20Manoher%20Singh%20ji%2C%20mujhe%20Insurance%20ki%20jaankari%20chahiye" target="_blank" rel="noopener" class="hover:text-emerald-300 text-emerald-400 font-bold flex items-center gap-1">
           <i class="fa-brands fa-whatsapp text-sm"></i> <span>WhatsApp</span>
         </a>
         <span class="text-slate-600 hidden md:inline">|</span>
@@ -25,7 +29,7 @@ document.addEventListener("DOMContentLoaded", function () {
     </div>
   </div>
 
-  <!-- 2. ADVANCE STICKY GLASSMORPHISM HEADER -->
+  <!-- 2. ADVANCE STICKY HEADER -->
   <header class="bg-white/95 backdrop-blur-md shadow-sm border-b border-slate-200 sticky top-0 z-40 no-print">
     <div class="max-w-7xl mx-auto px-3 sm:px-4">
       <div class="flex justify-between items-center h-16 gap-2">
@@ -56,7 +60,6 @@ document.addEventListener("DOMContentLoaded", function () {
               <i class="fa-solid fa-chevron-down text-[10px] text-brand-gold group-hover:rotate-180 transition-transform"></i>
             </a>
 
-            <!-- Rich 2-Column Mega Dropdown -->
             <div class="absolute left-1/2 -translate-x-1/2 top-full pt-2.5 w-[560px] hidden group-hover:block z-50">
               <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 p-4 grid grid-cols-12 gap-4 text-left">
                 
@@ -109,7 +112,7 @@ document.addEventListener("DOMContentLoaded", function () {
               <i class="fa-solid fa-chevron-down text-[10px] text-slate-500 group-hover:rotate-180 transition-transform"></i>
             </a>
 
-            <div class="absolute left-1/2 -translate-x-1/2 top-full pt-2.5 w-[520px] hidden group-hover:block z-50">
+            <div class="absolute left-1/2 -translate-x-1/2 top-full pt-2.5 w-[540px] hidden group-hover:block z-50">
               <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 p-4 grid grid-cols-12 gap-4 text-left">
                 
                 <!-- Left Col: Knowledge Guides -->
@@ -137,6 +140,9 @@ document.addEventListener("DOMContentLoaded", function () {
                   </a>
                   <a href="tax-calculator.html" class="flex items-center gap-2 px-2.5 py-2 rounded-xl hover:bg-emerald-50 text-emerald-900 font-bold transition">
                     <i class="fa-solid fa-percent text-emerald-600 w-4"></i> <span>Tax Calc (80C/D)</span>
+                  </a>
+                  <a href="download.html" class="flex items-center gap-2 px-2.5 py-2 rounded-xl hover:bg-emerald-50 text-emerald-800 font-bold transition">
+                    <i class="fa-solid fa-file-arrow-down text-emerald-600 w-4"></i> <span>Policy Download</span>
                   </a>
                   <a href="claim-checklist.html" class="flex items-center gap-2 px-2.5 py-2 rounded-xl hover:bg-blue-50 text-brand-navy font-bold transition">
                     <i class="fa-solid fa-clipboard-check text-brand-lightBlue w-4"></i> <span>Claim Checklist</span>
@@ -171,19 +177,23 @@ document.addEventListener("DOMContentLoaded", function () {
 
           <!-- Synced Login / My Account Dropdown -->
           <div id="sharedAuthContainer" class="relative">
-            <a id="sharedAuthBtn" href="index.html?action=login" class="bg-brand-gold hover:bg-amber-400 text-brand-dark px-3 py-2 rounded-xl transition flex items-center gap-1.5 shadow-xs cursor-pointer">
+            <a id="sharedAuthBtn" href="dashboard.html" class="bg-brand-gold hover:bg-amber-400 text-brand-dark px-3 py-2 rounded-xl transition flex items-center gap-1.5 shadow-xs cursor-pointer">
               <i class="fa-solid fa-user-circle"></i> <span>Login</span>
             </a>
-            <div id="sharedAccountMenu" class="hidden absolute right-0 top-full mt-2 w-52 bg-white rounded-2xl shadow-2xl border border-slate-200 p-2 z-50 text-left">
+            <div id="sharedAccountMenu" class="hidden absolute right-0 top-full mt-2 w-56 bg-white rounded-2xl shadow-2xl border border-slate-200 p-2 z-50 text-left">
               <div class="px-3 py-2 border-b border-slate-100">
                 <div id="sharedAccName" class="text-xs font-black text-brand-navy truncate">User</div>
                 <div id="sharedAccEmail" class="text-[10px] text-slate-500 truncate"></div>
               </div>
-              <a href="javascript:void(0)" onclick="triggerHeaderDashboard()" class="mt-1 flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-blue-50 text-brand-navy text-xs font-bold transition">
-                <i class="fa-solid fa-folder-open text-brand-gold"></i> <span>My Dashboard</span>
+              <a href="dashboard.html" class="mt-1 flex items-center gap-2 px-3 py-2 rounded-xl ${isDashboard ? 'bg-blue-50 text-brand-navy' : 'hover:bg-blue-50 text-brand-navy'} text-xs font-bold transition">
+                <i class="fa-solid fa-folder-open text-brand-gold w-4"></i> <span>My Dashboard</span>
               </a>
+              <a href="download.html" class="flex items-center gap-2 px-3 py-2 rounded-xl ${isDownload ? 'bg-emerald-50 text-emerald-800' : 'hover:bg-emerald-50 text-emerald-800'} text-xs font-bold transition">
+                <i class="fa-solid fa-file-arrow-down text-emerald-600 w-4"></i> <span>Policy Download</span>
+              </a>
+              <div class="border-t border-slate-100 my-1"></div>
               <button type="button" onclick="sharedHandleLogout()" class="w-full flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-rose-50 text-rose-600 text-xs font-bold transition text-left">
-                <i class="fa-solid fa-arrow-right-from-bracket"></i> <span>Logout</span>
+                <i class="fa-solid fa-arrow-right-from-bracket w-4"></i> <span>Logout</span>
               </button>
             </div>
           </div>
@@ -202,6 +212,8 @@ document.addEventListener("DOMContentLoaded", function () {
       <div class="grid grid-cols-2 gap-2 font-black">
         <a href="index.html" class="p-2.5 rounded-xl bg-slate-100 text-brand-navy text-center"><i class="fa-solid fa-house mr-1"></i> Home</a>
         <a href="plans.html" class="p-2.5 rounded-xl bg-brand-navy text-brand-gold text-center"><i class="fa-solid fa-layer-group mr-1"></i> All Plans</a>
+        <a href="dashboard.html" class="p-2.5 rounded-xl bg-blue-50 text-brand-navy border border-blue-200 text-center"><i class="fa-solid fa-folder-open text-brand-gold mr-1"></i> My Dashboard</a>
+        <a href="download.html" class="p-2.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-center"><i class="fa-solid fa-file-arrow-down mr-1"></i> Download PDF</a>
       </div>
 
       <div class="space-y-1.5">
@@ -276,10 +288,12 @@ document.addEventListener("DOMContentLoaded", function () {
           <h4 class="text-white font-black text-xs uppercase tracking-wider border-b border-slate-700 pb-1.5">Guides & Tools</h4>
           <ul class="space-y-1.5 text-slate-400 font-semibold">
             <li><a href="guides.html" class="hover:text-brand-gold transition text-brand-gold">बीमा ज्ञान केंद्र (All Guides)</a></li>
+            <li><a href="dashboard.html" class="hover:text-brand-gold transition">My Policy Dashboard</a></li>
+            <li><a href="download.html" class="hover:text-brand-gold transition text-emerald-400">Policy PDF Download</a></li>
             <li><a href="premium-calculator.html" class="hover:text-brand-gold transition">लक्ष्य लाभ प्रीमियम कैलकुलेटर</a></li>
             <li><a href="tax-calculator.html" class="hover:text-brand-gold transition">टैक्स बचत कैलकुलेटर (80C/80D)</a></li>
             <li><a href="premium-check.html" class="hover:text-brand-gold transition">प्रीमियम ड्यू चेक (Due Check)</a></li>
-            <li><a href="claim.html" class="hover:text-brand-gold transition text-emerald-400">ऑनलाइन क्लेम पोर्टल (Claim)</a></li>
+            <li><a href="claim.html" class="hover:text-brand-gold transition">ऑनलाइन क्लेम पोर्टल (Claim)</a></li>
             <li><a href="claim-checklist.html" class="hover:text-brand-gold transition">क्लेम डॉक्यूमेंट चेकलिस्ट</a></li>
             <li><a href="faq.html" class="hover:text-brand-gold transition">अक्सर पूछे जाने वाले सवाल (FAQ)</a></li>
           </ul>
@@ -389,14 +403,6 @@ function triggerHeaderCallback() {
   }
 }
 
-function triggerHeaderDashboard() {
-  if (typeof openDashboardModal === "function") {
-    openDashboardModal();
-  } else {
-    window.location.href = "index.html?action=dashboard";
-  }
-}
-
 function getSharedLoggedUser() {
   try {
     const raw = sessionStorage.getItem('kds_logged_user') || localStorage.getItem('kds_logged_user');
@@ -410,6 +416,18 @@ function updateSharedAuthUI() {
   const user = getSharedLoggedUser();
   const btn = document.getElementById('sharedAuthBtn');
   if (!btn) return;
+
+  if (!window._kdsAuthClickBound) {
+    window._kdsAuthClickBound = true;
+    document.addEventListener('click', function (ev) {
+      const wrap = document.getElementById('sharedAuthContainer');
+      const menu = document.getElementById('sharedAccountMenu');
+      if (wrap && menu && !wrap.contains(ev.target)) {
+        menu.classList.add('hidden');
+      }
+    });
+  }
+
   if (user) {
     const photo = user.photo || user.picture || '';
     btn.removeAttribute('href');
@@ -418,25 +436,18 @@ function updateSharedAuthUI() {
       e.stopPropagation();
       document.getElementById('sharedAccountMenu')?.classList.toggle('hidden');
     };
-    btn.innerHTML = `${photo ? `<img src="${photo}" class="w-4 h-4 rounded-full object-cover">` : `<i class="fa-solid fa-circle-user text-sm"></i>`}<span>My Account</span><i class="fa-solid fa-chevron-down text-[9px] opacity-75"></i>`;
+    btn.innerHTML = `${photo ? `<img src="${photo}" class="w-4 h-4 rounded-full object-cover" alt="">` : `<i class="fa-solid fa-circle-user text-sm"></i>`}<span>My Account</span><i class="fa-solid fa-chevron-down text-[9px] opacity-75"></i>`;
     const nEl = document.getElementById('sharedAccName');
     const eEl = document.getElementById('sharedAccEmail');
     if (nEl) nEl.innerText = user.name || 'My Account';
     if (eEl) eEl.innerText = user.email || '';
-
-    document.addEventListener('click', function (ev) {
-      const wrap = document.getElementById('sharedAuthContainer');
-      const menu = document.getElementById('sharedAccountMenu');
-      if (wrap && menu && !wrap.contains(ev.target)) {
-        menu.classList.add('hidden');
-      }
-    });
   } else {
+    document.getElementById('sharedAccountMenu')?.classList.add('hidden');
     if (typeof openAuthModal === "function") {
       btn.removeAttribute('href');
       btn.onclick = function (e) { e.preventDefault(); openAuthModal(); };
     } else {
-      btn.setAttribute('href', 'index.html?action=login');
+      btn.setAttribute('href', 'dashboard.html');
       btn.onclick = null;
     }
     btn.innerHTML = `<i class="fa-solid fa-user-circle"></i> <span>Login</span>`;
@@ -447,9 +458,9 @@ function sharedHandleLogout() {
   sessionStorage.removeItem('kds_logged_user');
   localStorage.removeItem('kds_logged_user');
   if (typeof handleLogout === "function") {
-    handleLogout();
+    try { handleLogout(); } catch (e) {}
   }
-  window.location.reload();
+  window.location.href = "index.html";
 }
 
 function openSharedLeadModal() { document.getElementById("sharedLeadModal")?.classList.remove("hidden"); }
