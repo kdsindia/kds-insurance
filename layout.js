@@ -294,6 +294,7 @@ document.addEventListener("DOMContentLoaded", function () {
             <li><a href="privacy.html" class="hover:text-white transition">Privacy Policy</a></li>
             <li><a href="terms.html" class="hover:text-white transition">Terms & Conditions</a></li>
             <li><a href="disclaimer.html" class="hover:text-white transition">Disclaimer</a></li>
+            <li><a href="sitemap.html" class="hover:text-brand-gold transition">Visual Sitemap</a></li>
           </ul>
         </div>
 
