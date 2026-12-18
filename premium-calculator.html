@@ -1,11 +1,19 @@
 <!DOCTYPE html>
 <html lang="hi" class="scroll-smooth">
 <head>
+  <link rel="manifest" href="/manifest.json">
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-FZHS8EKVBK"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-FZHS8EKVBK');</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ऑल-इन-वन बीमा प्रीमियम कैलकुलेटर | KDS Insurance Services</title>
   <meta name="description" content="KDS Insurance Services (Manoher Singh) - LIC, CSC Life, Motor, Health और पशु/दुकान बीमा के प्लान्स खोजें, प्रीमियम जानें और कोटेशन सेव करें।" />
+  <link rel="canonical" href="https://www.kdsinsurance.in/premium-calculator.html" />
   <link rel="icon" href="favicon.ico?v=2" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=2" />
+  <link rel="apple-touch-icon" href="favicon.png?v=2" />
+  <meta name="google-site-verification" content="4mTqww8O_oKqvKdAcGa073EWUQYrZsU7thAHophgWLo" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4128683084720874" crossorigin="anonymous"></script>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -42,49 +50,8 @@
 
 <body class="bg-brand-bgLight text-slate-800 font-sans antialiased min-h-screen flex flex-col">
 
-  <!-- Top Advisor Bar -->
-  <div class="bg-brand-dark text-white text-xs py-2 px-4 border-b border-brand-lightBlue">
-    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
-      <div class="flex items-center gap-2">
-        <span class="bg-brand-gold text-brand-dark font-black px-2 py-0.5 rounded text-[10px] uppercase">Authorized Insurance Agent</span>
-        <span><i class="fa-solid fa-user-tie text-brand-gold mr-1"></i> <strong>MANOHER SINGH</strong> | Insurance Advisory Point</span>
-      </div>
-      <div class="flex items-center gap-3">
-        <a href="tel:8440096343" class="hover:text-brand-gold font-bold flex items-center gap-1">
-          <i class="fa-solid fa-phone text-brand-gold"></i> 8440096343
-        </a>
-        <span class="text-slate-600">|</span>
-        <a href="https://wa.me/918440096343?text=Namaste%20Manoher%20Singh%20ji%2C%20mujhe%20Insurance%20Policy%20ki%20jaankari%20chahiye" target="_blank" class="text-emerald-400 hover:text-emerald-300 font-bold flex items-center gap-1">
-          <i class="fa-brands fa-whatsapp"></i> WhatsApp
-        </a>
-      </div>
-    </div>
-  </div>
-
-  <!-- Navbar -->
-  <header class="bg-white shadow-sm border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
-      <a href="index.html" class="flex items-center gap-2.5">
-        <img src="logo.png" onerror="this.style.display='none'; document.getElementById('fallbackLogo').style.display='flex';" class="h-10 w-auto object-contain rounded-lg" alt="KDS Insurance" />
-        <div id="fallbackLogo" class="hidden items-center gap-2">
-          <div class="w-9 h-9 rounded-xl bg-brand-navy text-brand-gold flex items-center justify-center font-black text-sm">KDS</div>
-          <div>
-            <span class="text-base font-black text-brand-navy leading-none block">KDS <span class="text-brand-gold">INSURANCE</span></span>
-            <span class="text-[10px] text-slate-500 font-bold">Manoher Singh</span>
-          </div>
-        </div>
-      </a>
-
-      <div class="flex items-center gap-2">
-        <a href="index.html" class="bg-slate-100 hover:bg-slate-200 text-brand-navy font-bold px-3.5 py-2 rounded-xl text-xs transition flex items-center gap-1.5">
-          <i class="fa-solid fa-house text-brand-lightBlue"></i> <span>मुख्य पोर्टल (Home)</span>
-        </a>
-        <a href="premium-check.html" class="bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold px-3.5 py-2 rounded-xl text-xs border border-amber-300 transition flex items-center gap-1.5">
-          <i class="fa-solid fa-receipt text-amber-600"></i> <span>Due Check</span>
-        </a>
-      </div>
-    </div>
-  </header>
+  <!-- Unified Advance Header from layout.js -->
+  <div id="kds-header"></div>
 
   <!-- Hero Section -->
   <section class="bg-gradient-to-br from-brand-dark via-brand-navy to-brand-lightBlue text-white py-8 px-4">
@@ -349,11 +316,9 @@
     </div>
   </div>
 
-  <!-- Footer -->
-  <footer class="bg-brand-dark text-slate-400 text-xs py-6 px-4 text-center border-t border-brand-lightBlue/30 mt-10">
-    <p class="text-white font-bold">KDS INSURANCE SERVICES & CSC SEVA KENDRA</p>
-    <p class="mt-1">Authorized Agent: <strong>MANOHER SINGH</strong> | BASEMENT HALL MR COMPLEX, MALWARA, RANIWARA (RAJ.) 343039 | Mo: 8440096343</p>
-  </footer>
+  <!-- Unified Corporate Footer from layout.js -->
+  <div id="kds-footer"></div>
+  <script src="layout.js"></script>
 
   <script>
     let liveSchemesFromIndex = [];
@@ -361,24 +326,31 @@
     let activeCategory = 'lic'; // 'lic', 'csc', 'motor', 'health', 'misc'
     let filterMode = 'exact';
 
-    function extractBalancedBlock(source, markerRegex, openChar, closeChar) {
+    function safeExtractBlock(source, markerRegex, openChar, closeChar) {
+      if (typeof extractBalancedBlock === 'function') {
+        return extractBalancedBlock(source, markerRegex, openChar, closeChar);
+      }
       const match = markerRegex.exec(source);
       if (!match) return null;
       const startIdx = source.indexOf(openChar, match.index);
       if (startIdx === -1) return null;
-
       let depth = 0, inString = false, quoteChar = '', escaped = false;
+      let inLineComment = false, inBlockComment = false;
       for (let i = startIdx; i < source.length; i++) {
-        const ch = source[i];
-        if (escaped) { escaped = false; continue; }
-        if (ch === '\\') { escaped = true; continue; }
-        if (inString) { if (ch === quoteChar) inString = false; continue; }
+        const ch = source[i], next = source[i + 1];
+        if (inLineComment) { if (ch === '\n' || ch === '\r') inLineComment = false; continue; }
+        if (inBlockComment) { if (ch === '*' && next === '/') { inBlockComment = false; i++; } continue; }
+        if (inString) {
+          if (escaped) { escaped = false; continue; }
+          if (ch === '\\') { escaped = true; continue; }
+          if (ch === quoteChar) inString = false;
+          continue;
+        }
+        if (ch === '/' && next === '/') { inLineComment = true; i++; continue; }
+        if (ch === '/' && next === '*') { inBlockComment = true; i++; continue; }
         if (ch === '"' || ch === "'" || ch === '`') { inString = true; quoteChar = ch; continue; }
         if (ch === openChar) depth++;
-        else if (ch === closeChar) {
-          depth--;
-          if (depth === 0) return source.slice(startIdx, i + 1);
-        }
+        else if (ch === closeChar) { depth--; if (depth === 0) return source.slice(startIdx, i + 1); }
       }
       return null;
     }
@@ -398,9 +370,9 @@
 
       if (htmlText) {
         try {
-          const arrayLiteral = extractBalancedBlock(htmlText, /const\s+officialLifeSchemes\s*=/, '[', ']');
+          const arrayLiteral = safeExtractBlock(htmlText, /const\s+officialLifeSchemes\s*=/, '[', ']');
           if (arrayLiteral) liveSchemesFromIndex = (new Function('return ' + arrayLiteral))();
-          const fnBody = extractBalancedBlock(htmlText, /function\s+estimateLicTabularRatePer1000\s*\(/, '{', '}');
+          const fnBody = safeExtractBlock(htmlText, /function\s+estimateLicTabularRatePer1000\s*\(/, '{', '}');
           if (fnBody) liveRateEstimatorFn = new Function('scheme', 'age', 'term', 'ppt', fnBody.slice(1, -1));
         } catch (e) {}
       }
@@ -540,7 +512,6 @@
       }
     }
 
-    // ===================== 1. LIFE (LIC & CSC) SEARCH =====================
     function fallbackRatePer1000(scheme, age, term, ppt) {
       if (liveRateEstimatorFn) {
         try { return liveRateEstimatorFn(scheme, age, term, ppt); } catch (e) {}
@@ -557,7 +528,6 @@
       return (1000 / Math.max(1, ppt)) + 2.50 + ageLoad;
     }
 
-    // Strict check: ensures enforced PPT & Term actually match user's input!
     function checkPlanEligibility(scheme, inputTerm, inputPpt, userAge) {
       if (scheme.allowedCombinations) {
         return scheme.allowedCombinations.some(c => c.term === inputTerm && c.ppt === inputPpt);
@@ -806,7 +776,6 @@
       }).join('');
     }
 
-    // ===================== 2. MOTOR SEARCH (WITH DIRECT PRINT & SAVE POPUP) =====================
     function renderMotorResults() {
       const vType = document.getElementById('mVehicleType').value;
       const coverType = document.getElementById('mCoverType').value;
@@ -862,7 +831,6 @@
       }).join('');
     }
 
-    // ===================== 3. HEALTH SEARCH (WITH DIRECT PRINT & SAVE POPUP) =====================
     function renderHealthResults() {
       const pType = document.getElementById('hPlanType').value;
       const age = Number(document.getElementById('hAge').value) || 40;
@@ -913,7 +881,6 @@
       }).join('');
     }
 
-    // ===================== 4. MISC (पशु / दुकान / किसान) SEARCH =====================
     function renderMiscResults() {
       const filter = document.getElementById('miscTypeFilter').value;
       const val = Math.max(10000, Number(document.getElementById('miscValuation').value) || 100000);
