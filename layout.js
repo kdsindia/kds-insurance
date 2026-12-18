@@ -179,11 +179,8 @@ document.addEventListener("DOMContentLoaded", function () {
                 <div id="sharedAccName" class="text-xs font-black text-brand-navy truncate">User</div>
                 <div id="sharedAccEmail" class="text-[10px] text-slate-500 truncate"></div>
               </div>
-              <a href="dashboard.html" class="mt-1 flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-blue-50 text-brand-navy text-xs font-bold transition">
+              <a href="javascript:void(0)" onclick="triggerHeaderDashboard()" class="mt-1 flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-blue-50 text-brand-navy text-xs font-bold transition">
                 <i class="fa-solid fa-folder-open text-brand-gold"></i> <span>My Dashboard</span>
-              </a>
-              <a href="download.html" class="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-emerald-50 text-emerald-800 text-xs font-bold transition">
-                <i class="fa-solid fa-file-arrow-down text-emerald-600"></i> <span>Policy Download</span>
               </a>
               <button type="button" onclick="sharedHandleLogout()" class="w-full flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-rose-50 text-rose-600 text-xs font-bold transition text-left">
                 <i class="fa-solid fa-arrow-right-from-bracket"></i> <span>Logout</span>
@@ -393,7 +390,11 @@ function triggerHeaderCallback() {
 }
 
 function triggerHeaderDashboard() {
-  window.location.href = "dashboard.html";
+  if (typeof openDashboardModal === "function") {
+    openDashboardModal();
+  } else {
+    window.location.href = "index.html?action=dashboard";
+  }
 }
 
 function getSharedLoggedUser() {
@@ -532,31 +533,3 @@ async function fetchIndexPlansData() {
   }
   return { life: [], motor: [], health: [] };
 }
-In Teeno Files Mein Kya-Kya Hai:
-dashboard.html (Alag Full-Page Dashboard — Koi Popup Nahi):
-
-Seedha kdsinsurance.in/dashboard.html par full-page khulta hai (same Advance Header & 4-Column Footer ke saath).
-
-Login na hone par page ke andar hi Google Sign-In card dikhta hai; login ke baad Summary Cards (Total Quotations, Ready Policies, Pending), Account/Mobile Verification, Category Filter (LIC, CSC, Motor, Health, Misc.), Search Bar, aur Mobile + Desktop dono ke liye clean list milti hai.
-
-Har ready policy ka Download button seedha aapki website ke branded page (download.html?q=KDS-...) par le jata hai.
-
-download.html (Login-Protected Branded Policy Download Page):
-
-Bina Login Kaam Nahi Karega: Agar koi bina login kiye kdsinsurance.in/download.html?q=KDS-12345678 kholega, toh use Login Gate dikhega aur koi bhi file/link nahi khulega.
-
-Ownership Check: Login hone ke baad yeh Firebase + Google Sheet se verify karta hai ki woh policy usi user ke email/mobile ki hai. Doosre kisi user ka link kholne par Access Denied dikhayega.
-
-Direct PDF Download: Backend mein aap Google Drive ka link hi sheet/Firebase mein save rakhenge, par customer ko aapki website ka branded link (kdsinsurance.in/download.html?q=KDS-...) milega aur click karte hi Drive preview mein atke bina seedha PDF download ho jayega.
-
-Updated layout.js:
-
-Ab kisi bhi page (Home page samet) par My Account ▾ → My Dashboard par click karne par popup nahi khulega, balki seedha dashboard.html page khulega.
-
-My Account ▾ menu mein Policy Download (download.html) aur Footer mein Visual Sitemap (sitemap.html) ka link bhi jod diya gaya hai.
-
-GitHub Par Upload Kaise Karein:
-Teeno files (dashboard.html, download.html, aur layout.js) ko download karke GitHub repository (kdsindia/kds-insurance) ke main (root) folder mein "Add file" → "Upload files" se upload kar dein aur Commit changes daba dein.
-
-Customer ko WhatsApp par policy download link bhejne ke liye bas is format mein bhejein:
-[https://www.kdsinsurance.in/download.html?q=KDS-XXXXXXXX](https://www.kdsinsurance.in/download.html?q=KDS-XXXXXXXX) (jahan KDS-XXXXXXXX customer ka Quotation Number hai).
