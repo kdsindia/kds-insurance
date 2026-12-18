@@ -23,6 +23,7 @@
   <!-- Firebase App & Firestore SDKs -->
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
 
   <!-- Google Fonts & Font Awesome -->
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -94,6 +95,44 @@
         </p>
       </div>
       <div id="dashGoogleBtnDiv" class="flex justify-center pt-1"></div>
+      <div id="dashGoogleBtnDiv" class="flex justify-center pt-1"></div>
+
+      <!-- YAHAN LINE 98 PAR PASTE KAREIN -->
+      <div id="dashRecaptchaContainer" class="flex justify-center mt-2"></div>
+
+      <div class="mt-4 pt-4 border-t border-slate-100 text-left space-y-3 text-xs">
+        <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl font-bold text-[11px]">
+          <button type="button" id="dashTabGoogle" onclick="switchDashAuthTab('google')" class="py-1.5 rounded-lg bg-brand-navy text-white">Google</button>
+          <button type="button" id="dashTabEmail" onclick="switchDashAuthTab('email')" class="py-1.5 rounded-lg text-slate-700">Email</button>
+          <button type="button" id="dashTabPhone" onclick="switchDashAuthTab('phone')" class="py-1.5 rounded-lg text-slate-700">Mobile OTP</button>
+        </div>
+
+        <!-- Email / Password Signup & Login -->
+        <div id="dashEmailAuthBox" class="hidden space-y-2">
+          <input type="text" id="dashAuthName" placeholder="आपका पूरा नाम (Signup के लिए)" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
+          <input type="email" id="dashAuthEmail" placeholder="Email *" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
+          <input type="password" id="dashAuthPass" placeholder="Password (कम से कम 6 अक्षर) *" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="dashEmailLogin()" class="bg-brand-navy hover:bg-brand-lightBlue text-white font-black py-2.5 rounded-xl">Login</button>
+            <button type="button" onclick="dashEmailSignup()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 rounded-xl">Signup</button>
+          </div>
+        </div>
+
+        <!-- Firebase Phone Auth (SMS OTP) -->
+        <div id="dashPhoneAuthBox" class="hidden space-y-2">
+          <input type="text" id="dashPhoneName" placeholder="आपका पूरा नाम *" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
+          <div class="flex gap-2">
+            <input type="tel" id="dashPhoneNum" maxlength="10" placeholder="10-digit Mobile *" class="flex-1 border border-slate-300 rounded-xl p-2.5 font-bold" />
+            <button type="button" onclick="dashSendPhoneOtp()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black px-3 rounded-xl shrink-0">OTP भेजें</button>
+          </div>
+          <div class="flex gap-2">
+            <input type="text" id="dashPhoneOtp" maxlength="6" placeholder="6-digit OTP" class="flex-1 border border-slate-300 rounded-xl p-2.5 font-mono font-black" />
+            <button type="button" onclick="dashVerifyPhoneOtp()" class="bg-brand-navy hover:bg-brand-lightBlue text-white font-black px-4 rounded-xl shrink-0">Verify</button>
+          </div>
+        </div>
+      </div>
+
+      <p class="text-[11px] text-slate-400">सुरक्षित Google Authentication • केवल आपकी अपनी पॉलिसियां ही दिखेंगी</p>
       <p class="text-[11px] text-slate-400">सुरक्षित Google Authentication • केवल आपकी अपनी पॉलिसियां ही दिखेंगी</p>
     </section>
 
@@ -282,6 +321,7 @@
     };
     if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
+    const auth = firebase.auth();
 
     let loggedUser = null;
     let allQuotations = [];
