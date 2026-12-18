@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="hi" class="scroll-smooth">
+<head>
+  <link rel="manifest" href="/manifest.json">
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-FZHS8EKVBK"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-FZHS8EKVBK');</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <title>सुरक्षित पॉलिसी डाउनलोड (Policy Download) | KDS Insurance Services</title>
+  <meta name="description" content="KDS Insurance Services सुरक्षित पॉलिसी डाउनलोड पोर्टल — केवल लॉगिन किए गए पॉलिसीधारकों के लिए डायरेक्ट PDF डाउनलोड।" />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="canonical" href="https://www.kdsinsurance.in/download.html" />
+  <link rel="icon" href="favicon.ico?v=2" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=2" />
+  <link rel="apple-touch-icon" href="favicon.png?v=2" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'Noto Sans Devanagari', 'sans-serif'] },
+          colors: {
+            brand: {
+              dark: '#001A33',
+              navy: '#002B49',
+              lightBlue: '#00558F',
+              gold: '#FFAE00',
+              deepGold: '#E69500',
+              bgLight: '#F4F7FB'
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+
+<body class="bg-brand-bgLight text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Unified Advance Header -->
+  <div id="kds-header"></div>
+
+  <!-- Hero Banner -->
+  <section class="bg-gradient-to-br from-brand-dark via-brand-navy to-brand-lightBlue text-white py-9 px-4 text-center">
+    <div class="max-w-3xl mx-auto space-y-2">
+      <span class="inline-flex items-center gap-1.5 bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-black px-3 py-1 rounded-full uppercase">
+        <i class="fa-solid fa-shield-halved"></i> Verified Client Document Vault
+      </span>
+      <h1 class="text-2xl sm:text-4xl font-black">सुरक्षित पॉलिसी <span class="text-brand-gold">डाउनलोड सेंटर</span></h1>
+      <p class="text-xs sm:text-sm text-slate-200">आपकी गोपनीयता की सुरक्षा के लिए पॉलिसी PDF केवल लॉगिन किए गए अधिकृत खाते पर ही डाउनलोड होती है।</p>
+    </div>
+  </section>
+
+  <!-- Main Vault Area -->
+  <main class="max-w-4xl mx-auto px-4 py-10 flex-grow w-full space-y-6">
+
+    <!-- 1. LOCKED / LOGIN REQUIRED STATE -->
+    <section id="dlLoginGate" class="max-w-md mx-auto bg-white rounded-3xl shadow-xl border-2 border-brand-gold/50 p-7 sm:p-9 text-center space-y-5">
+      <div class="w-16 h-16 rounded-2xl bg-rose-100 text-rose-700 mx-auto flex items-center justify-center text-3xl shadow-inner">
+        <i class="fa-solid fa-lock"></i>
+      </div>
+      <div>
+        <h2 class="text-xl font-black text-brand-navy">डाउनलोड के लिए Login जरूरी है</h2>
+        <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+          यह पॉलिसी दस्तावेज सुरक्षित है। बिना लॉगिन के कोई भी फाइल डाउनलोड नहीं की जा सकती। कृपया अपने रजिस्टर्ड Google अकाउंट से लॉगिन करें।
+        </p>
+      </div>
+      <div id="dlGoogleBtnDiv" class="flex justify-center pt-1"></div>
+      <div class="pt-2 border-t border-slate-100 text-[11px] text-slate-400">
+        <i class="fa-solid fa-circle-info mr-1 text-brand-lightBlue"></i> लॉगिन के बाद आपकी पॉलिसी अपने आप सत्यापित होकर डाउनलोड के लिए तैयार हो जाएगी।
+      </div>
+    </section>
+
+    <!-- 2. VERIFYING / LOADING STATE -->
+    <section id="dlLoadingState" class="hidden max-w-md mx-auto bg-white rounded-3xl shadow-md border border-slate-200 p-8 text-center space-y-3">
+      <i class="fa-solid fa-spinner fa-spin text-brand-gold text-3xl"></i>
+      <h3 class="text-base font-black text-brand-navy">आपकी पॉलिसी सत्यापित की जा रही है...</h3>
+      <p class="text-xs text-slate-500">कृपया प्रतीक्षा करें, सुरक्षित डाउनलोड लिंक तैयार हो रहा है।</p>
+    </section>
+
+    <!-- 3. SINGLE POLICY READY CARD (WHEN ?q=KDS-... IS PASSED) -->
+    <section id="dlSingleCard" class="hidden max-w-2xl mx-auto bg-white rounded-3xl shadow-xl border-2 border-emerald-300 overflow-hidden">
+      <div class="bg-gradient-to-r from-emerald-700 to-teal-700 text-white p-5 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-white/20 flex items-center justify-center text-xl"><i class="fa-solid fa-file-pdf text-amber-300"></i></div>
+          <div>
+            <span class="text-[10px] font-black uppercase tracking-wider text-emerald-200">Verified Policy Document</span>
+            <h2 id="dlPlanTitle" class="text-base sm:text-lg font-black">Policy Copy Ready</h2>
+          </div>
+        </div>
+        <span id="dlQuoteBadge" class="bg-slate-900/80 text-brand-gold font-mono font-black text-xs px-2.5 py-1 rounded-lg">KDS-000</span>
+      </div>
+
+      <div class="p-6 space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs">
+          <div><span class="text-slate-500 font-bold block">पॉलिसीधारक (Policyholder):</span><strong id="dlHolderName" class="text-brand-navy text-sm">-</strong></div>
+          <div><span class="text-slate-500 font-bold block">पॉलिसी नंबर (Policy No.):</span><strong id="dlPolicyNo" class="text-blue-900 font-mono text-sm">-</strong></div>
+          <div><span class="text-slate-500 font-bold block">प्रीमियम राशि (Premium):</span><strong id="dlPremium" class="text-emerald-700 text-sm">-</strong></div>
+          <div><span class="text-slate-500 font-bold block">पेमेंट स्टेटस (Status):</span><strong id="dlStatus" class="text-slate-800 text-sm">-</strong></div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3">
+          <a id="dlDirectBtn" href="#" target="_blank" rel="noopener" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3.5 px-5 rounded-2xl text-sm shadow-lg transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-cloud-arrow-down text-base"></i>
+            <span>पॉलिसी PDF डाउनलोड करें</span>
+          </a>
+          <a id="dlViewBtn" href="#" target="_blank" rel="noopener" class="bg-brand-navy hover:bg-brand-lightBlue text-white font-bold py-3.5 px-5 rounded-2xl text-xs transition flex items-center justify-center gap-1.5 shadow">
+            <i class="fa-solid fa-eye text-brand-gold"></i>
+            <span>ऑनलाइन देखें (Preview)</span>
+          </a>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex justify-between items-center text-xs">
+          <a href="dashboard.html" class="text-brand-lightBlue font-black hover:underline">&larr; My Dashboard पर वापस जाएं</a>
+          <button type="button" onclick="copyBrandedLink()" class="text-slate-600 hover:text-brand-navy font-bold flex items-center gap-1">
+            <i class="fa-regular fa-copy"></i> वेबसाइट लिंक कॉपी करें
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. UNAUTHORIZED / NOT FOUND CARD -->
+    <section id="dlErrorCard" class="hidden max-w-lg mx-auto bg-white rounded-3xl shadow-md border-2 border-rose-200 p-7 text-center space-y-3">
+      <div class="w-14 h-14 rounded-2xl bg-rose-100 text-rose-700 mx-auto flex items-center justify-center text-2xl"><i class="fa-solid fa-triangle-exclamation"></i></div>
+      <h3 id="dlErrorTitle" class="text-lg font-black text-rose-900">पॉलिसी फाइल उपलब्ध नहीं है</h3>
+      <p id="dlErrorMsg" class="text-xs text-slate-600 leading-relaxed">यह पॉलिसी या तो आपके लॉगिन खाते से जुड़ी नहीं है या अभी अंडर प्रोसेस है।</p>
+      <div class="pt-2 flex justify-center gap-2">
+        <a href="dashboard.html" class="bg-brand-navy text-white font-black px-5 py-2.5 rounded-xl text-xs">My Dashboard देखें</a>
+        <a href="tel:8440096343" class="bg-slate-100 text-brand-navy font-bold px-4 py-2.5 rounded-xl text-xs border border-slate-200">कॉल: 8440096343</a>
+      </div>
+    </section>
+
+    <!-- 5. ALL DOWNLOADABLE POLICIES LIST (WHEN OPENED WITHOUT ?q= PARAM) -->
+    <section id="dlAllPoliciesSection" class="hidden space-y-4">
+      <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm flex flex-col sm:flex-row justify-between items-center gap-3">
+        <div>
+          <h2 class="text-lg font-black text-brand-navy">आपकी सभी डाउनलोड के लिए तैयार पॉलिसियां</h2>
+          <p class="text-xs text-slate-500">किसी भी पॉलिसी पर क्लिक करके सीधे PDF डाउनलोड करें।</p>
+        </div>
+        <a href="dashboard.html" class="bg-brand-navy text-white font-black px-4 py-2 rounded-xl text-xs shadow">Full Dashboard &rarr;</a>
+      </div>
+      <div id="dlPoliciesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+  </main>
+
+  <!-- Unified Corporate Footer -->
+  <div id="kds-footer"></div>
+  <script src="layout.js"></script>
+
+  <script>
+    const GOOGLE_SHEET_API_URL = "https://script.google.com/macros/s/AKfycbwMJOgO-FJFf9zOxHrilfkLM5CNqo8cR2HzLZNsozG5QlAN7rDEnv1ZG1AzMj6ig_Nw/exec";
+    const GOOGLE_CLIENT_ID = "418446717578-9241s3h4pc44agohfkc8t2ift9jtpfau.apps.googleusercontent.com";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyByZCEr6fYkDh3pBOS8wfqi6bQLXcRYDGU",
+      authDomain: "kds-insurance.firebaseapp.com",
+      projectId: "kds-insurance",
+      storageBucket: "kds-insurance.firebasestorage.app",
+      messagingSenderId: "418446717578",
+      appId: "1:418446717578:web:74c9722a1f23d22522b373"
+    };
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    let loggedUser = null;
+
+    // Converts Google Drive view/share links to Direct Download URL automatically
+    function getDirectDownloadUrl(rawUrl) {
+      if (!rawUrl) return '';
+      const url = String(rawUrl).trim();
+      const fileMatch = url.match(/drive\.google\.com\/file\/d\/([^\/?#]+)/i);
+      if (fileMatch && fileMatch[1]) {
+        return `https://drive.google.com/uc?export=download&id=${fileMatch[1]}`;
+      }
+      const idMatch = url.match(/[?&]id=([^&]+)/i);
+      if (url.includes('drive.google.com') && idMatch && idMatch[1]) {
+        return `https://drive.google.com/uc?export=download&id=${idMatch[1]}`;
+      }
+      return url;
+    }
+
+    function parseJwt(token) {
+      try {
+        const base64Url = token.split('.')[1];
+        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+        return JSON.parse(decodeURIComponent(atob(base64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join('')));
+      } catch (e) { return null; }
+    }
+
+    function initDownloadLoginBtn() {
+      const target = document.getElementById('dlGoogleBtnDiv');
+      if (!target) return;
+      if (window.google && google.accounts && google.accounts.id) {
+        google.accounts.id.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          callback: (resp) => {
+            const payload = parseJwt(resp.credential);
+            if (!payload) return;
+            loggedUser = {
+              name: payload.name || 'Client',
+              email: payload.email,
+              photo: payload.picture || '',
+              id: payload.sub,
+              mobile: '',
+              altMobile: ''
+            };
+            sessionStorage.setItem('kds_logged_user', JSON.stringify(loggedUser));
+            localStorage.setItem('kds_logged_user', JSON.stringify(loggedUser));
+            if (typeof updateSharedAuthUI === 'function') updateSharedAuthUI();
+            loadAuthorizedPolicies();
+          }
+        });
+        target.innerHTML = '';
+        google.accounts.id.renderButton(target, {
+          theme: 'outline', size: 'large', width: '280', text: 'signin_with', shape: 'pill'
+        });
+      } else {
+        setTimeout(initDownloadLoginBtn, 400);
+      }
+    }
+
+    async function loadAuthorizedPolicies() {
+      document.getElementById('dlLoginGate').classList.add('hidden');
+      document.getElementById('dlLoadingState').classList.remove('hidden');
+
+      let fbQuotes = [];
+      try {
+        const snap = await db.collection("quotations").where("userEmail", "==", loggedUser.email).get();
+        snap.forEach(doc => fbQuotes.push(doc.data()));
+      } catch (e) {}
+
+      let sheetQuotes = [];
+      try {
+        const fetchUrl = GOOGLE_SHEET_API_URL +
+          "?action=getUserQuotations&email=" + encodeURIComponent(loggedUser.email) +
+          "&mobile1=" + encodeURIComponent(loggedUser.mobile || '') +
+          "&mobile2=" + encodeURIComponent(loggedUser.altMobile || '');
+        const r = await fetch(fetchUrl);
+        const res = await r.json();
+        if (res && res.status === "success" && Array.isArray(res.quotations)) {
+          sheetQuotes = res.quotations;
+        }
+      } catch (e) {}
+
+      const map = new Map();
+      sheetQuotes.forEach(q => map.set(q.quotationNumber, q));
+      fbQuotes.forEach(q => map.set(q.quotationNumber, q));
+      const myPolicies = Array.from(map.values());
+
+      document.getElementById('dlLoadingState').classList.add('hidden');
+
+      const params = new URLSearchParams(window.location.search);
+      const qParam = (params.get('q') || '').trim();
+      const pParam = (params.get('policy') || '').trim();
+
+      if (qParam || pParam) {
+        const found = myPolicies.find(item => {
+          const qMatch = qParam && String(item.quotationNumber || '').toLowerCase() === qParam.toLowerCase();
+          const pMatch = pParam && (
+            String(item.policyNumber || '').toLowerCase() === pParam.toLowerCase() ||
+            String(item.renewedPolicyNumber || '').toLowerCase() === pParam.toLowerCase()
+          );
+          return qMatch || pMatch;
+        });
+
+        if (!found) {
+          document.getElementById('dlErrorTitle').innerText = 'Access Denied / पॉलिसी नहीं मिली';
+          document.getElementById('dlErrorMsg').innerText = `यह दस्तावेज (${qParam || pParam}) आपके लॉगिन अकाउंट (${loggedUser.email}) से जुड़ा नहीं है। कृपया सही Google अकाउंट से लॉगिन करें।`;
+          document.getElementById('dlErrorCard').classList.remove('hidden');
+          return;
+        }
+
+        const rawLink = found.renewedDownloadLink || found.downloadLink;
+        if (!rawLink || String(rawLink).trim() === '') {
+          document.getElementById('dlErrorTitle').innerText = 'पॉलिसी फाइल अभी तैयार हो रही है';
+          document.getElementById('dlErrorMsg').innerText = `कोटेशन नंबर ${found.quotationNumber} की पॉलिसी PDF अभी अपलोड नहीं हुई है। सहायता के लिए 8440096343 पर संपर्क करें।`;
+          document.getElementById('dlErrorCard').classList.remove('hidden');
+          return;
+        }
+
+        const directUrl = getDirectDownloadUrl(rawLink);
+        document.getElementById('dlPlanTitle').innerText = found.planName || 'Insurance Policy PDF';
+        document.getElementById('dlQuoteBadge').innerText = found.quotationNumber || 'KDS';
+        document.getElementById('dlHolderName').innerText = found.holderName || loggedUser.name;
+        document.getElementById('dlPolicyNo').innerText = found.renewedPolicyNumber || found.policyNumber || '-';
+        document.getElementById('dlPremium').innerText = '₹ ' + Number(found.premium || 0).toLocaleString('en-IN');
+        document.getElementById('dlStatus').innerText = found.paymentStatus || 'Verified';
+        document.getElementById('dlDirectBtn').href = directUrl;
+        document.getElementById('dlViewBtn').href = rawLink;
+        document.getElementById('dlSingleCard').classList.remove('hidden');
+      } else {
+        const readyList = myPolicies.filter(item => {
+          const l = item.renewedDownloadLink || item.downloadLink;
+          return l && String(l).trim() !== '';
+        });
+
+        if (!readyList.length) {
+          document.getElementById('dlErrorTitle').innerText = 'अभी कोई डाउनलोड योग्य पॉलिसी नहीं है';
+          document.getElementById('dlErrorMsg').innerText = 'जब आपकी पॉलिसी जारी होकर अपलोड हो जाएगी, तब यहाँ सीधे डाउनलोड का बटन दिखने लगेगा।';
+          document.getElementById('dlErrorCard').classList.remove('hidden');
+          return;
+        }
+
+        document.getElementById('dlAllPoliciesSection').classList.remove('hidden');
+        document.getElementById('dlPoliciesGrid').innerHTML = readyList.map(item => {
+          const rawLink = item.renewedDownloadLink || item.downloadLink;
+          const directUrl = getDirectDownloadUrl(rawLink);
+          const pNo = item.renewedPolicyNumber || item.policyNumber || '-';
+          return `
+            <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
+              <div class="flex justify-between items-center">
+                <span class="bg-slate-900 text-amber-400 font-mono font-black text-xs px-2.5 py-1 rounded-lg">${item.quotationNumber || 'KDS'}</span>
+                <span class="text-[11px] font-black text-blue-900 bg-blue-50 px-2 py-0.5 rounded">${pNo}</span>
+              </div>
+              <div>
+                <h3 class="font-black text-brand-navy text-sm">${item.planName || 'Insurance Policy'}</h3>
+                <p class="text-xs text-slate-500 mt-0.5">${item.holderName || ''} • ₹ ${Number(item.premium || 0).toLocaleString('en-IN')}</p>
+              </div>
+              <div class="flex gap-2 pt-2 border-t border-slate-100">
+                <a href="${directUrl}" target="_blank" rel="noopener" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 rounded-xl text-xs text-center shadow transition">
+                  <i class="fa-solid fa-download mr-1"></i> Direct Download
+                </a>
+                <a href="download.html?q=${encodeURIComponent(item.quotationNumber || '')}" class="bg-slate-100 hover:bg-slate-200 text-brand-navy font-bold px-3 py-2.5 rounded-xl text-xs transition">
+                  Open Link
+                </a>
+              </div>
+            </div>`;
+        }).join('');
+      }
+    }
+
+    function copyBrandedLink() {
+      navigator.clipboard?.writeText(window.location.href).then(() => {
+        alert('वेबसाइट डाउनलोड लिंक कॉपी हो गया!');
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const raw = sessionStorage.getItem('kds_logged_user') || localStorage.getItem('kds_logged_user');
+        if (raw) {
+          loggedUser = JSON.parse(raw);
+          loadAuthorizedPolicies();
+          return;
+        }
+      } catch (e) {}
+      initDownloadLoginBtn();
+    });
+  </script>
+</body>
+</html>
