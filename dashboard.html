@@ -1272,22 +1272,45 @@
       btn.disabled = true;
       btn.innerText = 'Checking...';
       try {
-        const methods = await auth.fetchSignInMethodsForEmail(email);
-        let existsInUsers = false;
-        if (!methods || methods.length === 0) {
-          const doc = await db.collection('users').doc(email).get().catch(() => null);
-          existsInUsers = !!(doc && doc.exists);
+        let userDoc = await db.collection('users').doc(email).get().catch(() => null);
+        let userData = (userDoc && userDoc.exists) ? (userDoc.data() || {}) : null;
+
+        let methods = [];
+        try {
+          methods = await auth.fetchSignInMethodsForEmail(email);
+        } catch (_) {
+          methods = [];
         }
-        if ((!methods || methods.length === 0) && !existsInUsers) {
-          showToast('Error: यह Email User List में रजिस्टर्ड नहीं है — Reset mail नहीं भेजा गया।');
+
+        const hasPasswordProvider =
+          methods.includes('password') ||
+          !!(userData && userData.hasPasswordProvider) ||
+          userData?.authProvider === 'email';
+
+        if (!userData && methods.length === 0) {
+          const qSnap = await db.collection('quotations').where('userEmail', '==', email).limit(1).get().catch(() => null);
+          if (!qSnap || qSnap.empty) {
+            showToast('Error: यह Email User List में रजिस्टर्ड नहीं है — Reset mail नहीं भेजा गया।');
+            return;
+          }
+        }
+
+        if (userData && userData.authProvider === 'google' && !hasPasswordProvider && methods.length === 0) {
+          showToast('यह Email Google Login से है — पहले Google से Login करके "पहली बार Password बनाएं" use करें।');
           return;
         }
+
         btn.innerText = 'Sending...';
         await auth.sendPasswordResetEmail(email);
         closeForgotPasswordModal();
         showToast(`${email} पर Password Reset link भेज दिया गया है! Inbox/Spam चेक करें।`);
       } catch (err) {
-        showToast('Error: ' + (err.code === 'auth/user-not-found' ? 'यह Email रजिस्टर्ड नहीं है।' : (err.message || err.code)));
+        const code = err && err.code ? err.code : '';
+        if (code === 'auth/user-not-found') {
+          showToast('Error: यह Email Firebase Auth में रजिस्टर्ड नहीं है।');
+        } else {
+          showToast('Error: ' + (err.message || code));
+        }
       } finally {
         btn.disabled = false;
         btn.innerText = 'Reset Link भेजें';
