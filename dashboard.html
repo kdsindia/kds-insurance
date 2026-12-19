@@ -371,18 +371,19 @@
         </button>
       </form>
 
-      <!-- Password Change Option Inside Profile Update (For Email Login Users) -->
-      <div id="puPasswordSection" class="hidden pt-3 border-t border-slate-200 space-y-2.5 text-xs">
+      <!-- Password Create / Change Option Inside Profile Update -->
+      <div id="puPasswordSection" class="pt-3 border-t border-slate-200 space-y-2.5 text-xs">
         <div class="flex items-center justify-between">
-          <span class="font-black text-brand-navy flex items-center gap-1.5">
-            <i class="fa-solid fa-key text-brand-gold"></i> Password बदलें (Change Password)
+          <span id="puPasswordTitle" class="font-black text-brand-navy flex items-center gap-1.5">
+            <i class="fa-solid fa-key text-brand-gold"></i> Password सेट / बदलें
           </span>
           <button type="button" onclick="closeProfileModal(); openChangePasswordModal();" class="text-[11px] font-black text-blue-700 hover:underline">
             Full Modal खोलें &rarr;
           </button>
         </div>
+        <p id="puPasswordHint" class="text-[11px] text-slate-500 leading-relaxed"></p>
         <form onsubmit="handleProfileInlinePasswordChange(event)" class="space-y-2">
-          <input type="password" id="puOldPass" required placeholder="पुराना Password *" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
+          <input type="password" id="puOldPass" placeholder="पुराना Password *" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <input type="password" id="puNewPass" required minlength="6" placeholder="नया Password *" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
             <input type="password" id="puConfirmPass" required minlength="6" placeholder="Confirm Password *" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
@@ -1041,12 +1042,7 @@
         } catch (e) {}
       }
 
-      const pwSec = document.getElementById('puPasswordSection');
-      if (pwSec) {
-        const hasPassProvider = !!(auth.currentUser && auth.currentUser.providerData && auth.currentUser.providerData.some(p => p.providerId === 'password'));
-        const isEmailUser = loggedUser.authProvider === 'email' || hasPassProvider;
-        pwSec.classList.toggle('hidden', !isEmailUser);
-      }
+      await syncPasswordUiMode();
       document.getElementById('profileUpdateModal')?.classList.remove('hidden');
     }
 
@@ -1111,34 +1107,91 @@
       }
     }
 
+    async function syncPasswordUiMode() {
+      const user = auth.currentUser;
+      const pwSec = document.getElementById('puPasswordSection');
+      const titleEl = document.getElementById('puPasswordTitle');
+      const hintEl = document.getElementById('puPasswordHint');
+      const oldPassInput = document.getElementById('puOldPass');
+      const submitBtn = document.getElementById('btnPuChangePass');
+
+      if (!user) {
+        if (pwSec) pwSec.classList.add('hidden');
+        return;
+      }
+      if (pwSec) pwSec.classList.remove('hidden');
+
+      const hasPassword = !!(user.providerData && user.providerData.some(p => p.providerId === 'password'));
+      if (hasPassword) {
+        if (titleEl) titleEl.innerHTML = '<i class="fa-solid fa-key text-brand-gold"></i> Password बदलें (Change Password)';
+        if (oldPassInput) { oldPassInput.classList.remove('hidden'); oldPassInput.required = true; }
+        if (submitBtn) submitBtn.innerText = 'Password Update करें';
+        if (hintEl) {
+          hintEl.innerText = user.emailVerified
+            ? 'Email verified — पुराना password डालकर नया password बदलें।'
+            : 'Email अभी verify नहीं है — Verification mail भेजकर Inbox/Spam चेक करें।';
+        }
+      } else {
+        if (titleEl) titleEl.innerHTML = '<i class="fa-solid fa-key text-brand-gold"></i> पहली बार Password बनाएं';
+        if (oldPassInput) { oldPassInput.classList.add('hidden'); oldPassInput.required = false; oldPassInput.value = ''; }
+        if (submitBtn) submitBtn.innerText = 'Create Password & Verify Mail';
+        if (hintEl) {
+          hintEl.innerText = 'आप Google Login से जुड़े हैं — नया password बनाएं, हम आपके Email पर verification link भेजेंगे।';
+        }
+      }
+    }
+
     async function handleProfileInlinePasswordChange(e) {
       e.preventDefault();
-      const oldPass = document.getElementById('puOldPass').value.trim();
-      const newPass = document.getElementById('puNewPass').value.trim();
-      const confirmPass = document.getElementById('puConfirmPass').value.trim();
+      const oldPass = (document.getElementById('puOldPass')?.value || '').trim();
+      const newPass = (document.getElementById('puNewPass')?.value || '').trim();
+      const confirmPass = (document.getElementById('puConfirmPass')?.value || '').trim();
       const btn = document.getElementById('btnPuChangePass');
 
       if (newPass.length < 6) { showToast('नया Password कम से कम 6 अक्षर का होना चाहिए।'); return; }
       if (newPass !== confirmPass) { showToast('नया Password और Confirm Password मेल नहीं खा रहे।'); return; }
 
       const user = auth.currentUser;
-      if (!user || !user.email) { showToast('कृपया दोबारा Email से Login करें।'); return; }
+      if (!user || !user.email) { showToast('कृपया दोबारा Login करें।'); return; }
 
+      const hasPassword = !!(user.providerData && user.providerData.some(p => p.providerId === 'password'));
       btn.disabled = true;
-      btn.innerText = 'Updating...';
+      btn.innerText = 'Processing...';
       try {
-        const cred = firebase.auth.EmailAuthProvider.credential(user.email, oldPass);
-        await user.reauthenticateWithCredential(cred);
-        await user.updatePassword(newPass);
-        document.getElementById('puOldPass').value = '';
-        document.getElementById('puNewPass').value = '';
-        document.getElementById('puConfirmPass').value = '';
-        showToast('Password सफलतापूर्वक बदल गया!');
+        if (!hasPassword) {
+          const credential = firebase.auth.EmailAuthProvider.credential(user.email, newPass);
+          await user.linkWithCredential(credential);
+          await user.sendEmailVerification().catch(() => {});
+          await db.collection('users').doc(user.email.toLowerCase()).set({
+            hasPasswordProvider: true,
+            emailVerified: !!user.emailVerified
+          }, { merge: true }).catch(() => {});
+          document.getElementById('puNewPass').value = '';
+          document.getElementById('puConfirmPass').value = '';
+          showToast('Password बन गया! Verification mail भेज दिया गया है — Inbox/Spam चेक करें।');
+        } else {
+          const cred = firebase.auth.EmailAuthProvider.credential(user.email, oldPass);
+          await user.reauthenticateWithCredential(cred);
+          await user.updatePassword(newPass);
+          if (!user.emailVerified) await user.sendEmailVerification().catch(() => {});
+          document.getElementById('puOldPass').value = '';
+          document.getElementById('puNewPass').value = '';
+          document.getElementById('puConfirmPass').value = '';
+          showToast('Password सफलतापूर्वक बदल गया!');
+        }
+        await syncPasswordUiMode();
       } catch (err) {
-        showToast('Error: ' + (err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential' ? 'पुराना Password गलत है।' : (err.message || err.code)));
+        const code = err && err.code ? err.code : '';
+        if (code === 'auth/wrong-password' || code === 'auth/invalid-credential') {
+          showToast('पुराना Password गलत है।');
+        } else if (code === 'auth/provider-already-linked') {
+          showToast('इस अकाउंट पर Password पहले से जुड़ा है।');
+        } else {
+          showToast('Error: ' + (err.message || code));
+        }
       } finally {
         btn.disabled = false;
-        btn.innerText = 'Password Update करें';
+        await syncPasswordUiMode();
       }
     }
 
