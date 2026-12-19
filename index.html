@@ -4246,28 +4246,39 @@ function handleGoogleCredentialResponse(response) {
       });
     }  
 
-    function openAuthModal() {
-      document.getElementById('authModal').classList.remove('hidden');
+function openAuthModal() {
+  document.getElementById('authModal').classList.remove('hidden');
+  switchIndexAuthTab('google');
 
-      if (window.google && google.accounts && google.accounts.id) {
-        google.accounts.id.initialize({
-          client_id: GOOGLE_CLIENT_ID,
-          callback: handleGoogleCredentialResponse
-        });
+  const targetDiv = document.getElementById("googleSignInButtonDiv");
+  if (!targetDiv) return;
 
-        const targetDiv = document.getElementById("googleSignInButtonDiv");
-        if (targetDiv) {
-          targetDiv.innerHTML = "";
-          google.accounts.id.renderButton(targetDiv, {
-            theme: "outline",
-            size: "large",
-            width: "280",
-            text: "signin_with",
-            shape: "pill"
-          });
-        }
-      }
+  function tryRenderGoogleBtn(attempt = 0) {
+    if (window.google && google.accounts && google.accounts.id) {
+      google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: handleGoogleCredentialResponse
+      });
+      targetDiv.innerHTML = "";
+      google.accounts.id.renderButton(targetDiv, {
+        theme: "outline",
+        size: "large",
+        width: "280",
+        text: "signin_with",
+        shape: "pill"
+      });
+    } else if (attempt < 15) {
+      setTimeout(() => tryRenderGoogleBtn(attempt + 1), 250);
+    } else {
+      targetDiv.innerHTML = `
+        <a href="dashboard.html" class="inline-flex items-center gap-2 bg-brand-navy text-white font-black px-5 py-2.5 rounded-full text-xs">
+          Dashboard se Login karein &rarr;
+        </a>`;
     }
+  }
+
+  tryRenderGoogleBtn();
+}
 
     function closeAuthModal() {
       document.getElementById('authModal').classList.add('hidden');
