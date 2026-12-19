@@ -104,18 +104,21 @@
 
       <div class="mt-4 pt-4 border-t border-slate-100 text-left space-y-3 text-xs">
         <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-xl font-bold text-[11px]">
-          <button type="button" id="dashTabGoogle" onclick="switchDashAuthTab('google')" class="py-1.5 rounded-lg bg-brand-navy text-white cursor-pointer">Google</button>
-          <button type="button" id="dashTabEmail" onclick="switchDashAuthTab('email')" class="py-1.5 rounded-lg text-slate-700 cursor-pointer">Email Login</button>
+          <button type="button" id="dashTabGoogle" onclick="switchDashAuthTab('google')" class="py-1.5 rounded-lg bg-brand-navy text-white cursor-pointer flex items-center justify-center gap-1.5"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.78-.07-1.53-.2-2.25H12v4.26h6.45a5.52 5.52 0 0 1-2.39 3.62v3.01h3.87c2.27-2.09 3.56-5.17 3.56-8.98z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.94-2.91l-3.87-3.01c-1.07.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.26v3.11A11.99 11.99 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.27 14.27A7.2 7.2 0 0 1 4.89 12c0-.79.14-1.56.38-2.27V6.62H1.26A11.99 11.99 0 0 0 0 12c0 1.94.46 3.77 1.26 5.38l4.01-3.11z"/><path fill="#EA4335" d="M12 4.77c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.94 1.19 15.23 0 12 0A11.99 11.99 0 0 0 1.26 6.62l4.01 3.11c.95-2.85 3.6-4.96 6.73-4.96z"/></svg><span>Google</span></button>
+          <button type="button" id="dashTabEmail" onclick="switchDashAuthTab('email')" class="py-1.5 rounded-lg text-slate-700 cursor-pointer flex items-center justify-center gap-1.5"><i class="fa-solid fa-envelope"></i><span>Email Login</span></button>
         </div>
 
-        <!-- Clean Email / Password Login ONLY -->
+        <!-- Clean Email / Password Login + Forgot Password -->
         <div id="dashEmailAuthBox" class="hidden space-y-2.5">
           <div>
             <label class="block text-[11px] font-bold text-slate-600 mb-1">Email ID *</label>
             <input type="email" id="dashAuthEmail" placeholder="example@gmail.com" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold focus:outline-none focus:ring-2 focus:ring-brand-navy" />
           </div>
           <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">Password *</label>
+            <div class="flex justify-between items-center mb-1">
+              <label class="block text-[11px] font-bold text-slate-600">Password *</label>
+              <button type="button" onclick="openForgotPasswordModal()" class="text-[11px] font-black text-brand-lightBlue hover:underline">Forgot Password?</button>
+            </div>
             <input type="password" id="dashAuthPass" placeholder="Password दर्ज करें" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold focus:outline-none focus:ring-2 focus:ring-brand-navy" />
           </div>
           <button type="button" onclick="dashEmailLogin()" class="w-full bg-brand-navy hover:bg-brand-lightBlue text-white font-black py-2.5 rounded-xl transition shadow">Login करें &rarr;</button>
@@ -127,6 +130,14 @@
             <div id="dashVerifyNoticeText">Email verify होने के बाद ही account active होगा।</div>
             <button type="button" onclick="dashResendVerification()" class="bg-amber-600 hover:bg-amber-700 text-white font-black px-3 py-1 rounded-lg text-[10.5px]">Resend Verification Mail</button>
           </div>
+        </div>
+
+        <!-- Styled Google Login Card Below Tabs (with crisp Google logo) -->
+        <div id="dashGoogleQuickCard" class="pt-1">
+          <button type="button" onclick="triggerGoogleSignInHelper()" class="w-full bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-black py-2.5 px-4 rounded-xl transition shadow-sm flex items-center justify-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.78-.07-1.53-.2-2.25H12v4.26h6.45a5.52 5.52 0 0 1-2.39 3.62v3.01h3.87c2.27-2.09 3.56-5.17 3.56-8.98z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.94-2.91l-3.87-3.01c-1.07.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.26v3.11A11.99 11.99 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.27 14.27A7.2 7.2 0 0 1 4.89 12c0-.79.14-1.56.38-2.27V6.62H1.26A11.99 11.99 0 0 0 0 12c0 1.94.46 3.77 1.26 5.38l4.01-3.11z"/><path fill="#EA4335" d="M12 4.77c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.94 1.19 15.23 0 12 0A11.99 11.99 0 0 0 1.26 6.62l4.01 3.11c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
+            <span>Continue with Google</span>
+          </button>
         </div>
       </div>
 
@@ -414,6 +425,28 @@
           <input type="password" id="cpConfirmPass" required minlength="6" placeholder="Confirm new password" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
         </div>
         <button type="submit" id="btnSubmitChangePass" class="w-full bg-brand-navy hover:bg-brand-lightBlue text-white font-black py-2.5 rounded-xl text-sm shadow transition">Update Password</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Forgot Password Request Modal -->
+  <div id="forgotPasswordModal" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full shadow-2xl border border-slate-200 p-6 space-y-4">
+      <div class="flex justify-between items-center pb-2 border-b border-slate-100">
+        <h3 class="text-base font-black text-brand-navy flex items-center gap-2">
+          <i class="fa-solid fa-envelope-circle-check text-brand-gold"></i> Forgot Password Request
+        </h3>
+        <button type="button" onclick="closeForgotPasswordModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form onsubmit="handleForgotPasswordSubmit(event)" class="space-y-3 text-xs">
+        <p class="text-slate-500 leading-relaxed">अपना रजिस्टर्ड Email ID दर्ज करें — हम आपको Password Reset लिंक भेज देंगे।</p>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Registered Email ID *</label>
+          <input type="email" id="fpEmail" required placeholder="example@gmail.com" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
+        </div>
+        <button type="submit" id="btnSendResetLink" class="w-full bg-brand-navy hover:bg-brand-lightBlue text-white font-black py-2.5 rounded-xl text-sm shadow transition">
+          Reset Link भेजें
+        </button>
       </form>
     </div>
   </div>
@@ -1083,6 +1116,48 @@
       } finally {
         btn.disabled = false;
         btn.innerText = 'Password Update करें';
+      }
+    }
+
+    function triggerGoogleSignInHelper() {
+      const gBtn = document.querySelector('#dashGoogleBtnDiv [role="button"]') || document.querySelector('#dashGoogleBtnDiv iframe');
+      if (gBtn && typeof gBtn.click === 'function') {
+        gBtn.click();
+      } else if (window.google && google.accounts && google.accounts.id) {
+        google.accounts.id.prompt();
+      } else {
+        switchDashAuthTab('google');
+        showToast('कृपया ऊपर Google बटन से साइन-इन करें।');
+      }
+    }
+
+    function openForgotPasswordModal() {
+      const currentEmail = (document.getElementById('dashAuthEmail')?.value || '').trim();
+      document.getElementById('fpEmail').value = currentEmail;
+      document.getElementById('forgotPasswordModal')?.classList.remove('hidden');
+    }
+
+    function closeForgotPasswordModal() {
+      document.getElementById('forgotPasswordModal')?.classList.add('hidden');
+    }
+
+    async function handleForgotPasswordSubmit(e) {
+      e.preventDefault();
+      const email = (document.getElementById('fpEmail')?.value || '').trim().toLowerCase();
+      const btn = document.getElementById('btnSendResetLink');
+      if (!email) { showToast('कृपया सही Email ID दर्ज करें।'); return; }
+
+      btn.disabled = true;
+      btn.innerText = 'Sending...';
+      try {
+        await auth.sendPasswordResetEmail(email);
+        closeForgotPasswordModal();
+        showToast(`${email} पर Password Reset link भेज दिया गया है! Inbox/Spam चेक करें।`);
+      } catch (err) {
+        showToast('Error: ' + (err.code === 'auth/user-not-found' ? 'यह Email रजिस्टर्ड नहीं है।' : (err.message || err.code)));
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Reset Link भेजें';
       }
     }
 
