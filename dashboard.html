@@ -1270,44 +1270,25 @@
       if (!email) { showToast('कृपया सही Email ID दर्ज करें।'); return; }
 
       btn.disabled = true;
-      btn.innerText = 'Checking...';
+      btn.innerText = 'Sending...';
       try {
-        let userDoc = await db.collection('users').doc(email).get().catch(() => null);
-        let userData = (userDoc && userDoc.exists) ? (userDoc.data() || {}) : null;
-
-        let methods = [];
-        try {
-          methods = await auth.fetchSignInMethodsForEmail(email);
-        } catch (_) {
-          methods = [];
-        }
-
-        const hasPasswordProvider =
-          methods.includes('password') ||
-          !!(userData && userData.hasPasswordProvider) ||
-          userData?.authProvider === 'email';
-
-        if (!userData && methods.length === 0) {
-          const qSnap = await db.collection('quotations').where('userEmail', '==', email).limit(1).get().catch(() => null);
-          if (!qSnap || qSnap.empty) {
-            showToast('Error: यह Email User List में रजिस्टर्ड नहीं है — Reset mail नहीं भेजा गया।');
-            return;
-          }
-        }
-
-        if (userData && userData.authProvider === 'google' && !hasPasswordProvider && methods.length === 0) {
-          showToast('यह Email Google Login से है — पहले Google से Login करके "पहली बार Password बनाएं" use करें।');
-          return;
-        }
-
-        btn.innerText = 'Sending...';
+        // Direct Firebase Password Reset Mail (no pre-check blocking valid accounts due to Firestore rules or enumeration protection)
         await auth.sendPasswordResetEmail(email);
+
+        // Best-effort sync record in Firestore users doc (if allowed by rules)
+        db.collection('users').doc(email).set({
+          email,
+          lastPasswordResetRequestedAt: new Date().toISOString()
+        }, { merge: true }).catch(() => {});
+
         closeForgotPasswordModal();
-        showToast(`${email} पर Password Reset link भेज दिया गया है! Inbox/Spam चेक करें।`);
+        showToast(`${email} पर Password Reset / Change link भेज दिया गया है! Inbox/Spam चेक करें।`);
       } catch (err) {
         const code = err && err.code ? err.code : '';
         if (code === 'auth/user-not-found') {
           showToast('Error: यह Email Firebase Auth में रजिस्टर्ड नहीं है।');
+        } else if (code === 'auth/invalid-email') {
+          showToast('Error: Email ID सही नहीं है।');
         } else {
           showToast('Error: ' + (err.message || code));
         }
