@@ -1320,7 +1320,7 @@
   </div>
 
   <!-- 1. GOOGLE LOGIN MODAL -->
-  <div id="authModal" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+  <div id="authModal" class="hidden">
     <div class="bg-white rounded-3xl max-w-sm w-full shadow-2xl border border-slate-200 p-6 sm:p-7 text-center space-y-4">
       <div class="flex justify-end">
         <button type="button" onclick="closeAuthModal()" class="text-slate-400 hover:text-slate-600">
@@ -4247,26 +4247,7 @@ function handleGoogleCredentialResponse(response) {
     }  
 
 function openAuthModal() {
-  document.getElementById('authModal').classList.remove('hidden');
-  switchIndexAuthTab('google');
-
-  const targetDiv = document.getElementById("googleSignInButtonDiv");
-  if (!targetDiv) return;
-
-  function tryRenderGoogleBtn(attempt = 0) {
-    if (window.google && google.accounts && google.accounts.id) {
-      google.accounts.id.initialize({
-        client_id: GOOGLE_CLIENT_ID,
-        callback: handleGoogleCredentialResponse
-      });
-      targetDiv.innerHTML = "";
-      google.accounts.id.renderButton(targetDiv, {
-        theme: "outline",
-        size: "large",
-        width: "280",
-        text: "signin_with",
-        shape: "pill"
-      });
+      window.location.href = "dashboard.html";
     } else if (attempt < 15) {
       setTimeout(() => tryRenderGoogleBtn(attempt + 1), 250);
     } else {
@@ -4491,8 +4472,8 @@ function openAuthModal() {
 
     function triggerSaveQuotationFlow() {
       if (!currentLoggedInUser) {
-        showToast('Kripya pehle Google se login karein!');
-        openAuthModal();
+        showToast('Dashboard par login karein...');
+        window.location.href = 'dashboard.html';
         return;
       }
 
@@ -5229,7 +5210,7 @@ function printFinalSavedQuotation() {
       if (authActionParam === 'dashboard') {
         setTimeout(() => openDashboardModal(), 300);
       } else if (authActionParam === 'login' && !currentLoggedInUser) {
-        setTimeout(() => openAuthModal(), 300);
+        window.location.href = 'dashboard.html';
       }
 
 // URL Parameters se direct Print Table ya Save Quotation Popup kholne ke liye
