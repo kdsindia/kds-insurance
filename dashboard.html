@@ -73,7 +73,7 @@
         <button type="button" onclick="openProfileModal()" class="bg-brand-gold hover:bg-amber-300 text-brand-dark font-black px-3.5 py-2 rounded-xl text-xs transition flex items-center gap-1.5 shadow">
           <i class="fa-solid fa-user-pen"></i> <span>Profile Update</span>
         </button>
-        <button type="button" id="btnOpenChangePass" onclick="openChangePasswordModal()" class="hidden bg-amber-400 hover:bg-amber-300 text-brand-dark font-black px-3.5 py-2 rounded-xl text-xs transition flex items-center gap-1.5 shadow">
+        <button type="button" id="btnOpenChangePass" onclick="openChangePasswordModal()" class="bg-amber-400 hover:bg-amber-300 text-brand-dark font-black px-3.5 py-2 rounded-xl text-xs transition flex items-center gap-1.5 shadow">
           <i class="fa-solid fa-key"></i> <span>Change Password</span>
         </button>
         <button type="button" onclick="refreshDashboardData()" class="bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold px-3.5 py-2 rounded-xl text-xs transition flex items-center gap-1.5">
@@ -597,10 +597,10 @@
       document.getElementById('dashHeaderActions')?.classList.remove('hidden');
       document.getElementById('statUserName').innerText = loggedUser.name || loggedUser.email;
 
-      // Show Change Password button only for Email/Password login users
+      // Keep Change Password & Profile Update buttons accessible in header
       const cpBtn = document.getElementById('btnOpenChangePass');
       if (cpBtn) {
-        cpBtn.classList.toggle('hidden', loggedUser.authProvider !== 'email');
+        cpBtn.classList.remove('hidden');
       }
 
       updateContactUI();
@@ -984,7 +984,12 @@
 
       const user = auth.currentUser;
       if (!user || !user.email) {
-        showToast('Password बदलने के लिए कृपया दोबारा Email से Login करें।');
+        showToast('Password बदलने के लिए कृपया Email/Password से Login करें।');
+        return;
+      }
+      const hasPass = user.providerData && user.providerData.some(p => p.providerId === 'password');
+      if (!hasPass) {
+        showToast('यह अकाउंट Google Login से जुड़ा है — इसका password Google Account से ही बदलें।');
         return;
       }
 
@@ -1004,17 +1009,42 @@
       }
     }
 
-    function openProfileModal() {
+    async function openProfileModal() {
       if (!loggedUser) return;
+      const emailKey = String(loggedUser.email || '').trim().toLowerCase();
       document.getElementById('puEmail').value = loggedUser.email || '';
       document.getElementById('puName').value = loggedUser.name || '';
       document.getElementById('puMobile1').value = loggedUser.mobile || '';
       document.getElementById('puMobile2').value = loggedUser.altMobile || '';
       document.getElementById('puAddress').value = loggedUser.address || '';
 
+      // Fetch latest saved profile from Firestore so second login always shows updated Name/Mobile/Address
+      if (emailKey) {
+        try {
+          let doc = await db.collection('users').doc(emailKey).get();
+          if (!doc.exists && loggedUser.email) {
+            doc = await db.collection('users').doc(loggedUser.email).get();
+          }
+          if (doc && doc.exists) {
+            const u = doc.data() || {};
+            loggedUser.name = u.name || loggedUser.name || '';
+            loggedUser.mobile = String(u.mobile || loggedUser.mobile || '').trim();
+            loggedUser.altMobile = String(u.altMobile || loggedUser.altMobile || '').trim();
+            loggedUser.address = u.address || loggedUser.address || '';
+            sessionStorage.setItem('kds_logged_user', JSON.stringify(loggedUser));
+            localStorage.setItem('kds_logged_user', JSON.stringify(loggedUser));
+            document.getElementById('puName').value = loggedUser.name;
+            document.getElementById('puMobile1').value = loggedUser.mobile;
+            document.getElementById('puMobile2').value = loggedUser.altMobile;
+            document.getElementById('puAddress').value = loggedUser.address;
+          }
+        } catch (e) {}
+      }
+
       const pwSec = document.getElementById('puPasswordSection');
       if (pwSec) {
-        const isEmailUser = loggedUser.authProvider === 'email' || (auth.currentUser && auth.currentUser.providerData && auth.currentUser.providerData.some(p => p.providerId === 'password'));
+        const hasPassProvider = !!(auth.currentUser && auth.currentUser.providerData && auth.currentUser.providerData.some(p => p.providerId === 'password'));
+        const isEmailUser = loggedUser.authProvider === 'email' || hasPassProvider;
         pwSec.classList.toggle('hidden', !isEmailUser);
       }
       document.getElementById('profileUpdateModal')?.classList.remove('hidden');
@@ -1122,22 +1152,41 @@
         const u = cred.user;
         if (!u || !u.email) { showToast('Google login में email नहीं मिला।'); return; }
         const emailClean = String(u.email).trim().toLowerCase();
+        let existing = {};
+        try {
+          let existingDoc = await db.collection('users').doc(emailClean).get();
+          if (!existingDoc.exists && u.email) {
+            existingDoc = await db.collection('users').doc(u.email).get();
+          }
+          if (existingDoc && existingDoc.exists) existing = existingDoc.data() || {};
+        } catch (e) {}
+
+        const finalName = existing.name || u.displayName || 'Client';
+        const finalMob1 = String(existing.mobile || '').trim();
+        const finalMob2 = String(existing.altMobile || '').trim();
+        const finalAddr = existing.address || '';
+
         await db.collection('users').doc(emailClean).set({
           email: emailClean,
-          name: u.displayName || 'Client',
-          photo: u.photoURL || '',
+          name: finalName,
+          mobile: finalMob1,
+          altMobile: finalMob2,
+          address: finalAddr,
+          photo: u.photoURL || existing.photo || '',
           uid: u.uid,
-          authProvider: 'google',
+          authProvider: existing.authProvider || 'google',
           lastLoginAt: new Date().toLocaleDateString('en-IN')
         }, { merge: true }).catch(() => {});
+
         await finalizeDashAuth({
-          name: u.displayName || 'Client',
+          name: finalName,
           email: emailClean,
-          photo: u.photoURL || '',
+          photo: u.photoURL || existing.photo || '',
           id: u.uid,
-          mobile: '',
-          altMobile: '',
-          authProvider: 'google'
+          mobile: finalMob1,
+          altMobile: finalMob2,
+          address: finalAddr,
+          authProvider: existing.authProvider || 'google'
         });
         showToast('Google Login सफल!');
       } catch (err) {
@@ -1223,6 +1272,7 @@
           loggedUser.name = u.name || loggedUser.name;
           loggedUser.mobile = String(u.mobile).trim();
           loggedUser.altMobile = String(u.altMobile || '').trim();
+          loggedUser.address = u.address || loggedUser.address || '';
           sessionStorage.setItem('kds_logged_user', JSON.stringify(loggedUser));
           localStorage.setItem('kds_logged_user', JSON.stringify(loggedUser));
           showDashboardView();
