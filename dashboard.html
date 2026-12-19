@@ -100,16 +100,9 @@
           अपनी सेव की गई पॉलिसियां, कोटेशन नंबर और सुरक्षित PDF डाउनलोड देखने के लिए अपने Google अकाउंट से साइन-इन करें।
         </p>
       </div>
-      <div id="dashGoogleBtnDiv" class="flex justify-center pt-1"></div>
-
-      <div class="mt-4 pt-4 border-t border-slate-100 text-left space-y-3 text-xs">
-        <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-xl font-bold text-[11px]">
-          <button type="button" id="dashTabGoogle" onclick="switchDashAuthTab('google')" class="py-1.5 rounded-lg bg-brand-navy text-white cursor-pointer flex items-center justify-center gap-1.5"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.78-.07-1.53-.2-2.25H12v4.26h6.45a5.52 5.52 0 0 1-2.39 3.62v3.01h3.87c2.27-2.09 3.56-5.17 3.56-8.98z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.94-2.91l-3.87-3.01c-1.07.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.26v3.11A11.99 11.99 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.27 14.27A7.2 7.2 0 0 1 4.89 12c0-.79.14-1.56.38-2.27V6.62H1.26A11.99 11.99 0 0 0 0 12c0 1.94.46 3.77 1.26 5.38l4.01-3.11z"/><path fill="#EA4335" d="M12 4.77c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.94 1.19 15.23 0 12 0A11.99 11.99 0 0 0 1.26 6.62l4.01 3.11c.95-2.85 3.6-4.96 6.73-4.96z"/></svg><span>Google</span></button>
-          <button type="button" id="dashTabEmail" onclick="switchDashAuthTab('email')" class="py-1.5 rounded-lg text-slate-700 cursor-pointer flex items-center justify-center gap-1.5"><i class="fa-solid fa-envelope"></i><span>Email Login</span></button>
-        </div>
-
-        <!-- Clean Email / Password Login + Forgot Password -->
-        <div id="dashEmailAuthBox" class="hidden space-y-2.5">
+      <div class="mt-2 pt-4 border-t border-slate-100 text-left space-y-3 text-xs">
+        <!-- Email / Password Login Directly Visible -->
+        <div id="dashEmailAuthBox" class="space-y-2.5">
           <div>
             <label class="block text-[11px] font-bold text-slate-600 mb-1">Email ID *</label>
             <input type="email" id="dashAuthEmail" placeholder="example@gmail.com" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold focus:outline-none focus:ring-2 focus:ring-brand-navy" />
@@ -132,9 +125,9 @@
           </div>
         </div>
 
-        <!-- Styled Google Login Card Below Tabs (with crisp Google logo) -->
+        <!-- Styled Google Login Button (Firebase Google Auth Popup -> Console Users) -->
         <div id="dashGoogleQuickCard" class="pt-1">
-          <button type="button" onclick="triggerGoogleSignInHelper()" class="w-full bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-black py-2.5 px-4 rounded-xl transition shadow-sm flex items-center justify-center gap-2.5">
+          <button type="button" id="btnFirebaseGoogleLogin" onclick="triggerGoogleSignInHelper()" class="w-full bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-black py-2.5 px-4 rounded-xl transition shadow-sm flex items-center justify-center gap-2.5 cursor-pointer">
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.78-.07-1.53-.2-2.25H12v4.26h6.45a5.52 5.52 0 0 1-2.39 3.62v3.01h3.87c2.27-2.09 3.56-5.17 3.56-8.98z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.94-2.91l-3.87-3.01c-1.07.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.26v3.11A11.99 11.99 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.27 14.27A7.2 7.2 0 0 1 4.89 12c0-.79.14-1.56.38-2.27V6.62H1.26A11.99 11.99 0 0 0 0 12c0 1.94.46 3.77 1.26 5.38l4.01-3.11z"/><path fill="#EA4335" d="M12 4.77c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.94 1.19 15.23 0 12 0A11.99 11.99 0 0 0 1.26 6.62l4.01 3.11c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
             <span>Continue with Google</span>
           </button>
@@ -1119,15 +1112,42 @@
       }
     }
 
-    function triggerGoogleSignInHelper() {
-      const gBtn = document.querySelector('#dashGoogleBtnDiv [role="button"]') || document.querySelector('#dashGoogleBtnDiv iframe');
-      if (gBtn && typeof gBtn.click === 'function') {
-        gBtn.click();
-      } else if (window.google && google.accounts && google.accounts.id) {
-        google.accounts.id.prompt();
-      } else {
-        switchDashAuthTab('google');
-        showToast('कृपया ऊपर Google बटन से साइन-इन करें।');
+    async function triggerGoogleSignInHelper() {
+      const btn = document.getElementById('btnFirebaseGoogleLogin');
+      if (btn) { btn.disabled = true; btn.classList.add('opacity-70'); }
+      try {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        const cred = await auth.signInWithPopup(provider);
+        const u = cred.user;
+        if (!u || !u.email) { showToast('Google login में email नहीं मिला।'); return; }
+        const emailClean = String(u.email).trim().toLowerCase();
+        await db.collection('users').doc(emailClean).set({
+          email: emailClean,
+          name: u.displayName || 'Client',
+          photo: u.photoURL || '',
+          uid: u.uid,
+          authProvider: 'google',
+          lastLoginAt: new Date().toLocaleDateString('en-IN')
+        }, { merge: true }).catch(() => {});
+        await finalizeDashAuth({
+          name: u.displayName || 'Client',
+          email: emailClean,
+          photo: u.photoURL || '',
+          id: u.uid,
+          mobile: '',
+          altMobile: '',
+          authProvider: 'google'
+        });
+        showToast('Google Login सफल!');
+      } catch (err) {
+        if (err && err.code === 'auth/popup-blocked') {
+          showToast('Popup block है — browser mein popup allow karein.');
+        } else if (err && err.code !== 'auth/popup-closed-by-user') {
+          showToast('Google Login Error: ' + (err.code || err.message));
+        }
+      } finally {
+        if (btn) { btn.disabled = false; btn.classList.remove('opacity-70'); }
       }
     }
 
@@ -1148,8 +1168,19 @@
       if (!email) { showToast('कृपया सही Email ID दर्ज करें।'); return; }
 
       btn.disabled = true;
-      btn.innerText = 'Sending...';
+      btn.innerText = 'Checking...';
       try {
+        const methods = await auth.fetchSignInMethodsForEmail(email);
+        let existsInUsers = false;
+        if (!methods || methods.length === 0) {
+          const doc = await db.collection('users').doc(email).get().catch(() => null);
+          existsInUsers = !!(doc && doc.exists);
+        }
+        if ((!methods || methods.length === 0) && !existsInUsers) {
+          showToast('Error: यह Email User List में रजिस्टर्ड नहीं है — Reset mail नहीं भेजा गया।');
+          return;
+        }
+        btn.innerText = 'Sending...';
         await auth.sendPasswordResetEmail(email);
         closeForgotPasswordModal();
         showToast(`${email} पर Password Reset link भेज दिया गया है! Inbox/Spam चेक करें।`);
