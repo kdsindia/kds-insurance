@@ -19,6 +19,7 @@
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
 
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
@@ -63,20 +64,85 @@
   <!-- Main Vault Area -->
   <main class="max-w-4xl mx-auto px-4 py-10 flex-grow w-full space-y-6">
 
-    <!-- 1. LOCKED / LOGIN REQUIRED STATE -->
-    <section id="dlLoginGate" class="max-w-md mx-auto bg-white rounded-3xl shadow-xl border-2 border-brand-gold/50 p-7 sm:p-9 text-center space-y-5">
-      <div class="w-16 h-16 rounded-2xl bg-rose-100 text-rose-700 mx-auto flex items-center justify-center text-3xl shadow-inner">
-        <i class="fa-solid fa-lock"></i>
+    <!-- 1. LOCKED / LOGIN REQUIRED STATE (SAME AS DASHBOARD) -->
+    <section id="dlLoginGate" class="max-w-md mx-auto bg-white rounded-3xl shadow-xl border border-slate-200 p-7 sm:p-9 text-center space-y-5">
+      <div class="w-16 h-16 rounded-2xl bg-brand-navy text-brand-gold mx-auto flex items-center justify-center text-3xl shadow-md">
+        <i class="fa-solid fa-user-lock"></i>
       </div>
       <div>
-        <h2 class="text-xl font-black text-brand-navy">डाउनलोड के लिए Login जरूरी है</h2>
-        <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
-          यह पॉलिसी दस्तावेज सुरक्षित है। बिना लॉगिन के कोई भी फाइल डाउनलोड नहीं की जा सकती। कृपया अपने रजिस्टर्ड Google अकाउंट से लॉगिन करें।
+        <h2 class="text-xl font-black text-brand-navy">डाउनलोड के लिए Login करें</h2>
+        <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+          अपनी सेव की गई पॉलिसियां, कोटेशन नंबर और सुरक्षित PDF डाउनलोड देखने के लिए अपने Email या Google अकाउंट से साइन-इन करें।
         </p>
       </div>
-      <div id="dlGoogleBtnDiv" class="flex justify-center pt-1"></div>
-      <div class="pt-2 border-t border-slate-100 text-[11px] text-slate-400">
+
+      <div class="mt-2 pt-4 border-t border-slate-100 text-left space-y-3 text-xs">
+        <div id="dlEmailAuthBox" class="space-y-2.5">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Email ID *</label>
+            <input type="email" id="dlAuthEmail" placeholder="example@gmail.com" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold focus:outline-none focus:ring-2 focus:ring-brand-navy" />
+          </div>
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <label class="block text-[11px] font-bold text-slate-600">Password *</label>
+              <button type="button" onclick="openDlForgotPasswordModal()" class="text-[11px] font-black text-brand-lightBlue hover:underline">Forgot Password?</button>
+            </div>
+            <input type="password" id="dlAuthPass" placeholder="Password दर्ज करें" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold focus:outline-none focus:ring-2 focus:ring-brand-navy" />
+          </div>
+          <button type="button" onclick="dlEmailLogin()" class="w-full bg-brand-navy hover:bg-brand-lightBlue text-white font-black py-2.5 rounded-xl transition shadow">Login करें &rarr;</button>
+          <div class="pt-2 border-t border-slate-100 text-center">
+            <span class="text-slate-500 font-semibold">नया अकाउंट बनाना है? </span>
+            <button type="button" onclick="openDlSignupView()" class="text-emerald-700 hover:underline font-black">नया Sign Up करें &rarr;</button>
+          </div>
+          <div id="dlVerifyNotice" class="hidden bg-amber-50 border border-amber-300 text-amber-900 rounded-xl p-2.5 text-[11px] font-bold space-y-1.5">
+            <div id="dlVerifyNoticeText">Email verify होने के बाद ही account active होगा।</div>
+            <button type="button" onclick="dlResendVerification()" class="bg-amber-600 hover:bg-amber-700 text-white font-black px-3 py-1 rounded-lg text-[10.5px]">Resend Verification Mail</button>
+          </div>
+        </div>
+
+        <div id="dlGoogleQuickCard" class="pt-1">
+          <button type="button" id="btnDlFirebaseGoogleLogin" onclick="triggerDlGoogleSignIn()" class="w-full bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-black py-2.5 px-4 rounded-xl transition shadow-sm flex items-center justify-center gap-2.5 cursor-pointer">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.78-.07-1.53-.2-2.25H12v4.26h6.45a5.52 5.52 0 0 1-2.39 3.62v3.01h3.87c2.27-2.09 3.56-5.17 3.56-8.98z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.94-2.91l-3.87-3.01c-1.07.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.26v3.11A11.99 11.99 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.27 14.27A7.2 7.2 0 0 1 4.89 12c0-.79.14-1.56.38-2.27V6.62H1.26A11.99 11.99 0 0 0 0 12c0 1.94.46 3.77 1.26 5.38l4.01-3.11z"/><path fill="#EA4335" d="M12 4.77c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.94 1.19 15.23 0 12 0A11.99 11.99 0 0 0 1.26 6.62l4.01 3.11c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
+            <span>Continue with Google</span>
+          </button>
+        </div>
+      </div>
+
+      <p class="text-[11px] text-slate-400">
         <i class="fa-solid fa-circle-info mr-1 text-brand-lightBlue"></i> लॉगिन के बाद आपकी पॉलिसी अपने आप सत्यापित होकर डाउनलोड के लिए तैयार हो जाएगी।
+      </p>
+    </section>
+
+    <!-- 1B. SEPARATE EMAIL SIGN UP VIEW (SAME AS DASHBOARD) -->
+    <section id="dlSignupSection" class="hidden max-w-md mx-auto bg-white rounded-3xl shadow-xl border-2 border-emerald-200 p-7 sm:p-9 text-center space-y-4">
+      <div class="w-16 h-16 rounded-2xl bg-emerald-600 text-white mx-auto flex items-center justify-center text-3xl shadow-md">
+        <i class="fa-solid fa-user-plus"></i>
+      </div>
+      <div>
+        <h2 class="text-xl font-black text-brand-navy">नया अकाउंट बनाएं (Sign Up)</h2>
+        <p class="text-xs text-slate-500 mt-1">अपनी जानकारी भरकर ईमेल से नया खाता शुरू करें।</p>
+      </div>
+      <div class="space-y-3 text-left text-xs">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">आपका पूरा नाम *</label>
+          <input type="text" id="dlSignupName" placeholder="उदा. यशपाल सिंह" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Email ID *</label>
+          <input type="email" id="dlSignupEmail" placeholder="example@gmail.com" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Password (कम से कम 6 अक्षर) *</label>
+          <input type="password" id="dlSignupPass" placeholder="मजबूत Password बनाएं" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
+        </div>
+        <button type="button" onclick="dlEmailSignup()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3 rounded-xl text-sm shadow transition">Sign Up करें</button>
+        <div id="dlSignupVerifyNotice" class="hidden bg-amber-50 border border-amber-300 text-amber-900 rounded-xl p-2.5 text-[11px] font-bold space-y-1.5">
+          <div id="dlSignupVerifyNoticeText"></div>
+          <button type="button" onclick="dlResendVerification()" class="bg-amber-600 hover:bg-amber-700 text-white font-black px-3 py-1 rounded-lg text-[10.5px]">Resend Verification Mail</button>
+        </div>
+        <div class="pt-2 border-t border-slate-100 text-center">
+          <button type="button" onclick="backToDlLoginView()" class="text-brand-navy hover:underline font-black">&larr; वापस Login पर जाएं</button>
+        </div>
       </div>
     </section>
 
@@ -153,6 +219,34 @@
 
   </main>
 
+  <!-- Forgot Password Request Modal -->
+  <div id="dlForgotPasswordModal" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full shadow-2xl border border-slate-200 p-6 space-y-4">
+      <div class="flex justify-between items-center pb-2 border-b border-slate-100">
+        <h3 class="text-base font-black text-brand-navy flex items-center gap-2">
+          <i class="fa-solid fa-envelope-circle-check text-brand-gold"></i> Forgot Password Request
+        </h3>
+        <button type="button" onclick="closeDlForgotPasswordModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form onsubmit="handleDlForgotPasswordSubmit(event)" class="space-y-3 text-xs">
+        <p class="text-slate-500 leading-relaxed">अपना रजिस्टर्ड Email ID दर्ज करें — हम आपको Password Reset लिंक भेज देंगे।</p>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Registered Email ID *</label>
+          <input type="email" id="dlFpEmail" required placeholder="example@gmail.com" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
+        </div>
+        <button type="submit" id="btnDlSendResetLink" class="w-full bg-brand-navy hover:bg-brand-lightBlue text-white font-black py-2.5 rounded-xl text-sm shadow transition">
+          Reset Link भेजें
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="dlToastBox" class="fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl border border-slate-700 text-xs font-bold hidden flex items-center gap-2.5">
+    <i class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+    <span id="dlToastText">Done</span>
+  </div>
+
   <!-- Unified Corporate Footer -->
   <div id="kds-footer"></div>
   <script src="layout.js"></script>
@@ -171,8 +265,181 @@
     };
     if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
+    const auth = firebase.auth();
 
     let loggedUser = null;
+    let lastDlUnverifiedUser = null;
+
+    function showDlToast(msg) {
+      const box = document.getElementById('dlToastBox');
+      if (!box) return;
+      document.getElementById('dlToastText').innerText = msg;
+      box.classList.remove('hidden');
+      setTimeout(() => box.classList.add('hidden'), 3500);
+    }
+
+    function openDlSignupView() {
+      document.getElementById('dlLoginGate')?.classList.add('hidden');
+      document.getElementById('dlSignupSection')?.classList.remove('hidden');
+    }
+
+    function backToDlLoginView() {
+      document.getElementById('dlSignupSection')?.classList.add('hidden');
+      document.getElementById('dlLoginGate')?.classList.remove('hidden');
+    }
+
+    function openDlForgotPasswordModal() {
+      const currentEmail = (document.getElementById('dlAuthEmail')?.value || '').trim();
+      document.getElementById('dlFpEmail').value = currentEmail;
+      document.getElementById('dlForgotPasswordModal')?.classList.remove('hidden');
+    }
+
+    function closeDlForgotPasswordModal() {
+      document.getElementById('dlForgotPasswordModal')?.classList.add('hidden');
+    }
+
+    async function handleDlForgotPasswordSubmit(e) {
+      e.preventDefault();
+      const email = (document.getElementById('dlFpEmail')?.value || '').trim().toLowerCase();
+      const btn = document.getElementById('btnDlSendResetLink');
+      if (!email) { showDlToast('कृपया सही Email ID दर्ज करें।'); return; }
+      btn.disabled = true;
+      btn.innerText = 'Sending...';
+      try {
+        await auth.sendPasswordResetEmail(email);
+        db.collection('users').doc(email).set({ email, lastPasswordResetRequestedAt: new Date().toISOString() }, { merge: true }).catch(() => {});
+        closeDlForgotPasswordModal();
+        showDlToast(`${email} पर Password Reset link भेज दिया गया है! Inbox/Spam चेक करें।`);
+      } catch (err) {
+        showDlToast('Error: ' + (err.code === 'auth/user-not-found' ? 'यह Email रजिस्टर्ड नहीं है।' : (err.message || err.code)));
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Reset Link भेजें';
+      }
+    }
+
+    function showDlVerifyNotice(msg) {
+      const box = document.getElementById('dlVerifyNotice');
+      const txt = document.getElementById('dlVerifyNoticeText');
+      if (txt) txt.innerText = msg;
+      if (box) box.classList.remove('hidden');
+      const sBox = document.getElementById('dlSignupVerifyNotice');
+      const sTxt = document.getElementById('dlSignupVerifyNoticeText');
+      if (sTxt) sTxt.innerText = msg;
+      if (sBox) sBox.classList.remove('hidden');
+    }
+
+    function dlResendVerification() {
+      if (!lastDlUnverifiedUser) {
+        showDlToast('पहले Email और Password डालकर Login/Signup करें।');
+        return;
+      }
+      lastDlUnverifiedUser.sendEmailVerification()
+        .then(() => showDlToast('Verification mail दोबारा भेज दिया गया है!'))
+        .catch(err => showDlToast(err.message || 'Mail भेजने में समस्या आई।'));
+    }
+
+    function dlEmailSignup() {
+      const name = (document.getElementById('dlSignupName')?.value || '').trim();
+      const email = (document.getElementById('dlSignupEmail')?.value || '').trim().toLowerCase();
+      const pass = (document.getElementById('dlSignupPass')?.value || '').trim();
+      if (!name || !email || pass.length < 6) {
+        showDlToast('नाम, सही Email और कम से कम 6 अक्षर का Password डालें।');
+        return;
+      }
+      auth.createUserWithEmailAndPassword(email, pass)
+        .then(async (cred) => {
+          lastDlUnverifiedUser = cred.user;
+          sessionStorage.setItem('kds_pending_verify_' + email, name);
+          await cred.user.sendEmailVerification().catch(() => {});
+          await auth.signOut().catch(() => {});
+          showDlVerifyNotice(`${email} पर verification link भेजा गया है। Inbox/Spam में verify करने के बाद Login करें।`);
+          showDlToast('Verification link भेज दिया गया है!');
+        })
+        .catch(err => showDlToast(err.message || 'Signup failed'));
+    }
+
+    function dlEmailLogin() {
+      const email = (document.getElementById('dlAuthEmail')?.value || '').trim().toLowerCase();
+      const pass = (document.getElementById('dlAuthPass')?.value || '').trim();
+      if (!email || !pass) { showDlToast('Email और Password डालें।'); return; }
+      auth.signInWithEmailAndPassword(email, pass)
+        .then(async (cred) => {
+          if (!cred.user.emailVerified) {
+            lastDlUnverifiedUser = cred.user;
+            await auth.signOut().catch(() => {});
+            showDlVerifyNotice('आपका Email अभी verify नहीं हुआ है। पहले verification link पर क्लिक करें।');
+            showDlToast('पहले Email verify करें!');
+            return;
+          }
+          let existing = {};
+          try {
+            const doc = await db.collection('users').doc(email).get();
+            if (doc && doc.exists) existing = doc.data() || {};
+          } catch (_) {}
+          const savedName = existing.name || sessionStorage.getItem('kds_pending_verify_' + email) || cred.user.displayName || email.split('@')[0];
+          sessionStorage.removeItem('kds_pending_verify_' + email);
+          loggedUser = {
+            name: savedName,
+            email,
+            photo: '',
+            id: cred.user.uid,
+            mobile: String(existing.mobile || '').trim(),
+            altMobile: String(existing.altMobile || '').trim(),
+            authProvider: 'email'
+          };
+          sessionStorage.setItem('kds_logged_user', JSON.stringify(loggedUser));
+          localStorage.setItem('kds_logged_user', JSON.stringify(loggedUser));
+          if (typeof updateSharedAuthUI === 'function') updateSharedAuthUI();
+          document.getElementById('dlSignupSection')?.classList.add('hidden');
+          loadAuthorizedPolicies();
+        })
+        .catch(err => showDlToast(err.message || 'Login failed'));
+    }
+
+    async function triggerDlGoogleSignIn() {
+      const btn = document.getElementById('btnDlFirebaseGoogleLogin');
+      if (btn) { btn.disabled = true; btn.classList.add('opacity-70'); }
+      try {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        const cred = await auth.signInWithPopup(provider);
+        const u = cred.user;
+        if (!u || !u.email) { showDlToast('Google login में email नहीं मिला।'); return; }
+        const emailClean = String(u.email).trim().toLowerCase();
+        let existing = {};
+        try {
+          let doc = await db.collection('users').doc(emailClean).get();
+          if (!doc.exists && u.email) doc = await db.collection('users').doc(u.email).get();
+          if (doc && doc.exists) existing = doc.data() || {};
+        } catch (_) {}
+        const finalName = existing.name || u.displayName || 'Client';
+        const finalMob1 = String(existing.mobile || '').trim();
+        const finalMob2 = String(existing.altMobile || '').trim();
+        await db.collection('users').doc(emailClean).set({
+          email: emailClean, name: finalName, mobile: finalMob1, altMobile: finalMob2,
+          photo: u.photoURL || existing.photo || '', uid: u.uid,
+          authProvider: existing.authProvider || 'google', lastLoginAt: new Date().toLocaleDateString('en-IN')
+        }, { merge: true }).catch(() => {});
+        loggedUser = {
+          name: finalName, email: emailClean, photo: u.photoURL || existing.photo || '',
+          id: u.uid, mobile: finalMob1, altMobile: finalMob2, authProvider: existing.authProvider || 'google'
+        };
+        sessionStorage.setItem('kds_logged_user', JSON.stringify(loggedUser));
+        localStorage.setItem('kds_logged_user', JSON.stringify(loggedUser));
+        if (typeof updateSharedAuthUI === 'function') updateSharedAuthUI();
+        document.getElementById('dlSignupSection')?.classList.add('hidden');
+        loadAuthorizedPolicies();
+      } catch (err) {
+        if (err && err.code === 'auth/popup-blocked') {
+          showDlToast('Popup block है — browser mein popup allow karein.');
+        } else if (err && err.code !== 'auth/popup-closed-by-user') {
+          showDlToast('Google Login Error: ' + (err.code || err.message));
+        }
+      } finally {
+        if (btn) { btn.disabled = false; btn.classList.remove('opacity-70'); }
+      }
+    }
 
     // Converts Google Drive view/share links to Direct Download URL automatically
     function getDirectDownloadUrl(rawUrl) {
