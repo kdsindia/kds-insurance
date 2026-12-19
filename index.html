@@ -1359,6 +1359,10 @@
             <button type="button" onclick="idxEmailLogin()" class="bg-brand-navy hover:bg-brand-lightBlue text-white font-black py-2.5 rounded-xl">Login</button>
             <button type="button" onclick="idxEmailSignup()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 rounded-xl">Signup</button>
           </div>
+          <div id="idxVerifyNotice" class="hidden bg-amber-50 border border-amber-300 text-amber-900 rounded-xl p-2.5 text-[11px] font-bold space-y-1.5">
+            <div id="idxVerifyNoticeText">Email verify होने के बाद ही account active होगा।</div>
+            <button type="button" onclick="idxResendVerification()" class="bg-amber-600 hover:bg-amber-700 text-white font-black px-3 py-1 rounded-lg text-[10.5px]">Resend Verification Mail</button>
+          </div>
         </div>
 
         <!-- Firebase Phone Auth (SMS OTP) -->
@@ -1573,7 +1577,7 @@
     const GOOGLE_SHEET_API_URL = "https://script.google.com/macros/s/AKfycbwMJOgO-FJFf9zOxHrilfkLM5CNqo8cR2HzLZNsozG5QlAN7rDEnv1ZG1AzMj6ig_Nw/exec";
 
     const firebaseConfig = {
-      apiKey: "AIzaSyByZCEr6fYkDh3pBOS8wfqi6bQLXcRYDGU",
+      apiKey: "AIzaSyByZCEr6FYkDh3pBOS8wfqi6bQLXcRYDGU",
       authDomain: "kds-insurance.firebaseapp.com",
       projectId: "kds-insurance",
       storageBucket: "kds-insurance.firebasestorage.app",
@@ -4314,6 +4318,25 @@ function handleGoogleCredentialResponse(response) {
       }
     }
 
+    let lastUnverifiedIdxUser = null;
+
+    function showIdxVerifyNotice(msg) {
+      const box = document.getElementById('idxVerifyNotice');
+      const txt = document.getElementById('idxVerifyNoticeText');
+      if (txt) txt.innerText = msg;
+      if (box) box.classList.remove('hidden');
+    }
+
+    function idxResendVerification() {
+      if (!lastUnverifiedIdxUser) {
+        showToast('पहले Email और Password डालकर Login/Signup करें।');
+        return;
+      }
+      lastUnverifiedIdxUser.sendEmailVerification()
+        .then(() => showToast('Verification mail दोबारा भेज दिया गया है!'))
+        .catch(err => showToast(err.message || 'Mail भेजने में समस्या आई।'));
+    }
+
     function idxEmailSignup() {
       const name = (document.getElementById('idxAuthName')?.value || '').trim() || 'Client';
       const email = (document.getElementById('idxAuthEmail')?.value || '').trim().toLowerCase();
@@ -4322,9 +4345,12 @@ function handleGoogleCredentialResponse(response) {
 
       auth.createUserWithEmailAndPassword(email, pass)
         .then(async (cred) => {
-          await db.collection('users').doc(email).set({ email, name, mobile: '', altMobile: '' }, { merge: true }).catch(() => {});
-          await finalizeFirebaseUserSession({ name, email, photo: '', id: cred.user.uid, mobile: '', altMobile: '' }, false);
-          showToast('Signup सफल!');
+          lastUnverifiedIdxUser = cred.user;
+          sessionStorage.setItem('kds_pending_verify_' + email, name);
+          await cred.user.sendEmailVerification().catch(() => {});
+          await auth.signOut().catch(() => {});
+          showIdxVerifyNotice(`${email} पर verification link भेजा गया है। Inbox/Spam में verify करने के बाद ही Login करें।`);
+          showToast('Verification link भेज दिया गया है!');
         })
         .catch(err => showToast(err.message || 'Signup failed'));
     }
@@ -4336,8 +4362,19 @@ function handleGoogleCredentialResponse(response) {
 
       auth.signInWithEmailAndPassword(email, pass)
         .then(async (cred) => {
-          await finalizeFirebaseUserSession({ name: cred.user.displayName || email.split('@')[0], email, photo: '', id: cred.user.uid, mobile: '', altMobile: '' }, false);
-          showToast('Login सफल!');
+          if (!cred.user.emailVerified) {
+            lastUnverifiedIdxUser = cred.user;
+            await auth.signOut().catch(() => {});
+            showIdxVerifyNotice('आपका Email अभी verify नहीं हुआ है। पहले verification link पर क्लिक करें।');
+            showToast('पहले Email verify करें!');
+            return;
+          }
+          const savedName = sessionStorage.getItem('kds_pending_verify_' + email) || cred.user.displayName || email.split('@')[0];
+          sessionStorage.removeItem('kds_pending_verify_' + email);
+          await db.collection('users').doc(email).set({ email, name: savedName, emailVerified: true }, { merge: true }).catch(() => {});
+          await finalizeFirebaseUserSession({ name: savedName, email, photo: '', id: cred.user.uid, mobile: '', altMobile: '' }, false);
+          showToast('Email verified — Login सफल!');
+          if (typeof openDashboardModal === 'function') setTimeout(() => openDashboardModal(), 300);
         })
         .catch(err => showToast(err.message || 'Login failed'));
     }
@@ -4371,6 +4408,7 @@ function handleGoogleCredentialResponse(response) {
             altMobile: ''
           }, true);
           showToast('Mobile OTP से Login सफल!');
+          if (typeof openDashboardModal === 'function') setTimeout(() => openDashboardModal(), 300);
         })
         .catch(() => showToast('गलत OTP!'));
     }
