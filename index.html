@@ -1340,9 +1340,6 @@
       <!-- Official Google Button Render Container -->
       <div id="googleSignInButtonDiv" class="flex justify-center pt-2"></div>
 
-<!-- Official Google Button Render Container -->
-      <div id="googleSignInButtonDiv" class="flex justify-center pt-2"></div>
-
       <!-- (C) YAHAN RAKHEIN: Google + Email/Password + Mobile OTP Tabs -->
       <div id="recaptcha-container" class="flex justify-center mt-2"></div>
 
@@ -1376,7 +1373,7 @@
             <button type="button" onclick="idxVerifyPhoneOtp()" class="bg-brand-navy hover:bg-brand-lightBlue text-white font-black px-4 rounded-xl shrink-0">Verify</button>
           </div>
         </div>
-      </button>
+      </div>
     </div>
   </div>
     
@@ -4068,7 +4065,6 @@ function switchMainTab(tab) {
     // GOOGLE IDENTITY AUTHENTICATION & QUOTATION STORAGE ENGINE
     // =========================================================================
     let currentLoggedInUser = null;
-    const GOOGLE_CLIENT_ID = "418446717578-9241s3h4pc44agohfkc8t2ift9jtpfau.apps.googleusercontent.com";
 
 function checkAuthStatus() {
   const savedUser = sessionStorage.getItem('kds_logged_user'); // Yahan badlein
@@ -4080,12 +4076,6 @@ function checkAuthStatus() {
     }
   }
 }
-const authAction = new URLSearchParams(window.location.search).get('action');
-      if (authAction === 'dashboard') {
-        setTimeout(() => openDashboardModal(), 300);
-      } else if (authAction === 'login' && !currentLoggedInUser) {
-        setTimeout(() => openAuthModal(), 300);
-      }
     function updateAuthNavUI() {
       if (typeof updateSharedAuthUI === 'function') updateSharedAuthUI();
       const badge = document.getElementById('dashboardUserBadge');
@@ -4278,9 +4268,6 @@ function handleGoogleCredentialResponse(response) {
     function closeAuthModal() {
       document.getElementById('authModal').classList.add('hidden');
     }
-function closeAuthModal() {
-      document.getElementById('authModal').classList.add('hidden');
-    }
 
     // <-- YAHAN LINE 4281 PAR PASTE KAREIN -->
     let idxOtpConfirmation = null;
@@ -4389,7 +4376,6 @@ function closeAuthModal() {
     }
 
     async function fetchUserQuotationsFromSheet(userEmail) {
-async function fetchUserQuotationsFromSheet(userEmail) {
       if (!userEmail) return;
 
       let fbQuotes = [];
