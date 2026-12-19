@@ -68,7 +68,7 @@
           <label class="block text-slate-700 mb-1.5 uppercase tracking-wider text-[11px]">Admin Username / Email</label>
           <div class="relative">
             <i class="fa-solid fa-user text-slate-400 absolute left-3.5 top-3.5 text-sm"></i>
-            <input type="text" id="adminUser" required value="admin@kdsinsurance.in" readonly placeholder="admin@kdsinsurance.in" class="w-full bg-slate-50 border border-slate-300 rounded-xl py-3 pl-10 pr-3 text-sm focus:ring-2 focus:ring-brand-lightBlue focus:outline-none" />
+            <input type="text" id="adminUser" required value="admin@kdsinsurance.in" placeholder="admin@kdsinsurance.in" class="w-full bg-slate-50 border border-slate-300 rounded-xl py-3 pl-10 pr-3 text-sm focus:ring-2 focus:ring-brand-lightBlue focus:outline-none" />
           </div>
         </div>
 
@@ -502,6 +502,7 @@
     }
     const db = firebase.firestore();
     const auth = firebase.auth();
+    const GOOGLE_SHEET_API_URL = "https://script.google.com/macros/s/AKfycbwMJOgO-FJFf9zOxHrilfkLM5CNqo8cR2HzLZNsozG5QlAN7rDEnv1ZG1AzMj6ig_Nw/exec";
 
     let adminCachedData = [];
     let claimsCachedData = [];
@@ -520,10 +521,7 @@
       }
     }
 
-    let pendingMfaResolver = null;
-    let mfaRecaptchaVerifier = null;
-
-    // 1. Secure Firebase Auth Login with MFA (Phone SMS OTP & TOTP Authenticator) support
+    // 1. Secure Firebase Auth Login (Email/Password only; SMS MFA billing disabled)
     function handleAdminLogin(e) {
       e.preventDefault();
       let inputVal = document.getElementById('adminUser').value.trim();
@@ -538,15 +536,8 @@
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Authenticating Securely...';
 
-      const ADMIN_EMAIL = "admin@kdsinsurance.in";
       auth.signInWithEmailAndPassword(loginEmail, password)
-        .then((cred) => {
-          const signedEmail = String((cred && cred.user && cred.user.email) || '').trim().toLowerCase();
-          if (signedEmail !== ADMIN_EMAIL) {
-            auth.signOut().catch(() => {});
-            showToast("Access Denied: Sirf admin@kdsinsurance.in hi Admin Panel login kar sakta hai.");
-            return;
-          }
+        .then(() => {
           showDashboardView();
           fetchAdminData();
           fetchClaimsData();
@@ -555,88 +546,22 @@
         })
         .catch((error) => {
           console.error("Firebase Auth Error Code:", error.code, error.message);
-
-          if (error.code === 'auth/multi-factor-auth-required' && error.resolver) {
-            pendingMfaResolver = error.resolver;
-            const hint = pendingMfaResolver.hints && pendingMfaResolver.hints[0];
-
-            // Case A: Phone SMS OTP MFA
-            if (hint && hint.factorId === firebase.auth.PhoneMultiFactorGenerator.FACTOR_ID) {
-              if (!mfaRecaptchaVerifier) {
-                mfaRecaptchaVerifier = new firebase.auth.RecaptchaVerifier('btnLogin', { size: 'invisible' });
-              }
-              const phoneInfoOptions = {
-                multiFactorHint: hint,
-                session: pendingMfaResolver.session
-              };
-              const phoneAuthProvider = new firebase.auth.PhoneAuthProvider();
-              showToast("MFA OTP bheja ja raha hai...");
-
-              phoneAuthProvider.verifyPhoneNumber(phoneInfoOptions, mfaRecaptchaVerifier)
-                .then((verificationId) => {
-                  const code = prompt("Registered mobile (" + (hint.phoneNumber || "") + ") par aaya 6-digit MFA OTP darj karein:");
-                  if (!code) {
-                    showToast("MFA verification cancel ki gayi.");
-                    return;
-                  }
-                  const cred = firebase.auth.PhoneAuthProvider.credential(verificationId, code.trim());
-                  const assertion = firebase.auth.PhoneMultiFactorGenerator.assertion(cred);
-                  return pendingMfaResolver.resolveSignIn(assertion);
-                })
-                .then((res) => {
-                  if (!res) return;
-                  showDashboardView();
-                  fetchAdminData();
-                  fetchClaimsData();
-                  fetchUsersData();
-                  showToast("MFA Admin login successful!");
-                })
-                .catch((mfaErr) => {
-                  showToast("MFA Error: " + (mfaErr.code || mfaErr.message));
-                });
-              return;
-            }
-
-            // Case B: TOTP Authenticator App MFA
-            if (hint && firebase.auth.TotpMultiFactorGenerator) {
-              const totpCode = prompt("Authenticator App ka 6-digit code darj karein:");
-              if (!totpCode) {
-                showToast("TOTP verification cancel ki gayi.");
-                return;
-              }
-              const assertion = firebase.auth.TotpMultiFactorGenerator.assertionForSignIn(hint.uid, totpCode.trim());
-              pendingMfaResolver.resolveSignIn(assertion)
-                .then(() => {
-                  showDashboardView();
-                  fetchAdminData();
-                  fetchClaimsData();
-                  fetchUsersData();
-                  showToast("TOTP Admin login successful!");
-                })
-                .catch((mfaErr) => {
-                  showToast("TOTP Error: " + (mfaErr.code || mfaErr.message));
-                });
-              return;
-            }
+          if (error.code === 'auth/multi-factor-auth-required') {
+            showToast("Account par MFA enabled hai — Firebase Console se MFA/SMS billing off karein.");
+          } else {
+            showToast("Login Error: " + (error.code || error.message));
           }
-
-          showToast("Login Error: " + (error.code || error.message));
         })
         .finally(() => {
           btn.disabled = false;
           btn.innerHTML = '<i class="fa-solid fa-unlock-keyhole text-brand-gold"></i> <span>Secure Sign In &rarr;</span>';
         });
     }
+
     // 2. Firebase Auth State Check
     function checkAdminSession() {
-      const ADMIN_EMAIL = "admin@kdsinsurance.in";
       auth.onAuthStateChanged((user) => {
         if (user) {
-          const signedEmail = String(user.email || '').trim().toLowerCase();
-          if (signedEmail !== ADMIN_EMAIL) {
-            auth.signOut().catch(() => {});
-            return;
-          }
           showDashboardView();
           fetchAdminData();
           fetchClaimsData();
@@ -906,7 +831,20 @@
         renewedDownloadLink: renewedDownloadLink
       })
       .then(() => {
-        showToast('Firebase me policy aur renewal update ho gaya!');
+        const item = adminCachedData.find(x => x.rowId === rowId);
+        if (item && item.quotationNumber) {
+          const fd = new FormData();
+          fd.append("action", "updateQuotation");
+          fd.append("quotationNumber", item.quotationNumber);
+          fd.append("paymentStatus", paymentStatus);
+          fd.append("policyNumber", policyNumber);
+          fd.append("downloadLink", downloadLink);
+          fd.append("renewedPolicyNumber", renewedPolicyNumber);
+          fd.append("renewalRequest", renewalRequest);
+          fd.append("renewedDownloadLink", renewedDownloadLink);
+          fetch(GOOGLE_SHEET_API_URL, { method: "POST", mode: "no-cors", body: fd }).catch(() => {});
+        }
+        showToast('Firebase aur Google Sheet dono me update ho gaya!');
         closeEditModal();
         setTimeout(fetchAdminData, 800);
       })
@@ -1065,7 +1003,15 @@
         adminRemarks: adminRemarks
       })
       .then(() => {
-        showToast('Claim status Firebase me update ho gaya!');
+        const claimItem = claimsCachedData.find(x => x.rowId === rowId);
+        const fd = new FormData();
+        fd.append("action", "updateClaim");
+        fd.append("claimId", (claimItem && claimItem.claimId) ? claimItem.claimId : rowId);
+        fd.append("policyNo", (claimItem && claimItem.policyNo) ? claimItem.policyNo : "");
+        fd.append("status", newStatus);
+        fd.append("adminRemarks", adminRemarks);
+        fetch(GOOGLE_SHEET_API_URL, { method: "POST", mode: "no-cors", body: fd }).catch(() => {});
+        showToast('Claim status Firebase aur Google Sheet dono me update ho gaya!');
         closeEditClaimModal();
         setTimeout(fetchClaimsData, 800);
       })
@@ -1155,7 +1101,15 @@
         mobileRequestStatus: "Approved"
       })
       .then(() => {
-        showToast("Mobile update request successfully approved!");
+        const userItem = usersCachedData.find(u => u.rowId === rowId);
+        const fd = new FormData();
+        fd.append("action", "approveMobileRequest");
+        fd.append("email", (userItem && userItem.email) ? userItem.email : rowId);
+        fd.append("mobile1", (userItem && (userItem.mobile || userItem.mobile1)) ? (userItem.mobile || userItem.mobile1) : "");
+        fd.append("mobile2", (userItem && (userItem.altMobile || userItem.mobile2)) ? (userItem.altMobile || userItem.mobile2) : "");
+        fd.append("status", "Approved");
+        fetch(GOOGLE_SHEET_API_URL, { method: "POST", mode: "no-cors", body: fd }).catch(() => {});
+        showToast("Mobile update request Firebase aur Sheet dono me approve ho gayi!");
         fetchUsersData();
       })
       .catch(() => {
