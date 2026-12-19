@@ -4248,18 +4248,7 @@ function handleGoogleCredentialResponse(response) {
 
 function openAuthModal() {
       window.location.href = "dashboard.html";
-    } else if (attempt < 15) {
-      setTimeout(() => tryRenderGoogleBtn(attempt + 1), 250);
-    } else {
-      targetDiv.innerHTML = `
-        <a href="dashboard.html" class="inline-flex items-center gap-2 bg-brand-navy text-white font-black px-5 py-2.5 rounded-full text-xs">
-          Dashboard se Login karein &rarr;
-        </a>`;
     }
-  }
-
-  tryRenderGoogleBtn();
-}
 
     function closeAuthModal() {
       document.getElementById('authModal').classList.add('hidden');
