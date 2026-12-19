@@ -449,13 +449,8 @@ function updateSharedAuthUI() {
     if (eEl) eEl.innerText = user.email || '';
   } else {
     document.getElementById('sharedAccountMenu')?.classList.add('hidden');
-    if (typeof openAuthModal === "function") {
-      btn.removeAttribute('href');
-      btn.onclick = function (e) { e.preventDefault(); openAuthModal(); };
-    } else {
-      btn.setAttribute('href', 'dashboard.html');
-      btn.onclick = null;
-    }
+    btn.setAttribute('href', 'dashboard.html');
+    btn.onclick = null;
     btn.innerHTML = `<i class="fa-solid fa-user-circle"></i> <span>Login</span>`;
   }
 }
@@ -463,17 +458,9 @@ function updateSharedAuthUI() {
 function sharedHandleLogout() {
   sessionStorage.removeItem('kds_logged_user');
   localStorage.removeItem('kds_logged_user');
-  function sharedHandleLogout() {
-  sessionStorage.removeItem('kds_logged_user');
-  localStorage.removeItem('kds_logged_user');
   if (typeof firebase !== 'undefined' && firebase.auth) {
     firebase.auth().signOut().catch(() => {});
   }
-  if (typeof handleLogout === "function") {
-    try { handleLogout(); } catch (e) {}
-  }
-  window.location.href = "index.html";
-}
   if (typeof handleLogout === "function") {
     try { handleLogout(); } catch (e) {}
   }
