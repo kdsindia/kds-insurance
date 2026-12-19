@@ -520,7 +520,10 @@
       }
     }
 
-// 1. Secure Firebase Auth Login with Detailed Error Debugging
+    let pendingMfaResolver = null;
+    let mfaRecaptchaVerifier = null;
+
+    // 1. Secure Firebase Auth Login with MFA (Phone SMS OTP & TOTP Authenticator) support
     function handleAdminLogin(e) {
       e.preventDefault();
       let inputVal = document.getElementById('adminUser').value.trim();
@@ -536,7 +539,7 @@
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Authenticating Securely...';
 
       auth.signInWithEmailAndPassword(loginEmail, password)
-        .then((userCredential) => {
+        .then(() => {
           showDashboardView();
           fetchAdminData();
           fetchClaimsData();
@@ -544,11 +547,73 @@
           showToast("Admin login successful!");
         })
         .catch((error) => {
-          console.error("Firebase Auth Error Code:", error.code);
-          console.error("Firebase Auth Error Message:", error.message);
-          
-          // Screen par exact error dikhayenge taaki pata chale
-          showToast("Login Error: " + error.code);
+          console.error("Firebase Auth Error Code:", error.code, error.message);
+
+          if (error.code === 'auth/multi-factor-auth-required' && error.resolver) {
+            pendingMfaResolver = error.resolver;
+            const hint = pendingMfaResolver.hints && pendingMfaResolver.hints[0];
+
+            // Case A: Phone SMS OTP MFA
+            if (hint && hint.factorId === firebase.auth.PhoneMultiFactorGenerator.FACTOR_ID) {
+              if (!mfaRecaptchaVerifier) {
+                mfaRecaptchaVerifier = new firebase.auth.RecaptchaVerifier('btnLogin', { size: 'invisible' });
+              }
+              const phoneInfoOptions = {
+                multiFactorHint: hint,
+                session: pendingMfaResolver.session
+              };
+              const phoneAuthProvider = new firebase.auth.PhoneAuthProvider();
+              showToast("MFA OTP bheja ja raha hai...");
+
+              phoneAuthProvider.verifyPhoneNumber(phoneInfoOptions, mfaRecaptchaVerifier)
+                .then((verificationId) => {
+                  const code = prompt("Registered mobile (" + (hint.phoneNumber || "") + ") par aaya 6-digit MFA OTP darj karein:");
+                  if (!code) {
+                    showToast("MFA verification cancel ki gayi.");
+                    return;
+                  }
+                  const cred = firebase.auth.PhoneAuthProvider.credential(verificationId, code.trim());
+                  const assertion = firebase.auth.PhoneMultiFactorGenerator.assertion(cred);
+                  return pendingMfaResolver.resolveSignIn(assertion);
+                })
+                .then((res) => {
+                  if (!res) return;
+                  showDashboardView();
+                  fetchAdminData();
+                  fetchClaimsData();
+                  fetchUsersData();
+                  showToast("MFA Admin login successful!");
+                })
+                .catch((mfaErr) => {
+                  showToast("MFA Error: " + (mfaErr.code || mfaErr.message));
+                });
+              return;
+            }
+
+            // Case B: TOTP Authenticator App MFA
+            if (hint && firebase.auth.TotpMultiFactorGenerator) {
+              const totpCode = prompt("Authenticator App ka 6-digit code darj karein:");
+              if (!totpCode) {
+                showToast("TOTP verification cancel ki gayi.");
+                return;
+              }
+              const assertion = firebase.auth.TotpMultiFactorGenerator.assertionForSignIn(hint.uid, totpCode.trim());
+              pendingMfaResolver.resolveSignIn(assertion)
+                .then(() => {
+                  showDashboardView();
+                  fetchAdminData();
+                  fetchClaimsData();
+                  fetchUsersData();
+                  showToast("TOTP Admin login successful!");
+                })
+                .catch((mfaErr) => {
+                  showToast("TOTP Error: " + (mfaErr.code || mfaErr.message));
+                });
+              return;
+            }
+          }
+
+          showToast("Login Error: " + (error.code || error.message));
         })
         .finally(() => {
           btn.disabled = false;
@@ -1088,8 +1153,9 @@
     function showToast(msg) {
       const toast = document.getElementById('toastNotification');
       document.getElementById('toastMessage').innerText = msg;
-      toast.classList.add('hidden');
-      setTimeout(() => toast.classList.remove('hidden'), 4000);
+      toast.classList.remove('hidden');
+      clearTimeout(window._kdsToastTimer);
+      window._kdsToastTimer = setTimeout(() => toast.classList.add('hidden'), 4000);
     }
 
     window.addEventListener('DOMContentLoaded', checkAdminSession);
