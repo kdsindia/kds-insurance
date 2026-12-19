@@ -947,10 +947,31 @@
             showToast('पहले Email verify करें!');
             return;
           }
-          const savedName = sessionStorage.getItem('kds_pending_verify_' + email) || cred.user.displayName || email.split('@')[0];
+          let existing = {};
+          try {
+            const doc = await db.collection('users').doc(email).get();
+            if (doc && doc.exists) existing = doc.data() || {};
+          } catch (_) {}
+          const savedName = existing.name || sessionStorage.getItem('kds_pending_verify_' + email) || cred.user.displayName || email.split('@')[0];
           sessionStorage.removeItem('kds_pending_verify_' + email);
-          await db.collection('users').doc(email).set({ email, name: savedName, emailVerified: true }, { merge: true }).catch(() => {});
-          await finalizeDashAuth({ name: savedName, email, photo: '', id: cred.user.uid, mobile: '', altMobile: '', authProvider: 'email' });
+          await db.collection('users').doc(email).set({
+            email,
+            name: savedName,
+            mobile: existing.mobile || '',
+            altMobile: existing.altMobile || '',
+            address: existing.address || '',
+            emailVerified: true
+          }, { merge: true }).catch(() => {});
+          await finalizeDashAuth({
+            name: savedName,
+            email,
+            photo: '',
+            id: cred.user.uid,
+            mobile: existing.mobile || '',
+            altMobile: existing.altMobile || '',
+            address: existing.address || '',
+            authProvider: 'email'
+          });
           showToast('Email verified — Login सफल!');
         })
         .catch(err => showToast(err.message || 'Login failed'));
@@ -1068,17 +1089,30 @@
       btn.disabled = true;
       btn.innerText = 'Saving...';
 
-      const emailKey = String(loggedUser.email).trim().toLowerCase();
-      try {
-        await db.collection('users').doc(emailKey).set({
-          email: emailKey,
-          name,
-          mobile: m1,
-          altMobile: m2,
-          address,
-          updatedAt: new Date().toLocaleDateString('en-IN')
-        }, { merge: true });
+      const emailExact = String(loggedUser.email).trim();
+      const emailKey = emailExact.toLowerCase();
+      const payload = {
+        email: emailKey,
+        name,
+        mobile: m1,
+        altMobile: m2,
+        address,
+        updatedAt: new Date().toLocaleDateString('en-IN')
+      };
 
+      try {
+        // 1. Update Firebase Auth displayName so next login also reflects updated name
+        if (auth && auth.currentUser) {
+          await auth.currentUser.updateProfile({ displayName: name }).catch(() => {});
+        }
+
+        // 2. Write to Firestore users/{emailKey} (and exact key if different)
+        await db.collection('users').doc(emailKey).set(payload, { merge: true });
+        if (emailExact !== emailKey) {
+          await db.collection('users').doc(emailExact).set(payload, { merge: true }).catch(() => {});
+        }
+
+        // 3. Sync with Google Sheet
         const fd = new FormData();
         fd.append('action', 'updateUserMobiles');
         fd.append('email', emailKey);
@@ -1100,7 +1134,8 @@
         closeProfileModal();
         showToast('Profile सफलतापूर्वक update हो गई!');
       } catch (err) {
-        showToast('Profile update में समस्या आई।');
+        const code = err && err.code ? err.code : '';
+        showToast('Profile update में समस्या आई: ' + (code || err.message || 'Permission Denied'));
       } finally {
         btn.disabled = false;
         btn.innerText = 'Profile Save करें';
@@ -1214,7 +1249,7 @@
           if (existingDoc && existingDoc.exists) existing = existingDoc.data() || {};
         } catch (e) {}
 
-        const finalName = existing.name || u.displayName || 'Client';
+        const finalName = (existing && existing.name) ? existing.name : (u.displayName || 'Client');
         const finalMob1 = String(existing.mobile || '').trim();
         const finalMob2 = String(existing.altMobile || '').trim();
         const finalAddr = existing.address || '';
@@ -1270,25 +1305,44 @@
       if (!email) { showToast('कृपया सही Email ID दर्ज करें।'); return; }
 
       btn.disabled = true;
-      btn.innerText = 'Sending...';
+      btn.innerText = 'Checking...';
       try {
-        // Direct Firebase Password Reset Mail (no pre-check blocking valid accounts due to Firestore rules or enumeration protection)
+        let userDoc = await db.collection('users').doc(email).get().catch(() => null);
+        let userData = (userDoc && userDoc.exists) ? (userDoc.data() || {}) : null;
+
+        let methods = [];
+        try {
+          methods = await auth.fetchSignInMethodsForEmail(email);
+        } catch (_) {
+          methods = [];
+        }
+
+        const hasPasswordProvider =
+          methods.includes('password') ||
+          !!(userData && userData.hasPasswordProvider) ||
+          userData?.authProvider === 'email';
+
+        if (!userData && methods.length === 0) {
+          const qSnap = await db.collection('quotations').where('userEmail', '==', email).limit(1).get().catch(() => null);
+          if (!qSnap || qSnap.empty) {
+            showToast('Error: यह Email User List में रजिस्टर्ड नहीं है — Reset mail नहीं भेजा गया।');
+            return;
+          }
+        }
+
+        if (userData && userData.authProvider === 'google' && !hasPasswordProvider && methods.length === 0) {
+          showToast('यह Email Google Login से है — पहले Google से Login करके "पहली बार Password बनाएं" use करें।');
+          return;
+        }
+
+        btn.innerText = 'Sending...';
         await auth.sendPasswordResetEmail(email);
-
-        // Best-effort sync record in Firestore users doc (if allowed by rules)
-        db.collection('users').doc(email).set({
-          email,
-          lastPasswordResetRequestedAt: new Date().toISOString()
-        }, { merge: true }).catch(() => {});
-
         closeForgotPasswordModal();
-        showToast(`${email} पर Password Reset / Change link भेज दिया गया है! Inbox/Spam चेक करें।`);
+        showToast(`${email} पर Password Reset link भेज दिया गया है! Inbox/Spam चेक करें।`);
       } catch (err) {
         const code = err && err.code ? err.code : '';
         if (code === 'auth/user-not-found') {
           showToast('Error: यह Email Firebase Auth में रजिस्टर्ड नहीं है।');
-        } else if (code === 'auth/invalid-email') {
-          showToast('Error: Email ID सही नहीं है।');
         } else {
           showToast('Error: ' + (err.message || code));
         }
