@@ -145,6 +145,9 @@
         <button id="tabUsersBtn" onclick="switchDashboardTab('users')" class="px-5 py-2.5 rounded-xl font-black text-xs transition bg-white text-slate-700 hover:bg-slate-200 flex items-center gap-2 border border-slate-200 shrink-0">
           <i class="fa-solid fa-users text-blue-600"></i> User Mobile Requests
         </button>
+        <button id="tabVehiclesBtn" onclick="switchDashboardTab('vehicles')" class="px-5 py-2.5 rounded-xl font-black text-xs transition bg-white text-slate-700 hover:bg-slate-200 flex items-center gap-2 border border-slate-200 shrink-0">
+          <i class="fa-solid fa-car text-emerald-600"></i> Vehicle Check
+        </button>
       </div>
 
       <!-- Quotations / Leads View -->
@@ -201,9 +204,18 @@
               <option value="UNPAID">Unpaid / Pending</option>
               <option value="RENEWAL">Renewal Requested</option>
             </select>
+
+            <button type="button" onclick="exportLeadsToExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black px-3.5 py-2 rounded-xl text-xs transition shadow flex items-center gap-1.5">
+              <i class="fa-solid fa-file-excel"></i> <span>Export Excel</span>
+            </button>
           </div>
         </div>
 
+        <div class="flex justify-end">
+          <button type="button" onclick="exportUsersToExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black px-3.5 py-2 rounded-xl text-xs transition shadow flex items-center gap-1.5">
+            <i class="fa-solid fa-file-excel"></i> <span>Export Users Excel</span>
+          </button>
+        </div>
         <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs border-collapse min-w-[950px]">
@@ -269,6 +281,9 @@
             <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-3.5 top-3 text-xs"></i>
             <input type="text" id="claimSearchInput" oninput="applyClaimFilters()" placeholder="Claim ID, Policy No, Naam ya Mobile..." class="w-full bg-slate-50 border border-slate-300 rounded-xl py-2 pl-9 pr-3 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-lightBlue" />
           </div>
+          <button type="button" onclick="exportClaimsToExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black px-3.5 py-2 rounded-xl text-xs transition shadow flex items-center gap-1.5">
+            <i class="fa-solid fa-file-excel"></i> <span>Export Claims Excel</span>
+          </button>
         </div>
 
         <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
@@ -334,6 +349,79 @@
                   <td colspan="5" class="text-center py-12 text-slate-400 font-bold">
                     <i class="fa-solid fa-spinner fa-spin text-2xl mb-2 block text-brand-navy"></i>
                     Users data load ho raha hai...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- Vehicle Check View (Bulk Upload + Single Update + Excel Export) -->
+      <div id="vehiclesTabView" class="hidden space-y-6">
+        <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 max-w-3xl">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg"><i class="fa-solid fa-car"></i></div>
+            <div>
+              <p class="text-[11px] font-bold text-slate-500 uppercase">Total Vehicles</p>
+              <h3 id="statTotalVehicles" class="text-xl font-black text-slate-800">0</h3>
+            </div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg"><i class="fa-solid fa-shield-check"></i></div>
+            <div>
+              <p class="text-[11px] font-bold text-slate-500 uppercase">With Expiry Date</p>
+              <h3 id="statVehiclesWithExpiry" class="text-xl font-black text-blue-700">0</h3>
+            </div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg"><i class="fa-solid fa-file-csv"></i></div>
+            <div>
+              <p class="text-[11px] font-bold text-slate-500 uppercase">Collection</p>
+              <h3 class="text-sm font-black text-slate-800 font-mono">/vehicles</h3>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col lg:flex-row gap-3 justify-between items-stretch lg:items-center">
+          <div class="relative w-full lg:w-80">
+            <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-3.5 top-3 text-xs"></i>
+            <input type="text" id="vehicleSearchInput" oninput="applyVehicleFilters()" placeholder="Gadi No, Name, Insurer ya Policy No..." class="w-full bg-slate-50 border border-slate-300 rounded-xl py-2 pl-9 pr-3 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-lightBlue" />
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap justify-end">
+            <input type="file" id="vehicleCsvInput" accept=".csv" class="hidden" onchange="handleVehicleCsvUpload(event)" />
+            <button type="button" onclick="document.getElementById('vehicleCsvInput').click()" class="bg-brand-navy hover:bg-brand-lightBlue text-white font-black px-3.5 py-2 rounded-xl text-xs transition shadow flex items-center gap-1.5">
+              <i class="fa-solid fa-upload text-brand-gold"></i> <span>Bulk CSV Upload</span>
+            </button>
+            <button type="button" onclick="openVehicleModal()" class="bg-amber-500 hover:bg-amber-600 text-white font-black px-3.5 py-2 rounded-xl text-xs transition shadow flex items-center gap-1.5">
+              <i class="fa-solid fa-plus"></i> <span>Add / Update Vehicle</span>
+            </button>
+            <button type="button" onclick="exportVehiclesToExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black px-3.5 py-2 rounded-xl text-xs transition shadow flex items-center gap-1.5">
+              <i class="fa-solid fa-file-excel"></i> <span>Export Vehicles Excel</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse min-w-[950px]">
+              <thead class="bg-slate-50 text-slate-700 border-b border-slate-200 font-black uppercase text-[11px] tracking-wider">
+                <tr>
+                  <th class="p-3.5">Vehicle No. (Doc ID)</th>
+                  <th class="p-3.5">Customer & Mobile</th>
+                  <th class="p-3.5">Make / Model / Type</th>
+                  <th class="p-3.5">Insurer & Policy No.</th>
+                  <th class="p-3.5">Expiry Date</th>
+                  <th class="p-3.5 text-center">Action</th>
+                </tr>
+              </thead>
+              <tbody id="vehiclesTableBody" class="divide-y divide-slate-100">
+                <tr>
+                  <td colspan="6" class="text-center py-12 text-slate-400 font-bold">
+                    <i class="fa-solid fa-spinner fa-spin text-2xl mb-2 block text-brand-navy"></i>
+                    Vehicles data load ho raha hai...
                   </td>
                 </tr>
               </tbody>
@@ -493,6 +581,90 @@
     </div>
   </div>
 
+  <!-- ADD / UPDATE SINGLE VEHICLE MODAL -->
+  <div id="editVehicleModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-brand-navy text-white p-5 flex justify-between items-center border-b border-brand-lightBlue">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center font-black text-lg">
+            <i class="fa-solid fa-car"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-black">Add / Update Vehicle Record</h3>
+            <p class="text-xs text-slate-300 font-mono">Firestore /vehicles/{vehicle_reg_no}</p>
+          </div>
+        </div>
+        <button onclick="closeVehicleModal()" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="editVehicleForm" onsubmit="handleVehicleSubmit(event)" class="p-5 sm:p-6 overflow-y-auto space-y-3 text-xs font-bold">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-700 mb-1">Vehicle Reg No. (Doc ID) *</label>
+            <input type="text" id="vehRegNo" required placeholder="GJ27CM4828" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-mono uppercase" />
+          </div>
+          <div>
+            <label class="block text-slate-700 mb-1">Display Reg No.</label>
+            <input type="text" id="vehRegDisplay" placeholder="GJ-27-CM-4828" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-mono" />
+          </div>
+          <div>
+            <label class="block text-slate-700 mb-1">Vehicle Type</label>
+            <input type="text" id="vehType" placeholder="Private Car / Two Wheeler" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5" />
+          </div>
+          <div>
+            <label class="block text-slate-700 mb-1">Insurance Expiry Date</label>
+            <input type="text" id="vehExpiry" placeholder="DD-MM-YYYY" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-mono" />
+          </div>
+          <div>
+            <label class="block text-slate-700 mb-1">Make</label>
+            <input type="text" id="vehMake" placeholder="Maruti Suzuki" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5" />
+          </div>
+          <div>
+            <label class="block text-slate-700 mb-1">Model</label>
+            <input type="text" id="vehModel" placeholder="Baleno" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5" />
+          </div>
+          <div>
+            <label class="block text-slate-700 mb-1">Fuel Type</label>
+            <input type="text" id="vehFuel" placeholder="Petrol / Diesel" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5" />
+          </div>
+          <div>
+            <label class="block text-slate-700 mb-1">RTO Location</label>
+            <input type="text" id="vehRto" placeholder="Ahmedabad East" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5" />
+          </div>
+          <div>
+            <label class="block text-slate-700 mb-1">Insurer Name</label>
+            <input type="text" id="vehInsurer" placeholder="SBI General Insurance" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5" />
+          </div>
+          <div>
+            <label class="block text-slate-700 mb-1">Policy Number</label>
+            <input type="text" id="vehPolicyNo" placeholder="POPMCAR..." class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-mono" />
+          </div>
+          <div>
+            <label class="block text-slate-700 mb-1">Customer Name</label>
+            <input type="text" id="vehCustName" placeholder="Customer Name" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5" />
+          </div>
+          <div>
+            <label class="block text-slate-700 mb-1">Customer Mobile</label>
+            <input type="text" id="vehCustMobile" placeholder="10-digit mobile" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-mono" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-slate-700 mb-1">Customer Email</label>
+            <input type="email" id="vehCustEmail" placeholder="email@example.com" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5" />
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-200 flex justify-end gap-2.5">
+          <button type="button" onclick="closeVehicleModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 transition">Cancel</button>
+          <button type="submit" id="btnSaveVehicle" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black transition shadow flex items-center gap-1.5">
+            <i class="fa-solid fa-cloud-arrow-up"></i> <span>Save / Merge to Firestore</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="toastNotification" class="fixed bottom-6 right-6 z-50 bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-2xl border border-slate-700 text-xs font-bold hidden flex items-center gap-3">
     <i class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
     <span id="toastMessage">Success</span>
@@ -519,6 +691,7 @@
     let adminCachedData = [];
     let claimsCachedData = [];
     let usersCachedData = [];
+    let vehiclesCachedData = [];
     let activeDashboardTab = 'leads';
 
     function togglePassVisibility() {
@@ -554,6 +727,7 @@
           fetchAdminData();
           fetchClaimsData();
           fetchUsersData();
+          fetchVehiclesData();
           showToast("Admin login successful!");
         })
         .catch((error) => {
@@ -578,6 +752,7 @@
           fetchAdminData();
           fetchClaimsData();
           fetchUsersData();
+          fetchVehiclesData();
         }
       });
     }
@@ -599,30 +774,41 @@
       const leadsTab = document.getElementById('leadsTabView');
       const claimsTab = document.getElementById('claimsTabView');
       const usersTab = document.getElementById('usersTabView');
+      const vehiclesTab = document.getElementById('vehiclesTabView');
       
       const tabLeadsBtn = document.getElementById('tabLeadsBtn');
       const tabClaimsBtn = document.getElementById('tabClaimsBtn');
       const tabUsersBtn = document.getElementById('tabUsersBtn');
+      const tabVehiclesBtn = document.getElementById('tabVehiclesBtn');
 
       leadsTab.classList.add('hidden');
       claimsTab.classList.add('hidden');
       usersTab.classList.add('hidden');
+      vehiclesTab.classList.add('hidden');
 
-      tabLeadsBtn.className = "px-5 py-2.5 rounded-xl font-black text-xs transition bg-white text-slate-700 hover:bg-slate-200 flex items-center gap-2 border border-slate-200 shrink-0";
-      tabClaimsBtn.className = "px-5 py-2.5 rounded-xl font-black text-xs transition bg-white text-slate-700 hover:bg-slate-200 flex items-center gap-2 border border-slate-200 shrink-0";
-      tabUsersBtn.className = "px-5 py-2.5 rounded-xl font-black text-xs transition bg-white text-slate-700 hover:bg-slate-200 flex items-center gap-2 border border-slate-200 shrink-0";
+      const idleTabCls = "px-5 py-2.5 rounded-xl font-black text-xs transition bg-white text-slate-700 hover:bg-slate-200 flex items-center gap-2 border border-slate-200 shrink-0";
+      const activeTabCls = "px-5 py-2.5 rounded-xl font-black text-xs transition bg-brand-navy text-white shadow flex items-center gap-2 shrink-0";
+
+      tabLeadsBtn.className = idleTabCls;
+      tabClaimsBtn.className = idleTabCls;
+      tabUsersBtn.className = idleTabCls;
+      tabVehiclesBtn.className = idleTabCls;
 
       if (tab === 'leads') {
         leadsTab.classList.remove('hidden');
-        tabLeadsBtn.className = "px-5 py-2.5 rounded-xl font-black text-xs transition bg-brand-navy text-white shadow flex items-center gap-2 shrink-0";
+        tabLeadsBtn.className = activeTabCls;
       } else if (tab === 'claims') {
         claimsTab.classList.remove('hidden');
-        tabClaimsBtn.className = "px-5 py-2.5 rounded-xl font-black text-xs transition bg-brand-navy text-white shadow flex items-center gap-2 shrink-0";
+        tabClaimsBtn.className = activeTabCls;
         if (claimsCachedData.length === 0) fetchClaimsData();
       } else if (tab === 'users') {
         usersTab.classList.remove('hidden');
-        tabUsersBtn.className = "px-5 py-2.5 rounded-xl font-black text-xs transition bg-brand-navy text-white shadow flex items-center gap-2 shrink-0";
+        tabUsersBtn.className = activeTabCls;
         fetchUsersData();
+      } else if (tab === 'vehicles') {
+        vehiclesTab.classList.remove('hidden');
+        tabVehiclesBtn.className = activeTabCls;
+        fetchVehiclesData();
       }
     }
 
@@ -631,6 +817,8 @@
         fetchAdminData();
       } else if (activeDashboardTab === 'claims') {
         fetchClaimsData();
+      } else if (activeDashboardTab === 'vehicles') {
+        fetchVehiclesData();
       } else {
         fetchUsersData();
       }
@@ -1139,6 +1327,269 @@
       .catch(() => {
         showToast("Approval error!");
       });
+    }
+
+
+    // --- EXCEL (.XLS / CSV) EXPORT HELPERS ---
+    function downloadExcelXml(filename, sheetName, headers, rows) {
+      const esc = v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      let xml = '<?xml version="1.0"?>\n<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">\n';
+      xml += `<Worksheet ss:Name="${esc(sheetName)}"><Table>\n<Row>`;
+      headers.forEach(h => { xml += `<Cell><Data ss:Type="String">${esc(h)}</Data></Cell>`; });
+      xml += '</Row>\n';
+      rows.forEach(r => {
+        xml += '<Row>';
+        r.forEach(val => {
+          const isNum = typeof val === 'number' && !Number.isNaN(val);
+          xml += `<Cell><Data ss:Type="${isNum ? 'Number' : 'String'}">${esc(val)}</Data></Cell>`;
+        });
+        xml += '</Row>\n';
+      });
+      xml += '</Table></Worksheet></Workbook>';
+      const blob = new Blob([xml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportLeadsToExcel() {
+      const headers = ['Quotation No', 'Date', 'Holder Name', 'Phone', 'Address', 'Type', 'Plan Name', 'Premium', 'Payment Status', 'Policy No', 'Start Date', 'Expiry Date', 'Renewal Policy No', 'Renewal Status'];
+      const rows = adminCachedData.map(i => [
+        i.quotationNumber || '', i.date || '', i.holderName || '', i.holderPhone || '', i.address || '',
+        i.insuranceType || '', i.planName || '', Number(i.premium || 0), i.paymentStatus || '',
+        i.policyNumber || '', i.startDate || '', i.expDate || '', i.renewedPolicyNumber || '', i.renewalRequest || ''
+      ]);
+      downloadExcelXml('KDS_Quotations_Export.xls', 'Quotations', headers, rows);
+      showToast('Quotations Excel download ho gayi!');
+    }
+
+    function exportClaimsToExcel() {
+      const headers = ['Claim ID', 'Date', 'Name', 'Phone', 'Address', 'Policy No', 'Product', 'Category', 'Claim Type', 'Status', 'Remarks', 'Admin Remarks'];
+      const rows = claimsCachedData.map(c => [
+        c.claimId || '', c.date || '', c.name || '', c.phone || '', c.address || '',
+        c.policyNo || '', c.product || '', c.category || '', c.claimType || '',
+        c.status || '', c.remarks || '', c.adminRemarks || ''
+      ]);
+      downloadExcelXml('KDS_Claims_Export.xls', 'Claims', headers, rows);
+      showToast('Claims Excel download ho gayi!');
+    }
+
+    function exportUsersToExcel() {
+      const headers = ['Name', 'Email', 'Mobile 1', 'Mobile 2', 'Request Status', 'Updated At'];
+      const rows = usersCachedData.map(u => [
+        u.name || '', u.email || '', u.mobile || u.mobile1 || '', u.altMobile || u.mobile2 || '',
+        u.mobileRequestStatus || 'No Request', u.updatedAt || ''
+      ]);
+      downloadExcelXml('KDS_Users_Export.xls', 'Users', headers, rows);
+      showToast('Users Excel download ho gayi!');
+    }
+
+    function exportVehiclesToExcel() {
+      const headers = ['Vehicle Reg No', 'Display Reg No', 'Vehicle Type', 'Make', 'Model', 'Fuel Type', 'RTO Location', 'Insurer', 'Policy No', 'Expiry Date', 'Customer Name', 'Customer Mobile', 'Customer Email'];
+      const rows = vehiclesCachedData.map(v => [
+        v.vehicle_reg_no || v.rowId || '', v.vehicle_reg_display || '', v.vehicle_type || '', v.make || '', v.model || '',
+        v.fuel_type || '', v.rto_location || '', v.insurer_name || '', v.policy_number || '', v.policy_expiry_date || '',
+        v.customer_name || '', v.customer_mobile || '', v.customer_email || ''
+      ]);
+      downloadExcelXml('KDS_Vehicles_Export.xls', 'Vehicles', headers, rows);
+      showToast('Vehicles Excel download ho gayi!');
+    }
+
+    // --- VEHICLE CHECK (BULK CSV + SINGLE UPDATE) ---
+    function normRegNo(v) {
+      return String(v || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+    }
+
+    function parseCsvLine(line) {
+      const out = [];
+      let cur = '', inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') { inQuotes = !inQuotes; continue; }
+        if (ch === ',' && !inQuotes) { out.push(cur.trim()); cur = ''; continue; }
+        cur += ch;
+      }
+      out.push(cur.trim());
+      return out;
+    }
+
+    function fetchVehiclesData() {
+      const tbody = document.getElementById('vehiclesTableBody');
+      if (!tbody) return;
+      db.collection('vehicles').get()
+        .then((snap) => {
+          const list = [];
+          snap.forEach((doc) => {
+            const d = doc.data() || {};
+            d.rowId = doc.id;
+            d.vehicle_reg_no = normRegNo(d.vehicle_reg_no || doc.id);
+            list.push(d);
+          });
+          vehiclesCachedData = list;
+          document.getElementById('statTotalVehicles').innerText = list.length;
+          document.getElementById('statVehiclesWithExpiry').innerText = list.filter(v => (v.policy_expiry_date || '').trim() !== '').length;
+          renderVehiclesTable(list);
+        })
+        .catch(() => {
+          tbody.innerHTML = `<tr><td colspan="6" class="text-center py-8 text-rose-500 font-bold">Vehicles load nahi hue.</td></tr>`;
+        });
+    }
+
+    function applyVehicleFilters() {
+      const q = (document.getElementById('vehicleSearchInput')?.value || '').trim().toLowerCase();
+      const filtered = vehiclesCachedData.filter(v => {
+        if (!q) return true;
+        return [v.vehicle_reg_no, v.vehicle_reg_display, v.customer_name, v.customer_mobile, v.insurer_name, v.policy_number]
+          .some(x => String(x || '').toLowerCase().includes(q));
+      });
+      renderVehiclesTable(filtered);
+    }
+
+    function renderVehiclesTable(list) {
+      const tbody = document.getElementById('vehiclesTableBody');
+      if (!tbody) return;
+      if (!list || list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-10 text-slate-400 font-bold">Koi vehicle record nahi mila. CSV upload karein ya Add/Update karein.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map(v => `
+        <tr class="hover:bg-slate-50 transition border-b border-slate-100">
+          <td class="p-3.5 font-mono font-black text-brand-navy">${v.vehicle_reg_no || v.rowId}</td>
+          <td class="p-3.5">
+            <div class="font-black text-slate-900">${v.customer_name || '-'}</div>
+            <div class="text-[11px] text-slate-500 font-mono">${v.customer_mobile || ''}</div>
+          </td>
+          <td class="p-3.5">
+            <div class="font-bold text-slate-800">${[v.make, v.model].filter(Boolean).join(' ') || '-'}</div>
+            <div class="text-[10px] text-slate-500">${v.vehicle_type || ''} • ${v.fuel_type || ''}</div>
+          </td>
+          <td class="p-3.5">
+            <div class="font-bold text-slate-800">${v.insurer_name || '-'}</div>
+            <div class="text-[10px] font-mono text-blue-900">${v.policy_number || ''}</div>
+          </td>
+          <td class="p-3.5 font-mono font-bold text-emerald-700">${v.policy_expiry_date || 'N/A'}</td>
+          <td class="p-3.5 text-center">
+            <button type="button" onclick="openVehicleModal('${v.rowId}')" class="bg-brand-navy hover:bg-brand-lightBlue text-white font-black px-3 py-1.5 rounded-xl text-xs">
+              <i class="fa-solid fa-pen-to-square text-brand-gold"></i> Edit
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openVehicleModal(docId = '') {
+      const v = docId ? vehiclesCachedData.find(x => x.rowId === docId) : null;
+      document.getElementById('vehRegNo').value = v ? (v.vehicle_reg_no || v.rowId) : '';
+      document.getElementById('vehRegNo').readOnly = !!v;
+      document.getElementById('vehRegDisplay').value = v ? (v.vehicle_reg_display || '') : '';
+      document.getElementById('vehType').value = v ? (v.vehicle_type || '') : '';
+      document.getElementById('vehExpiry').value = v ? (v.policy_expiry_date || '') : '';
+      document.getElementById('vehMake').value = v ? (v.make || '') : '';
+      document.getElementById('vehModel').value = v ? (v.model || '') : '';
+      document.getElementById('vehFuel').value = v ? (v.fuel_type || '') : '';
+      document.getElementById('vehRto').value = v ? (v.rto_location || '') : '';
+      document.getElementById('vehInsurer').value = v ? (v.insurer_name || '') : '';
+      document.getElementById('vehPolicyNo').value = v ? (v.policy_number || '') : '';
+      document.getElementById('vehCustName').value = v ? (v.customer_name || '') : '';
+      document.getElementById('vehCustMobile').value = v ? (v.customer_mobile || '') : '';
+      document.getElementById('vehCustEmail').value = v ? (v.customer_email || '') : '';
+      document.getElementById('editVehicleModal').classList.remove('hidden');
+    }
+
+    function closeVehicleModal() {
+      document.getElementById('editVehicleModal').classList.add('hidden');
+    }
+
+    async function handleVehicleSubmit(e) {
+      e.preventDefault();
+      const regNo = normRegNo(document.getElementById('vehRegNo').value);
+      if (!regNo) { showToast('Vehicle Reg No zaroori hai.'); return; }
+      const btn = document.getElementById('btnSaveVehicle');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+
+      const payload = {
+        vehicle_reg_no: regNo,
+        vehicle_reg_display: document.getElementById('vehRegDisplay').value.trim() || regNo,
+        vehicle_type: document.getElementById('vehType').value.trim(),
+        policy_expiry_date: document.getElementById('vehExpiry').value.trim(),
+        make: document.getElementById('vehMake').value.trim(),
+        model: document.getElementById('vehModel').value.trim(),
+        fuel_type: document.getElementById('vehFuel').value.trim(),
+        rto_location: document.getElementById('vehRto').value.trim(),
+        insurer_name: document.getElementById('vehInsurer').value.trim(),
+        policy_number: document.getElementById('vehPolicyNo').value.trim(),
+        customer_name: document.getElementById('vehCustName').value.trim(),
+        customer_mobile: document.getElementById('vehCustMobile').value.trim(),
+        customer_email: document.getElementById('vehCustEmail').value.trim().toLowerCase(),
+        updatedAt: new Date().toISOString()
+      };
+
+      try {
+        await db.collection('vehicles').doc(regNo).set(payload, { merge: true });
+        showToast(`Vehicle ${regNo} Firestore me merge/save ho gaya!`);
+        closeVehicleModal();
+        fetchVehiclesData();
+      } catch (err) {
+        showToast('Vehicle save error: ' + (err.code || err.message));
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> <span>Save / Merge to Firestore</span>';
+      }
+    }
+
+    async function handleVehicleCsvUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const text = (await file.text()).replace(/^\uFEFF/, '');
+      const lines = text.split(/\r?\n/).filter(l => l.trim());
+      if (lines.length < 2) { showToast('CSV khali hai.'); return; }
+
+      const headers = parseCsvLine(lines[0]);
+      let batch = db.batch();
+      let count = 0, ops = 0;
+
+      for (let i = 1; i < lines.length; i++) {
+        const vals = parseCsvLine(lines[i]);
+        const row = {};
+        headers.forEach((h, idx) => { row[h] = vals[idx] ?? ''; });
+        const regNo = normRegNo(row.vehicle_reg_no || row.vehicle_reg_display);
+        if (!regNo) continue;
+
+        const ref = db.collection('vehicles').doc(regNo);
+        batch.set(ref, {
+          vehicle_reg_no: regNo,
+          vehicle_reg_display: row.vehicle_reg_display || regNo,
+          vehicle_type: row.vehicle_type || '',
+          make: row.make || '',
+          model: row.model || '',
+          variant_body: row.variant_body || '',
+          mfg_year: row.mfg_year || '',
+          reg_date_month: row.reg_date_month || '',
+          fuel_type: row.fuel_type || '',
+          cc_kw: row.cc_kw || '',
+          seating_capacity: row.seating_capacity || '',
+          rto_location: row.rto_location || '',
+          policy_expiry_date: row.policy_expiry_date || '',
+          insurer_name: row.insurer_name || '',
+          policy_number: row.policy_number || '',
+          customer_name: row.customer_name || '',
+          customer_email: (row.customer_email || '').toLowerCase(),
+          customer_mobile: row.customer_mobile || '',
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+        count++; ops++;
+        if (ops >= 400) { await batch.commit(); batch = db.batch(); ops = 0; }
+      }
+      if (ops > 0) await batch.commit();
+      event.target.value = '';
+      showToast(`${count} vehicles CSV se Firestore me merge/import ho gaye!`);
+      fetchVehiclesData();
     }
 
     function showToast(msg) {
