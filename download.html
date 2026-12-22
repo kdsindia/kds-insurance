@@ -271,6 +271,27 @@
     let loggedUser = null;
     let lastDlUnverifiedUser = null;
 
+    function getSafeNextUrl() {
+      const raw = (new URLSearchParams(window.location.search).get('next') || '').trim();
+      if (!raw) return '';
+      if (raw.startsWith('https://kdsinsurance.in/') || raw.startsWith('https://www.kdsinsurance.in/')) {
+        return raw;
+      }
+      if (/^[a-zA-Z0-9._-]+\.html(\?.*)?$/.test(raw)) {
+        return raw;
+      }
+      return '';
+    }
+
+    function redirectIfNextRequested() {
+      const nextUrl = getSafeNextUrl();
+      if (nextUrl) {
+        window.location.replace(nextUrl);
+        return true;
+      }
+      return false;
+    }
+
     function showDlToast(msg) {
       const box = document.getElementById('dlToastBox');
       if (!box) return;
@@ -400,6 +421,7 @@
           sessionStorage.setItem('kds_logged_user', JSON.stringify(loggedUser));
           localStorage.setItem('kds_logged_user', JSON.stringify(loggedUser));
           if (typeof updateSharedAuthUI === 'function') updateSharedAuthUI();
+          if (redirectIfNextRequested()) return;
           document.getElementById('dlSignupSection')?.classList.add('hidden');
           loadAuthorizedPolicies();
         })
@@ -437,6 +459,7 @@
         sessionStorage.setItem('kds_logged_user', JSON.stringify(loggedUser));
         localStorage.setItem('kds_logged_user', JSON.stringify(loggedUser));
         if (typeof updateSharedAuthUI === 'function') updateSharedAuthUI();
+        if (redirectIfNextRequested()) return;
         document.getElementById('dlSignupSection')?.classList.add('hidden');
         loadAuthorizedPolicies();
       } catch (err) {
@@ -493,6 +516,7 @@
             sessionStorage.setItem('kds_logged_user', JSON.stringify(loggedUser));
             localStorage.setItem('kds_logged_user', JSON.stringify(loggedUser));
             if (typeof updateSharedAuthUI === 'function') updateSharedAuthUI();
+            if (redirectIfNextRequested()) return;
             loadAuthorizedPolicies();
           }
         });
@@ -626,6 +650,7 @@
         const raw = sessionStorage.getItem('kds_logged_user') || localStorage.getItem('kds_logged_user');
         if (raw) {
           loggedUser = JSON.parse(raw);
+          if (redirectIfNextRequested()) return;
           loadAuthorizedPolicies();
           return;
         }
