@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vehicle Insurance Status Check | KDS Insurance</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+  <div id="kds-header"></div>
+
+  <main class="max-w-3xl mx-auto w-full px-4 py-8 flex-grow space-y-6">
+    <section class="bg-white rounded-3xl shadow border border-slate-200 p-6 space-y-4">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div>
+          <h1 class="text-xl font-black text-slate-900">Vehicle Number Insurance Check</h1>
+          <p class="text-xs text-slate-500">गाड़ी नंबर से अपने सेव रिकॉर्ड चेक करें या आधिकारिक सरकारी/बीमा पोर्टल से सत्यापित करें।</p>
+        </div>
+        <a href="dashboard.html" class="text-xs font-bold text-blue-700 hover:underline">&larr; Dashboard</a>
+      </div>
+
+      <form onsubmit="handleVehicleCheck(event)" class="flex flex-col sm:flex-row gap-2.5">
+        <input id="regInput" type="text" required maxlength="15" placeholder="उदा. GJ27CM4828"
+          class="flex-1 border border-slate-300 rounded-xl px-4 py-3 font-mono font-bold uppercase" />
+        <button type="submit" class="bg-slate-900 hover:bg-blue-900 text-white font-black px-6 py-3 rounded-xl text-sm">
+          Check Status
+        </button>
+      </form>
+
+      <div id="resultBox" class="hidden rounded-2xl border p-4 text-xs space-y-2 bg-slate-50"></div>
+
+      <div class="pt-3 border-t border-slate-100 text-[11px] text-slate-500 space-y-1">
+        <p><strong>नोट:</strong> गोपनीयता और सरकारी नियमों के अनुसार बिना अनुमति लाइव RTO/Vahan डेटा स्क्रैप नहीं किया जाता।</p>
+        <div class="flex flex-wrap gap-3 pt-1">
+          <a href="https://vahan.parivahan.gov.in/" target="_blank" rel="noopener" class="text-blue-700 font-bold hover:underline">Parivahan / Vahan</a>
+          <a href="https://iib.gov.in/" target="_blank" rel="noopener" class="text-blue-700 font-bold hover:underline">IIB India</a>
+          <a href="callback.html" class="text-emerald-700 font-bold hover:underline">Renewal Callback Request</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="kds-footer"></div>
+  <script src="layout.js"></script>
+  <script>
+    const SHEET_API = "https://script.google.com/macros/s/AKfycbwMJOgO-FJFf9zOxHrilfkLM5CNqo8cR2HzLZNsozG5QlAN7rDEnv1ZG1AzMj6ig_Nw/exec";
+    const normReg = v => String(v || "").replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const qReg = new URLSearchParams(location.search).get("reg");
+      if (qReg) {
+        document.getElementById("regInput").value = normReg(qReg);
+        handleVehicleCheck(new Event("submit"));
+      }
+    });
+
+    async function handleVehicleCheck(e) {
+      e.preventDefault();
+      const reg = normReg(document.getElementById("regInput").value);
+      const box = document.getElementById("resultBox");
+      box.classList.remove("hidden");
+      box.innerHTML = "Checking saved records...";
+
+      let localList = [];
+      try { localList = JSON.parse(localStorage.getItem("kds_saved_quotations") || "[]"); } catch (_) {}
+      let match = localList.find(x => normReg(x.vehicleNo || x.regNo || x.planName) === reg);
+
+      if (!match) {
+        try {
+          const user = JSON.parse(sessionStorage.getItem("kds_logged_user") || localStorage.getItem("kds_logged_user") || "null");
+          if (user && user.email) {
+            const res = await fetch(`${SHEET_API}?action=getUserQuotations&email=${encodeURIComponent(user.email)}`).then(r => r.json());
+            if (res && Array.isArray(res.quotations)) {
+              match = res.quotations.find(x => normReg(x.vehicleNo || x.regNo || x.planName) === reg);
+            }
+          }
+        } catch (_) {}
+      }
+
+      if (match) {
+        box.innerHTML = `
+          <div class="font-black text-emerald-800">Record Found: ${reg}</div>
+          <div>Policy No: <strong>${match.renewedPolicyNumber || match.policyNumber || "Under Process"}</strong></div>
+          <div>Expiry Date: <strong>${match.expDate || "N/A"}</strong></div>
+          <div>Status: <strong>${match.paymentStatus || "Check in Dashboard"}</strong></div>
+        `;
+      } else {
+        box.innerHTML = `
+          <div class="font-black text-amber-800">${reg} का रिकॉर्ड आपके सेव डेटा में नहीं मिला।</div>
+          <div>आधिकारिक सत्यापन के लिए ऊपर दिए गए Parivahan/IIB लिंक देखें या <a href="callback.html" class="underline font-bold">Renewal Callback</a> भेजें।</div>
+        `;
+      }
+    }
+  </script>
+</body>
+</html>
