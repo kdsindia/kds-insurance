@@ -47,7 +47,7 @@
       <!-- Auth Status Bar -->
       <div id="authNotice" class="text-xs flex items-center justify-between flex-wrap gap-2 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5">
         <span id="authStatusText"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Checking login state...</span>
-        <a id="authLoginLink" href="download.html" class="bg-brand-navy hover:bg-brand-lightBlue text-white font-black px-3.5 py-1.5 rounded-lg text-[11px] transition hidden">
+        <a id="authLoginLink" href="download.html?next=https://kdsinsurance.in/vehicle-check.html" class="bg-brand-navy hover:bg-brand-lightBlue text-white font-black px-3.5 py-1.5 rounded-lg text-[11px] transition hidden">
           <i class="fa-solid fa-right-to-bracket mr-1"></i> Login Required
         </a>
       </div>
@@ -62,8 +62,8 @@
           Suraksha aur privacy ke liye bina login kiye vehicle number check nahi kiya ja sakta. Kripya pehle apne account se login karein.
         </p>
         <div class="pt-1 flex justify-center gap-3 flex-wrap">
-          <a href="download.html" class="bg-brand-navy hover:bg-brand-lightBlue text-white font-black px-5 py-2.5 rounded-xl text-xs shadow transition">
-            <i class="fa-solid fa-right-to-bracket mr-1.5"></i> Login Karein (download.html)
+          <a href="download.html?next=https://kdsinsurance.in/vehicle-check.html" class="bg-brand-navy hover:bg-brand-lightBlue text-white font-black px-5 py-2.5 rounded-xl text-xs shadow transition">
+            <i class="fa-solid fa-right-to-bracket mr-1.5"></i> Login Karein
           </a>
           <a href="dashboard.html" class="bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold px-4 py-2.5 rounded-xl text-xs transition">
             Dashboard
@@ -111,6 +111,7 @@
     const auth = firebase.auth();
     const db = firebase.firestore();
     const SHEET_API = "https://script.google.com/macros/s/AKfycbwMJOgO-FJFf9zOxHrilfkLM5CNqo8cR2HzLZNsozG5QlAN7rDEnv1ZG1AzMj6ig_Nw/exec";
+    const ADMIN_EMAIL = "admin@kdsinsurance.in";
 
     let currentUser = null;
 
@@ -160,7 +161,9 @@
       const box = document.getElementById("resultBox");
 
       if (currentUser) {
-        txt.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> Signed in as <strong>${currentUser.email}</strong>`;
+        const userEmail = (currentUser.email || "").trim().toLowerCase();
+        const displayLabel = (userEmail === ADMIN_EMAIL) ? "Authorized Account" : currentUser.email;
+        txt.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> Signed in as <strong>${displayLabel}</strong>`;
         link.classList.add("hidden");
         lockBox.classList.add("hidden");
         form.classList.remove("hidden");
@@ -187,7 +190,7 @@
       const box = document.getElementById("resultBox");
       const userEmail = (currentUser?.email || "").trim().toLowerCase();
       const recEmail = String(payload.customer_email || payload.userEmail || payload.email || "").trim().toLowerCase();
-      const isOwner = Boolean(userEmail && recEmail && userEmail === recEmail);
+      const isOwner = Boolean(userEmail && recEmail && userEmail === recEmail && userEmail !== ADMIN_EMAIL);
 
       const expDate = payload.policy_expiry_date || payload.expDate || "N/A";
       const expired = isPolicyExpired(expDate) === true;
