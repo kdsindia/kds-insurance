@@ -706,6 +706,37 @@
       }
     }
 
+    const ADMIN_EMAIL_ALLOWLIST = ["admin@kdsinsurance.in"];
+
+    async function verifyIsAdmin(user) {
+      if (!user || !user.email) return false;
+      const email = user.email.trim().toLowerCase();
+      if (!ADMIN_EMAIL_ALLOWLIST.includes(email)) return false;
+
+      // Check Firestore /admins/{uid} first (recommended), fallback to /admins/{email}
+      const byUid = await db.collection("admins").doc(user.uid).get().catch(() => null);
+      if (byUid && byUid.exists && byUid.data()?.active === true) return true;
+
+      const byEmail = await db.collection("admins").doc(email).get().catch(() => null);
+      return !!(byEmail && byEmail.exists && byEmail.data()?.active === true);
+    }
+
+    async function enterAdminWorkspace(user, toastMsg = "Admin login successful!") {
+      const ok = await verifyIsAdmin(user);
+      if (!ok) {
+        await auth.signOut().catch(() => {});
+        showToast("Access Denied: Yeh account Admin ke liye authorized nahi hai.");
+        return false;
+      }
+      showDashboardView();
+      fetchAdminData();
+      fetchClaimsData();
+      fetchUsersData();
+      fetchVehiclesData();
+      if (toastMsg) showToast(toastMsg);
+      return true;
+    }
+
     // 1. Secure Firebase Auth Login (Email/Password only; SMS MFA billing disabled)
     function handleAdminLogin(e) {
       e.preventDefault();
@@ -722,13 +753,8 @@
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Authenticating Securely...';
 
       auth.signInWithEmailAndPassword(loginEmail, password)
-        .then(() => {
-          showDashboardView();
-          fetchAdminData();
-          fetchClaimsData();
-          fetchUsersData();
-          fetchVehiclesData();
-          showToast("Admin login successful!");
+        .then(async (cred) => {
+          await enterAdminWorkspace(cred.user, "Admin login successful!");
         })
         .catch((error) => {
           console.error("Firebase Auth Error Code:", error.code, error.message);
@@ -746,14 +772,9 @@
 
     // 2. Firebase Auth State Check
     function checkAdminSession() {
-      auth.onAuthStateChanged((user) => {
-        if (user) {
-          showDashboardView();
-          fetchAdminData();
-          fetchClaimsData();
-          fetchUsersData();
-          fetchVehiclesData();
-        }
+      auth.onAuthStateChanged(async (user) => {
+        if (!user) return;
+        await enterAdminWorkspace(user, "");
       });
     }
 
