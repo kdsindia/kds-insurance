@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 
-  <!-- Firebase Compat SDKs (same project as admin-login.html) -->
+  <!-- Firebase Compat SDKs -->
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
@@ -39,48 +39,30 @@
       <div class="flex items-center justify-between gap-2 flex-wrap">
         <div>
           <h1 class="text-xl font-black text-brand-navy">Vehicle Number Insurance Check</h1>
-          <p class="text-xs text-slate-500">गाड़ी नंबर से Firestore vehicles / quotations रिकॉर्ड चेक करें या आधिकारिक सरकारी/बीमा पोर्टल से सत्यापित करें।</p>
+          <p class="text-xs text-slate-500">गाड़ी नंबर डालें और Search पर क्लिक करें — लॉगिन होने पर Advance Status Card दिखेगा।</p>
         </div>
         <a href="dashboard.html" class="text-xs font-bold text-brand-lightBlue hover:underline">&larr; Dashboard</a>
       </div>
 
-      <!-- Auth Status Bar -->
+      <!-- Subtle session indicator (never exposes admin email) -->
       <div id="authNotice" class="text-xs flex items-center justify-between flex-wrap gap-2 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5">
-        <span id="authStatusText"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Checking login state...</span>
-        <a id="authLoginLink" href="download.html?next=https://kdsinsurance.in/vehicle-check.html" class="bg-brand-navy hover:bg-brand-lightBlue text-white font-black px-3.5 py-1.5 rounded-lg text-[11px] transition hidden">
-          <i class="fa-solid fa-right-to-bracket mr-1"></i> Login Required
-        </a>
+        <span id="authStatusText"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Checking session...</span>
+        <button id="btnOpenLoginModal" type="button" onclick="openLoginPrompt()" class="bg-brand-navy hover:bg-brand-lightBlue text-white font-black px-3.5 py-1.5 rounded-lg text-[11px] transition hidden">
+          <i class="fa-solid fa-right-to-bracket mr-1"></i> Login
+        </button>
       </div>
 
-      <!-- Locked State (shown when NOT logged in) -->
-      <div id="loginLockBox" class="hidden rounded-2xl border-2 border-amber-300 bg-amber-50 p-6 text-center space-y-3">
-        <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl mx-auto">
-          <i class="fa-solid fa-lock"></i>
-        </div>
-        <h2 class="text-base font-black text-amber-900">Vehicle Check Ke Liye Login Zaroori Hai</h2>
-        <p class="text-xs text-amber-800 max-w-md mx-auto">
-          Suraksha aur privacy ke liye bina login kiye vehicle number check nahi kiya ja sakta. Kripya pehle apne account se login karein.
-        </p>
-        <div class="pt-1 flex justify-center gap-3 flex-wrap">
-          <a href="download.html?next=https://kdsinsurance.in/vehicle-check.html" class="bg-brand-navy hover:bg-brand-lightBlue text-white font-black px-5 py-2.5 rounded-xl text-xs shadow transition">
-            <i class="fa-solid fa-right-to-bracket mr-1.5"></i> Login Karein
-          </a>
-          <a href="dashboard.html" class="bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold px-4 py-2.5 rounded-xl text-xs transition">
-            Dashboard
-          </a>
-        </div>
-      </div>
-
-      <!-- Vehicle Check Form (shown ONLY when logged in) -->
-      <form id="vehicleCheckForm" onsubmit="handleVehicleCheck(event)" class="hidden flex flex-col sm:flex-row gap-2.5">
+      <!-- Step 1: Always visible Vehicle Number + Search Form -->
+      <form id="vehicleCheckForm" onsubmit="handleVehicleCheck(event)" class="flex flex-col sm:flex-row gap-2.5">
         <input id="regInput" type="text" required maxlength="15" placeholder="उदा. GJ01RW6007"
           oninput="this.value = normReg(this.value)"
           class="flex-1 border border-slate-300 rounded-xl px-4 py-3 font-mono font-bold uppercase text-sm focus:outline-none focus:ring-2 focus:ring-brand-lightBlue" />
         <button id="btnCheck" type="submit" class="bg-brand-navy hover:bg-brand-lightBlue text-white font-black px-6 py-3 rounded-xl text-sm transition shadow">
-          <i class="fa-solid fa-magnifying-glass mr-1.5"></i> Check Status
+          <i class="fa-solid fa-magnifying-glass mr-1.5"></i> Search
         </button>
       </form>
 
+      <!-- Result / Status Area -->
       <div id="resultBox" class="hidden rounded-2xl border p-4 text-xs space-y-3 bg-slate-50"></div>
 
       <div class="pt-3 border-t border-slate-100 text-[11px] text-slate-500 space-y-1.5">
@@ -93,6 +75,30 @@
       </div>
     </section>
   </main>
+
+  <!-- Login Required Modal (shown ONLY after Search click if not logged in) -->
+  <div id="loginRequiredModal" class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 p-6 text-center space-y-4">
+      <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl mx-auto">
+        <i class="fa-solid fa-lock"></i>
+      </div>
+      <div>
+        <h2 class="text-lg font-black text-brand-navy">Status Dekhne Ke Liye Login Zaroori Hai</h2>
+        <p class="text-xs text-slate-600 mt-1">
+          गाड़ी <strong id="modalRegLabel" class="font-mono text-brand-navy">-</strong> का Advance Status चेक करने के लिए पहले Login करें। Login के बाद आप सीधे इसी पेज पर वापस आ जाएंगे।
+        </p>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+        <a id="modalLoginRedirectBtn" href="download.html?next=https://kdsinsurance.in/vehicle-check.html"
+           class="flex-1 bg-brand-navy hover:bg-brand-lightBlue text-white font-black py-3 rounded-xl text-xs shadow transition">
+          <i class="fa-solid fa-right-to-bracket mr-1.5"></i> Login Karein
+        </a>
+        <button type="button" onclick="closeLoginPrompt()" class="px-4 py-3 rounded-xl border border-slate-300 text-slate-700 font-bold text-xs hover:bg-slate-50">
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
 
   <div id="kds-footer"></div>
   <script src="layout.js"></script>
@@ -114,6 +120,7 @@
     const ADMIN_EMAIL = "admin@kdsinsurance.in";
 
     let currentUser = null;
+    let pendingAutoSearchDone = false;
 
     function normReg(v) {
       return String(v || "").replace(/[^A-Za-z0-9]/g, "").toUpperCase();
@@ -130,19 +137,36 @@
       return Number.isNaN(d.getTime()) ? null : d;
     }
 
-    function isPolicyExpired(expStr) {
+    function getExpiryInfo(expStr) {
       const dt = parseExpiryDate(expStr);
-      if (!dt) return null;
+      if (!dt) return { state: "unknown", days: null, label: "DATE N/A", badge: '<span class="px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700 font-bold">DATE N/A</span>' };
       const today = new Date();
       today.setHours(0, 0, 0, 0);
-      return dt < today;
-    }
+      const target = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
+      const diffDays = Math.round((target - today) / 86400000);
 
-    function getExpiryBadge(expStr) {
-      const exp = isPolicyExpired(expStr);
-      if (exp === null) return '<span class="px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700 font-bold">Date N/A</span>';
-      if (!exp) return '<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-black">ACTIVE</span>';
-      return '<span class="px-2.5 py-0.5 rounded-full bg-rose-600 text-white font-black">EXPIRED</span>';
+      if (diffDays < 0) {
+        return {
+          state: "expired",
+          days: diffDays,
+          label: `EXPIRED (${Math.abs(diffDays)} days ago)`,
+          badge: '<span class="px-3 py-1 rounded-full bg-rose-600 text-white font-black">EXPIRED</span>'
+        };
+      }
+      if (diffDays <= 30) {
+        return {
+          state: "expiring",
+          days: diffDays,
+          label: `EXPIRING IN ${diffDays} DAYS`,
+          badge: `<span class="px-3 py-1 rounded-full bg-amber-500 text-white font-black">EXPIRING IN ${diffDays}d</span>`
+        };
+      }
+      return {
+        state: "active",
+        days: diffDays,
+        label: `ACTIVE (${diffDays} days left)`,
+        badge: `<span class="px-3 py-1 rounded-full bg-emerald-600 text-white font-black">ACTIVE</span>`
+      };
     }
 
     function maskPhone(p) {
@@ -151,132 +175,181 @@
       return "XXXXXX" + digits.slice(-4);
     }
 
+    function buildLoginNextUrl(regValue) {
+      const cleanReg = normReg(regValue);
+      const target = cleanReg
+        ? `https://kdsinsurance.in/vehicle-check.html?reg=${encodeURIComponent(cleanReg)}`
+        : "https://kdsinsurance.in/vehicle-check.html";
+      return `download.html?next=${encodeURIComponent(target)}`;
+    }
+
+    function openLoginPrompt(regValue = "") {
+      const cleanReg = normReg(regValue || document.getElementById("regInput").value);
+      document.getElementById("modalRegLabel").innerText = cleanReg || "Vehicle";
+      document.getElementById("modalLoginRedirectBtn").href = buildLoginNextUrl(cleanReg);
+      document.getElementById("loginRequiredModal").classList.remove("hidden");
+    }
+
+    function closeLoginPrompt() {
+      document.getElementById("loginRequiredModal").classList.add("hidden");
+    }
+
     function updateAuthUI(user) {
       currentUser = user || null;
       const txt = document.getElementById("authStatusText");
-      const link = document.getElementById("authLoginLink");
-      const lockBox = document.getElementById("loginLockBox");
-      const form = document.getElementById("vehicleCheckForm");
-      const box = document.getElementById("resultBox");
+      const btn = document.getElementById("btnOpenLoginModal");
 
       if (currentUser) {
-        const userEmail = (currentUser.email || "").trim().toLowerCase();
-        const displayLabel = (userEmail === ADMIN_EMAIL) ? "Authorized Account" : currentUser.email;
-        txt.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> Signed in as <strong>${displayLabel}</strong>`;
-        link.classList.add("hidden");
-        lockBox.classList.add("hidden");
-        form.classList.remove("hidden");
+        const email = (currentUser.email || "").trim().toLowerCase();
+        const label = email === ADMIN_EMAIL ? "Authorized Account" : currentUser.email;
+        txt.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> Signed in: <strong>${label}</strong>`;
+        btn.classList.add("hidden");
+        closeLoginPrompt();
 
-        const qReg = new URLSearchParams(location.search).get("reg");
-        if (qReg && !document.getElementById("regInput").value) {
-          document.getElementById("regInput").value = normReg(qReg);
+        const qReg = normReg(new URLSearchParams(location.search).get("reg") || "");
+        if (qReg && !pendingAutoSearchDone) {
+          pendingAutoSearchDone = true;
+          document.getElementById("regInput").value = qReg;
           handleVehicleCheck(new Event("submit"));
         }
       } else {
-        txt.innerHTML = `<i class="fa-solid fa-lock text-amber-600 mr-1"></i> Login required to check vehicle insurance status.`;
-        link.classList.remove("hidden");
-        lockBox.classList.remove("hidden");
-        form.classList.add("hidden");
-        box.classList.add("hidden");
-        box.innerHTML = "";
+        txt.innerHTML = `<i class="fa-solid fa-car mr-1 text-brand-navy"></i> Enter vehicle number &amp; click <strong>Search</strong> (login checked on search).`;
+        btn.classList.remove("hidden");
+        btn.onclick = () => openLoginPrompt(document.getElementById("regInput").value);
       }
     }
 
     auth.onAuthStateChanged(updateAuthUI);
 
-    function renderResultCard(reg, payload, sourceLabel) {
+    window.addEventListener("DOMContentLoaded", () => {
+      const qReg = normReg(new URLSearchParams(location.search).get("reg") || "");
+      if (qReg) {
+        document.getElementById("regInput").value = qReg;
+      }
+    });
+
+    function renderAdvanceResultCard(reg, payload, sourceLabel) {
       const box = document.getElementById("resultBox");
       const userEmail = (currentUser?.email || "").trim().toLowerCase();
       const recEmail = String(payload.customer_email || payload.userEmail || payload.email || "").trim().toLowerCase();
       const isOwner = Boolean(userEmail && recEmail && userEmail === recEmail && userEmail !== ADMIN_EMAIL);
 
       const expDate = payload.policy_expiry_date || payload.expDate || "N/A";
-      const expired = isPolicyExpired(expDate) === true;
+      const expInfo = getExpiryInfo(expDate);
+      const expired = expInfo.state === "expired";
+      const expiringSoon = expInfo.state === "expiring";
+
       const vehicleLabel = [payload.make, payload.model, payload.variant_body].filter(Boolean).join(" ") || payload.vehicle_type || "Motor";
       const policyNo = payload.policy_number || payload.renewedPolicyNumber || payload.policyNumber || "Under Process";
+      const insurer = payload.insurer_name || payload.insuranceType || "N/A";
+      const rtoFuel = `${payload.rto_location || "N/A"} • ${payload.fuel_type || "N/A"}`;
 
-      let expiredBanner = "";
+      let statusBanner = "";
       if (expired) {
-        expiredBanner = `
+        statusBanner = `
           <div class="rounded-2xl border-2 border-rose-500 bg-rose-50 p-4 text-center space-y-2.5">
             <div class="text-2xl sm:text-3xl font-black text-rose-700 tracking-wide">
               <i class="fa-solid fa-triangle-exclamation mr-2"></i>EXPIRED
             </div>
             <p class="text-xs font-bold text-rose-800">
-              Aapki policy (${expDate}) expire ho chuki hai! Fine aur risk se bachne ke liye turant renewal karwayein.
+              Policy expiry date (${expDate}) nikal chuki hai (${Math.abs(expInfo.days)} din pehle). Turant renewal request bhejein.
             </p>
             <div class="flex justify-center gap-2.5 flex-wrap pt-1">
               <a href="callback.html?reg=${encodeURIComponent(reg)}&reason=renewal"
                  class="bg-rose-600 hover:bg-rose-700 text-white font-black px-5 py-2.5 rounded-xl text-xs shadow transition inline-flex items-center gap-1.5">
                 <i class="fa-solid fa-arrows-rotate"></i> Renewal Request Bhejein
               </a>
-              <a href="dashboard.html"
-                 class="bg-white border border-rose-300 hover:bg-rose-100 text-rose-800 font-bold px-4 py-2.5 rounded-xl text-xs transition">
-                Dashboard Dekhein
+              <a href="dashboard.html" class="bg-white border border-rose-300 text-rose-800 font-bold px-4 py-2.5 rounded-xl text-xs">
+                Dashboard
               </a>
             </div>
           </div>
         `;
+      } else if (expiringSoon) {
+        statusBanner = `
+          <div class="rounded-2xl border border-amber-400 bg-amber-50 p-3.5 flex items-center justify-between gap-3 flex-wrap">
+            <div class="font-black text-amber-900">
+              <i class="fa-solid fa-clock mr-1.5"></i> Renewal Due Soon — ${expInfo.days} days remaining (${expDate})
+            </div>
+            <a href="callback.html?reg=${encodeURIComponent(reg)}&reason=renewal" class="bg-amber-600 hover:bg-amber-700 text-white font-black px-4 py-2 rounded-xl text-xs">
+              Renew Now
+            </a>
+          </div>
+        `;
       }
 
-      let ownerSection = "";
-      if (isOwner) {
-        ownerSection = `
-          <div class="pt-2 mt-2 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-slate-700">
+      const ownerSection = isOwner
+        ? `
+          <div class="pt-3 mt-2 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-2 text-slate-700">
             <div>Owner: <strong>${payload.customer_name || payload.holderName || "N/A"}</strong></div>
             <div>Mobile: <strong class="font-mono">${payload.customer_mobile || payload.holderPhone || "N/A"}</strong></div>
             <div class="sm:col-span-2">Email: <strong class="font-mono">${recEmail}</strong></div>
           </div>
-        `;
-      } else if (payload.customer_mobile || payload.holderPhone) {
-        ownerSection = `
-          <div class="pt-2 mt-2 border-t border-slate-200 text-slate-500">
-            Contact: <span class="font-mono">${maskPhone(payload.customer_mobile || payload.holderPhone)}</span> (Full details visible only to matching logged-in owner)
-          </div>
-        `;
-      }
+        `
+        : (payload.customer_mobile || payload.holderPhone)
+          ? `<div class="pt-3 mt-2 border-t border-slate-200 text-slate-500">Contact: <span class="font-mono">${maskPhone(payload.customer_mobile || payload.holderPhone)}</span> (Full owner details only for matching logged-in email)</div>`
+          : "";
 
+      box.classList.remove("hidden");
       box.innerHTML = `
-        ${expiredBanner}
-        <div class="flex items-center justify-between gap-2 flex-wrap">
-          <div class="font-black text-emerald-800 text-sm">Record Found: <span class="font-mono">${reg}</span></div>
-          <div class="flex items-center gap-2">
-            ${getExpiryBadge(expDate)}
-            <span class="text-[10px] text-slate-400 font-mono">${sourceLabel}</span>
+        ${statusBanner}
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap border-b border-slate-100 pb-2.5">
+            <div>
+              <div class="text-[10px] uppercase font-black text-slate-400">Vehicle Advance Status</div>
+              <div class="text-base font-black text-brand-navy font-mono">${reg}</div>
+            </div>
+            <div class="flex items-center gap-2">
+              ${expInfo.badge}
+              <span class="text-[10px] text-slate-400 font-mono">${sourceLabel}</span>
+            </div>
           </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-slate-700">
+            <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+              <span class="text-[10px] text-slate-400 uppercase font-bold block">Insurer</span>
+              <strong class="text-slate-900">${insurer}</strong>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+              <span class="text-[10px] text-slate-400 uppercase font-bold block">Policy Number</span>
+              <strong class="font-mono text-blue-900">${policyNo}</strong>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+              <span class="text-[10px] text-slate-400 uppercase font-bold block">Expiry Date</span>
+              <strong class="font-mono ${expired ? 'text-rose-700' : 'text-emerald-700'}">${expDate}</strong>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+              <span class="text-[10px] text-slate-400 uppercase font-bold block">Vehicle &amp; RTO</span>
+              <strong class="text-slate-900">${vehicleLabel}</strong>
+              <div class="text-[10px] text-slate-500">${rtoFuel}</div>
+            </div>
+          </div>
+          ${ownerSection}
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-slate-700">
-          <div>Insurer: <strong>${payload.insurer_name || payload.insuranceType || "N/A"}</strong></div>
-          <div>Policy No: <strong class="font-mono">${policyNo}</strong></div>
-          <div>Expiry Date: <strong class="font-mono ${expired ? 'text-rose-700' : ''}">${expDate}</strong></div>
-          <div>Vehicle: <strong>${vehicleLabel}</strong></div>
-          <div>RTO / Fuel: <strong>${payload.rto_location || "N/A"} • ${payload.fuel_type || "N/A"}</strong></div>
-        </div>
-        ${ownerSection}
       `;
     }
 
     async function handleVehicleCheck(e) {
       e.preventDefault();
+      const reg = normReg(document.getElementById("regInput").value);
+      if (!reg) return;
+
+      // Gate happens on Search click
       if (!currentUser) {
-        document.getElementById("loginLockBox").classList.remove("hidden");
-        document.getElementById("vehicleCheckForm").classList.add("hidden");
+        openLoginPrompt(reg);
         return;
       }
 
-      const reg = normReg(document.getElementById("regInput").value);
       const box = document.getElementById("resultBox");
       const btn = document.getElementById("btnCheck");
-      if (!reg) return;
-
       box.classList.remove("hidden");
-      box.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1"></i> Checking Firestore vehicles &amp; quotations for <strong>${reg}</strong>...`;
+      box.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1"></i> Checking advance status for <strong>${reg}</strong>...`;
       btn.disabled = true;
 
       try {
         const vDoc = await db.collection("vehicles").doc(reg).get();
         if (vDoc.exists) {
-          renderResultCard(reg, vDoc.data() || {}, "Firestore: vehicles");
+          renderAdvanceResultCard(reg, vDoc.data() || {}, "Firestore: vehicles");
           return;
         }
 
@@ -289,7 +362,7 @@
           if (hay.includes(reg)) matchedQuote = d;
         });
         if (matchedQuote) {
-          renderResultCard(reg, matchedQuote, "Firestore: quotations");
+          renderAdvanceResultCard(reg, matchedQuote, "Firestore: quotations");
           return;
         }
 
@@ -297,7 +370,7 @@
         try { localList = JSON.parse(localStorage.getItem("kds_saved_quotations") || "[]"); } catch (_) {}
         const localMatch = localList.find(x => normReg(`${x.vehicleNo || ""} ${x.regNo || ""} ${x.planName || ""} ${x.policyNumber || ""}`).includes(reg));
         if (localMatch) {
-          renderResultCard(reg, localMatch, "Local cache");
+          renderAdvanceResultCard(reg, localMatch, "Local cache");
           return;
         }
 
@@ -306,24 +379,24 @@
           const resp = await fetch(`${SHEET_API}?action=getUserQuotations&email=${encodeURIComponent(email)}`).then(r => r.json());
           const sheetMatch = (resp?.quotations || []).find(x => normReg(`${x.vehicleNo || ""} ${x.regNo || ""} ${x.planName || ""} ${x.policyNumber || ""}`).includes(reg));
           if (sheetMatch) {
-            renderResultCard(reg, sheetMatch, "Google Sheet");
+            renderAdvanceResultCard(reg, sheetMatch, "Google Sheet");
             return;
           }
         }
 
         box.innerHTML = `
           <div class="font-black text-amber-800">${reg} का रिकॉर्ड आपके सेव डेटा में नहीं मिला।</div>
-          <div class="text-slate-600">यदि आपने अभी-अभी CSV अपलोड किया है, तो Admin Panel के <strong>Vehicle Check</strong> टैब में Doc ID (<strong>${reg}</strong>) सत्यापित करें या <a href="callback.html?reg=${encodeURIComponent(reg)}" class="underline font-bold text-emerald-700">Renewal Callback</a> भेजें।</div>
+          <div class="text-slate-600">
+            Admin Panel के <strong>Vehicle Check</strong> टैब में Doc ID (<strong>${reg}</strong>) जांचें या
+            <a href="callback.html?reg=${encodeURIComponent(reg)}&reason=renewal" class="underline font-bold text-emerald-700">Renewal Callback</a> भेजें।
+          </div>
         `;
       } catch (err) {
         const code = err?.code || "";
         if (code === "permission-denied") {
           box.innerHTML = `
             <div class="font-black text-rose-700">Permission Denied (Firestore Rules)</div>
-            <div class="text-slate-600">
-              Firestore Rules mein <code>/vehicles</code> ke liye logged-in read permission allow karein:
-              <code class="block bg-white border border-slate-200 rounded p-2 mt-1 font-mono">match /vehicles/{docId} { allow read: if request.auth != null; allow write: if isAdmin(); }</code>
-            </div>
+            <div class="text-slate-600">Firestore Rules में <code>/vehicles</code> के लिए read अनुमति जांचें।</div>
           `;
         } else {
           box.innerHTML = `<div class="font-black text-rose-700">Lookup Error: ${err?.message || code || "Unknown error"}</div>`;
