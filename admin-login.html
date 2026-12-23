@@ -3,12 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KDS Insurance Admin Workspace | Expiry & Reminder Operations</title>
+  <title>KDS Insurance Admin Workspace</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
 
-  <!-- Firebase Compat SDKs -->
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
@@ -19,12 +18,7 @@
         extend: {
           fontFamily: { sans: ['Inter', 'Noto Sans Devanagari', 'sans-serif'] },
           colors: {
-            brand: {
-              dark: '#001A33',
-              navy: '#002B49',
-              lightBlue: '#00558F',
-              gold: '#FFAE00'
-            }
+            brand: { dark: '#001A33', navy: '#002B49', lightBlue: '#00558F', gold: '#FFAE00' }
           }
         }
       }
@@ -33,211 +27,147 @@
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col">
 
-  <!-- Top Bar -->
-  <header class="bg-gradient-to-r from-brand-dark via-brand-navy to-brand-lightBlue text-white sticky top-0 z-40 shadow-lg">
-    <div class="max-w-7xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3 flex-wrap">
+  <!-- Top Header (Preserved KDS Operations Panel) -->
+  <header class="bg-brand-navy text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
       <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center text-brand-gold text-xl font-black">
-          <i class="fa-solid fa-shield-halved"></i>
-        </div>
+        <img src="favicon.png?v=2" onerror="this.style.display='none'" alt="KDS" class="w-10 h-10 rounded-xl bg-white p-1" />
         <div>
           <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-base sm:text-lg font-black tracking-tight">KDS Insurance Operations Panel</h1>
-            <span class="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300">
+            <h1 class="text-base sm:text-lg font-black">KDS Insurance Operations Panel</h1>
+            <span class="text-[10px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 px-2 py-0.5 rounded-full">
               <i class="fa-solid fa-lock mr-1"></i>Firebase Auth Secure
             </span>
           </div>
-          <p class="text-[11px] text-slate-200">Expiry / Maturity Tracker • WhatsApp &amp; Email Reminder Engine • Quotations, Claims &amp; Vehicles</p>
+          <p class="text-[11px] text-slate-300">Live Database Connected • Quotations, Claims &amp; User Requests</p>
         </div>
       </div>
-
       <div class="flex items-center gap-2">
-        <span id="adminBadgeText" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-bold bg-white/10 px-3 py-1.5 rounded-xl border border-white/15">
-          <i class="fa-solid fa-user-shield text-brand-gold"></i> Authorized Account
-        </span>
-        <button type="button" onclick="refreshAllData()" class="bg-brand-gold hover:bg-amber-400 text-brand-dark font-black text-xs px-3.5 py-2 rounded-xl shadow transition flex items-center gap-1.5">
+        <button type="button" onclick="refreshAllData()" class="bg-brand-gold hover:bg-amber-400 text-brand-dark font-black text-xs px-3.5 py-2 rounded-xl shadow flex items-center gap-1.5">
           <i class="fa-solid fa-rotate"></i> Refresh Data
         </button>
-        <button type="button" onclick="handleLogout()" class="bg-rose-600 hover:bg-rose-700 text-white font-black text-xs px-3.5 py-2 rounded-xl shadow transition flex items-center gap-1.5">
-          <i class="fa-solid fa-right-from-bracket"></i> Logout
+        <button type="button" onclick="logoutAdmin()" class="bg-rose-600 hover:bg-rose-700 text-white font-black text-xs px-3.5 py-2 rounded-xl shadow flex items-center gap-1.5">
+          <i class="fa-solid fa-power-off"></i> Logout
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Admin Login Gate (shown until verified admin signs in) -->
+  <!-- Login Gate -->
   <section id="adminLoginGate" class="max-w-md mx-auto w-full px-4 py-14 flex-grow flex items-center">
-    <div class="bg-white rounded-3xl shadow-xl border border-slate-200 p-7 w-full space-y-5">
-      <div class="text-center space-y-1.5">
-        <div class="w-14 h-14 rounded-2xl bg-brand-navy text-brand-gold mx-auto flex items-center justify-center text-2xl shadow">
-          <i class="fa-solid fa-user-lock"></i>
+    <div class="bg-white rounded-3xl shadow-xl border border-slate-200 p-7 w-full space-y-4">
+      <div class="text-center">
+        <div class="w-12 h-12 rounded-2xl bg-brand-navy text-brand-gold mx-auto flex items-center justify-center text-xl mb-2">
+          <i class="fa-solid fa-user-shield"></i>
         </div>
-        <h2 class="text-xl font-black text-brand-navy">Admin Workspace Login</h2>
-        <p class="text-xs text-slate-500">केवल अधिकृत एडमिन खाते से लॉगिन करें।</p>
+        <h2 class="text-lg font-black text-brand-navy">Admin Login</h2>
       </div>
-      <form onsubmit="handleAdminLogin(event)" class="space-y-3 text-xs">
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">Admin Email</label>
-          <input id="admEmail" type="email" required placeholder="admin@kdsinsurance.in" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 font-bold" />
-        </div>
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">Password</label>
-          <input id="admPass" type="password" required placeholder="••••••••" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 font-bold" />
-        </div>
-        <button id="btnAdmLogin" type="submit" class="w-full bg-brand-navy hover:bg-brand-lightBlue text-white font-black py-3 rounded-xl text-sm shadow transition">
-          Login to Workspace
-        </button>
-        <p id="admLoginError" class="text-rose-700 font-bold text-center hidden"></p>
+      <form onsubmit="loginAdmin(event)" class="space-y-3 text-xs">
+        <input id="admEmail" type="email" required placeholder="Authorized Admin Email" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 font-bold" />
+        <input id="admPass" type="password" required placeholder="Password" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 font-bold" />
+        <button type="submit" class="w-full bg-brand-navy hover:bg-brand-lightBlue text-white font-black py-2.5 rounded-xl text-sm">Login</button>
+        <p id="admErr" class="text-rose-700 font-bold text-center hidden"></p>
       </form>
     </div>
   </section>
 
   <!-- Main Workspace -->
-  <main id="adminWorkspace" class="hidden max-w-7xl mx-auto w-full px-4 py-6 flex-grow space-y-6">
+  <main id="adminMain" class="hidden max-w-7xl mx-auto w-full px-4 py-6 flex-grow space-y-5">
 
-    <!-- Navigation Tabs -->
+    <!-- 4 Preserved Tabs -->
     <div class="flex items-center gap-2 flex-wrap">
-      <button type="button" data-tab="quotations" onclick="switchTab('quotations')" class="adm-tab bg-brand-navy text-white font-black text-xs px-4 py-2.5 rounded-xl shadow flex items-center gap-2">
+      <button type="button" data-tab="quotations" onclick="switchTab('quotations')" class="tab-btn bg-brand-navy text-white font-black text-xs px-4 py-2.5 rounded-xl shadow flex items-center gap-2">
         <i class="fa-solid fa-file-lines"></i> Quotations &amp; Leads
       </button>
-      <button type="button" data-tab="expiry" onclick="switchTab('expiry')" class="adm-tab bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-black text-xs px-4 py-2.5 rounded-xl flex items-center gap-2">
-        <i class="fa-solid fa-bell text-amber-600"></i> Expiry &amp; Maturity Radar
+      <button type="button" data-tab="claims" onclick="switchTab('claims')" class="tab-btn bg-white text-slate-700 border border-slate-200 font-black text-xs px-4 py-2.5 rounded-xl flex items-center gap-2">
+        <i class="fa-solid fa-triangle-exclamation text-amber-500"></i> Claims Management
       </button>
-      <button type="button" data-tab="claims" onclick="switchTab('claims')" class="adm-tab bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-black text-xs px-4 py-2.5 rounded-xl flex items-center gap-2">
-        <i class="fa-solid fa-triangle-exclamation text-rose-600"></i> Claims Management
-      </button>
-      <button type="button" data-tab="users" onclick="switchTab('users')" class="adm-tab bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-black text-xs px-4 py-2.5 rounded-xl flex items-center gap-2">
+      <button type="button" data-tab="users" onclick="switchTab('users')" class="tab-btn bg-white text-slate-700 border border-slate-200 font-black text-xs px-4 py-2.5 rounded-xl flex items-center gap-2">
         <i class="fa-solid fa-users text-brand-lightBlue"></i> User Mobile Requests
       </button>
-      <button type="button" data-tab="vehicles" onclick="switchTab('vehicles')" class="adm-tab bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-black text-xs px-4 py-2.5 rounded-xl flex items-center gap-2">
+      <button type="button" data-tab="vehicles" onclick="switchTab('vehicles')" class="tab-btn bg-white text-slate-700 border border-slate-200 font-black text-xs px-4 py-2.5 rounded-xl flex items-center gap-2">
         <i class="fa-solid fa-car text-emerald-600"></i> Vehicle Check
       </button>
     </div>
 
-    <!-- KPI Cards -->
-    <section class="grid grid-cols-2 lg:grid-cols-6 gap-3">
-      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-        <div class="text-[10px] font-black uppercase text-slate-400">Total Records</div>
-        <div id="kpiTotal" class="text-2xl font-black text-brand-navy mt-1">0</div>
+    <!-- 4 Preserved KPI Cards -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-blue-50 text-brand-lightBlue flex items-center justify-center text-lg"><i class="fa-solid fa-folder-open"></i></div>
+        <div><div class="text-[10px] font-black uppercase text-slate-400">Total Records</div><div id="kpiTotal" class="text-2xl font-black text-brand-navy">0</div></div>
       </div>
-      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-        <div class="text-[10px] font-black uppercase text-emerald-600">Active / Paid</div>
-        <div id="kpiActive" class="text-2xl font-black text-emerald-700 mt-1">0</div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg"><i class="fa-solid fa-circle-check"></i></div>
+        <div><div class="text-[10px] font-black uppercase text-slate-400">Paid / Done</div><div id="kpiPaid" class="text-2xl font-black text-emerald-700">0</div></div>
       </div>
-      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-        <div class="text-[10px] font-black uppercase text-amber-600">Due ≤ 30 Days</div>
-        <div id="kpiDue30" class="text-2xl font-black text-amber-600 mt-1">0</div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg"><i class="fa-solid fa-clock-rotate-left"></i></div>
+        <div><div class="text-[10px] font-black uppercase text-slate-400">Under Process</div><div id="kpiProcess" class="text-2xl font-black text-amber-600">0</div></div>
       </div>
-      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-        <div class="text-[10px] font-black uppercase text-rose-600">Expired</div>
-        <div id="kpiExpired" class="text-2xl font-black text-rose-700 mt-1">0</div>
-      </div>
-      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-        <div class="text-[10px] font-black uppercase text-purple-600">Maturity Alerts</div>
-        <div id="kpiMaturity" class="text-2xl font-black text-purple-700 mt-1">0</div>
-      </div>
-      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-        <div class="text-[10px] font-black uppercase text-brand-lightBlue">Reminders Sent</div>
-        <div id="kpiReminders" class="text-2xl font-black text-brand-lightBlue mt-1">0</div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-lg"><i class="fa-solid fa-arrows-rotate"></i></div>
+        <div><div class="text-[10px] font-black uppercase text-slate-400">Renewal / Due</div><div id="kpiRenewal" class="text-2xl font-black text-purple-700">0</div></div>
       </div>
     </section>
 
-    <!-- Filter & Action Toolbar -->
-    <section class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+    <!-- Search & Filter Bar -->
+    <section class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
       <div class="flex flex-col sm:flex-row gap-2.5 flex-1">
-        <div class="relative flex-1">
-          <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-3.5"></i>
-          <input id="searchInput" type="text" oninput="renderCurrentView()" placeholder="Naam, Mobile, Policy No, Vehicle No, Quote No khojein..."
-            class="w-full pl-9 pr-3.5 py-2.5 border border-slate-300 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-brand-lightBlue" />
-        </div>
-        <select id="categoryFilter" onchange="renderCurrentView()" class="border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-bold bg-white">
+        <input id="searchBox" type="text" oninput="renderActiveTab()" placeholder="Naam, Mobile, Policy No ya Quote No se khojein..."
+          class="flex-1 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs font-bold" />
+        <select id="catFilter" onchange="renderActiveTab()" class="border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-bold bg-white">
           <option value="ALL">All Categories</option>
           <option value="MOTOR">MOTOR</option>
           <option value="LIC">LIC</option>
           <option value="HEALTH">HEALTH</option>
-          <option value="TERM">TERM</option>
         </select>
-        <select id="expiryFilter" onchange="renderCurrentView()" class="border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-bold bg-white">
-          <option value="ALL">All Expiry / Maturity</option>
-          <option value="EXPIRED">Expired Only</option>
-          <option value="DUE_7">Due in 7 Days</option>
-          <option value="DUE_30">Due in 30 Days</option>
-          <option value="DUE_90">Maturity / Due in 90 Days</option>
-          <option value="ACTIVE">Active</option>
-          <option value="MISSING">Date Missing</option>
+        <select id="statusFilter" onchange="renderActiveTab()" class="border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-bold bg-white">
+          <option value="ALL">All Status</option>
+          <option value="EXPIRED">Expired</option>
+          <option value="DUE_30">Due ≤ 30d</option>
+          <option value="MATURITY">Has Maturity Dt</option>
         </select>
       </div>
-
       <div class="flex items-center gap-2 flex-wrap">
-        <button type="button" onclick="openBulkReminderModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs px-3.5 py-2.5 rounded-xl shadow transition flex items-center gap-1.5">
-          <i class="fa-brands fa-whatsapp"></i> Bulk Reminder Queue
-        </button>
-        <button type="button" onclick="exportFilteredExcel()" class="bg-brand-navy hover:bg-brand-lightBlue text-white font-black text-xs px-3.5 py-2.5 rounded-xl shadow transition flex items-center gap-1.5">
-          <i class="fa-solid fa-file-excel"></i> Export Excel (.xls)
+        <button type="button" onclick="exportQuotationsExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs px-4 py-2.5 rounded-xl shadow flex items-center gap-1.5">
+          <i class="fa-solid fa-file-excel"></i> Export Excel
         </button>
       </div>
     </section>
 
-    <!-- TAB 1: QUOTATIONS & LEADS (with Expiry / Maturity + Send Reminder) -->
-    <section id="panel-quotations" class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+    <!-- TAB 1: QUOTATIONS & LEADS -->
+    <section id="tab-quotations" class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-xs">
           <thead class="bg-slate-50 border-b border-slate-200 text-[10px] font-black uppercase text-slate-500">
             <tr>
-              <th class="p-3.5">Quotation / Date</th>
+              <th class="p-3.5">Quotation No / Date</th>
               <th class="p-3.5">Customer &amp; Contact</th>
               <th class="p-3.5">Category &amp; Scheme</th>
               <th class="p-3.5">Payment</th>
-              <th class="p-3.5">Expiry / Maturity Dt</th>
-              <th class="p-3.5">Reminder Status</th>
-              <th class="p-3.5 text-right">Actions</th>
+              <th class="p-3.5">Original Policy</th>
+              <th class="p-3.5">Renewal / New Policy</th>
+              <th class="p-3.5">Exp / Maturity Dt</th>
+              <th class="p-3.5 text-right">Action</th>
             </tr>
           </thead>
-          <tbody id="quotationsTbody" class="divide-y divide-slate-100"></tbody>
+          <tbody id="quotationsBody" class="divide-y divide-slate-100"></tbody>
         </table>
       </div>
     </section>
 
-    <!-- TAB 2: EXPIRY & MATURITY RADAR -->
-    <section id="panel-expiry" class="hidden space-y-4">
-      <div class="bg-gradient-to-r from-amber-50 via-white to-rose-50 rounded-3xl border border-amber-200 p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div>
-          <h2 class="text-base font-black text-brand-navy">Smart Expiry &amp; Maturity Radar</h2>
-          <p class="text-xs text-slate-600">Motor/Health Expiry aur LIC/Savings Maturity dates ko countdown ke saath track karein aur 1-click WhatsApp/Email/Log reminder bhejein.</p>
-        </div>
-        <div class="flex items-center gap-2 flex-wrap">
-          <button type="button" onclick="quickFilterDue('EXPIRED')" class="bg-rose-600 text-white font-black text-[11px] px-3 py-2 rounded-xl">Expired</button>
-          <button type="button" onclick="quickFilterDue('DUE_30')" class="bg-amber-500 text-white font-black text-[11px] px-3 py-2 rounded-xl">≤ 30 Days</button>
-          <button type="button" onclick="quickFilterDue('DUE_90')" class="bg-purple-600 text-white font-black text-[11px] px-3 py-2 rounded-xl">Maturity ≤ 90d</button>
-        </div>
-      </div>
-
-      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs">
-            <thead class="bg-slate-50 border-b border-slate-200 text-[10px] font-black uppercase text-slate-500">
-              <tr>
-                <th class="p-3.5">Client / Vehicle</th>
-                <th class="p-3.5">Type</th>
-                <th class="p-3.5">Expiry / Maturity Date</th>
-                <th class="p-3.5">Countdown</th>
-                <th class="p-3.5">Last Reminder</th>
-                <th class="p-3.5 text-right">Send Reminder</th>
-              </tr>
-            </thead>
-            <tbody id="expiryRadarTbody" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-      </div>
+    <!-- TAB 2: CLAIMS -->
+    <section id="tab-claims" class="hidden bg-white rounded-3xl border border-slate-200 shadow-sm p-5">
+      <div id="claimsBody" class="space-y-3 text-xs"></div>
     </section>
 
-    <!-- TAB 3: CLAIMS -->
-    <section id="panel-claims" class="hidden bg-white rounded-3xl border border-slate-200 shadow-sm p-5">
-      <div id="claimsList" class="space-y-3 text-xs"></div>
-    </section>
-
-    <!-- TAB 4: USERS -->
-    <section id="panel-users" class="hidden bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+    <!-- TAB 3: USERS -->
+    <section id="tab-users" class="hidden bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="p-4 border-b border-slate-100 flex justify-end">
+        <button type="button" onclick="exportUsersExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs px-4 py-2 rounded-xl shadow flex items-center gap-1.5">
+          <i class="fa-solid fa-file-excel"></i> Export Users Excel
+        </button>
+      </div>
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-xs">
           <thead class="bg-slate-50 border-b border-slate-200 text-[10px] font-black uppercase text-slate-500">
@@ -246,117 +176,127 @@
               <th class="p-3.5">Email</th>
               <th class="p-3.5">Mobile</th>
               <th class="p-3.5">Provider</th>
-              <th class="p-3.5 text-right">Reminder</th>
+              <th class="p-3.5 text-right">Action</th>
             </tr>
           </thead>
-          <tbody id="usersTbody" class="divide-y divide-slate-100"></tbody>
+          <tbody id="usersBody" class="divide-y divide-slate-100"></tbody>
         </table>
       </div>
     </section>
 
-    <!-- TAB 5: VEHICLES -->
-    <section id="panel-vehicles" class="hidden bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+    <!-- TAB 4: VEHICLES -->
+    <section id="tab-vehicles" class="hidden bg-white rounded-3xl border border-slate-200 shadow-sm p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="text-xs font-bold text-slate-600">
+          Total Vehicles: <span id="vehCount" class="font-black text-brand-navy">0</span>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <label class="bg-brand-navy hover:bg-brand-lightBlue text-white font-black text-xs px-3.5 py-2 rounded-xl cursor-pointer">
+            <i class="fa-solid fa-upload mr-1"></i> Bulk CSV Upload
+            <input type="file" accept=".csv" onchange="handleCsvUpload(event)" class="hidden" />
+          </label>
+          <button type="button" onclick="openAddVehicleModal()" class="bg-amber-500 hover:bg-amber-600 text-white font-black text-xs px-3.5 py-2 rounded-xl">
+            + Add / Update Vehicle
+          </button>
+          <button type="button" onclick="exportVehiclesExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs px-3.5 py-2 rounded-xl">
+            Export Vehicles Excel
+          </button>
+        </div>
+      </div>
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-xs">
           <thead class="bg-slate-50 border-b border-slate-200 text-[10px] font-black uppercase text-slate-500">
             <tr>
               <th class="p-3.5">Vehicle No (Doc ID)</th>
               <th class="p-3.5">Customer &amp; Mobile</th>
-              <th class="p-3.5">Vehicle</th>
-              <th class="p-3.5">Expiry Date</th>
-              <th class="p-3.5">Status</th>
-              <th class="p-3.5 text-right">Actions</th>
+              <th class="p-3.5">Make / Model / Type</th>
+              <th class="p-3.5">Exp / Maturity Dt</th>
+              <th class="p-3.5 text-right">Action</th>
             </tr>
           </thead>
-          <tbody id="vehiclesTbody" class="divide-y divide-slate-100"></tbody>
+          <tbody id="vehiclesBody" class="divide-y divide-slate-100"></tbody>
         </table>
       </div>
     </section>
   </main>
 
-  <!-- Edit Expiry / Maturity & Policy Modal -->
-  <div id="editModal" class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm hidden flex items-center justify-center p-4">
+  <!-- Manage / Edit Modal (with Expiry Date + Maturity Date) -->
+  <div id="manageModal" class="fixed inset-0 z-50 bg-slate-950/75 hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 p-6 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 class="text-base font-black text-brand-navy">Update Policy / Expiry / Maturity</h3>
-        <button type="button" onclick="closeEditModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+      <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+        <h3 id="manageTitle" class="text-base font-black text-brand-navy">Manage Record</h3>
+        <button type="button" onclick="closeManageModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
-      <form onsubmit="saveRecordEdit(event)" class="space-y-3 text-xs">
-        <input type="hidden" id="editCollection" />
-        <input type="hidden" id="editDocId" />
+      <form onsubmit="saveManageForm(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="mColl" />
+        <input type="hidden" id="mId" />
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block font-bold text-slate-700 mb-1">Expiry Date (DD/MM/YYYY)</label>
-            <input id="editExpiryDate" type="text" placeholder="19/12/2027" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-mono font-bold" />
-          </div>
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">Maturity Date (LIC / Savings)</label>
-            <input id="editMaturityDate" type="text" placeholder="15/08/2035" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-mono font-bold" />
-          </div>
-          <div>
             <label class="block font-bold text-slate-700 mb-1">Policy Number</label>
-            <input id="editPolicyNo" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-mono font-bold" />
+            <input id="mPolicyNo" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-mono font-bold" />
           </div>
           <div>
-            <label class="block font-bold text-slate-700 mb-1">Payment / Status</label>
-            <select id="editStatus" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold bg-white">
+            <label class="block font-bold text-slate-700 mb-1">Renewal / New Policy No</label>
+            <input id="mRenewPolicyNo" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-mono font-bold" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Expiry Date (DD/MM/YYYY)</label>
+            <input id="mExpDate" type="text" placeholder="19/12/2027" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-mono font-bold" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Maturity Date (DD/MM/YYYY)</label>
+            <input id="mMatDate" type="text" placeholder="15/08/2035" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-mono font-bold" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Payment Status</label>
+            <select id="mPayStatus" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold bg-white">
               <option value="Success">Success</option>
               <option value="Pending">Pending</option>
               <option value="Renewal Due">Renewal Due</option>
-              <option value="Matured">Matured</option>
             </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Download / Policy Link</label>
+            <input id="mDownloadLink" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold" />
           </div>
         </div>
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeEditModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-bold">Cancel</button>
-          <button type="submit" class="bg-brand-navy hover:bg-brand-lightBlue text-white font-black px-5 py-2 rounded-xl shadow">Save Changes</button>
+          <button type="button" onclick="closeManageModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-bold">Cancel</button>
+          <button type="submit" class="bg-brand-navy text-white font-black px-5 py-2 rounded-xl shadow">Save</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Send Reminder Modal (WhatsApp + Email + Firestore Log) -->
-  <div id="reminderModal" class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm hidden flex items-center justify-center p-4">
+  <!-- Reminder Modal (WhatsApp + Email + Firestore Log) -->
+  <div id="reminderModal" class="fixed inset-0 z-50 bg-slate-950/75 hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 p-6 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+      <div class="flex justify-between items-center border-b border-slate-100 pb-3">
         <div>
           <h3 class="text-base font-black text-brand-navy"><i class="fa-solid fa-bell text-amber-500 mr-1.5"></i>Send Reminder</h3>
-          <p id="remSubtitle" class="text-[11px] text-slate-500">-</p>
+          <p id="rSub" class="text-[11px] text-slate-500">-</p>
         </div>
         <button type="button" onclick="closeReminderModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
-
       <div class="space-y-3 text-xs">
         <div class="flex gap-2 flex-wrap">
-          <button type="button" onclick="applyReminderTemplate('expiry')" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-black">Expiry Template</button>
-          <button type="button" onclick="applyReminderTemplate('maturity')" class="px-3 py-1.5 rounded-lg bg-purple-50 text-purple-700 border border-purple-200 font-black">Maturity Template</button>
-          <button type="button" onclick="applyReminderTemplate('renewal')" class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-black">Renewal Offer</button>
+          <button type="button" onclick="setReminderMsg('expiry')" class="px-3 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-black">Expiry</button>
+          <button type="button" onclick="setReminderMsg('maturity')" class="px-3 py-1 rounded-lg bg-purple-50 text-purple-700 border border-purple-200 font-black">Maturity</button>
+          <button type="button" onclick="setReminderMsg('claim')" class="px-3 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-black">Claim Update</button>
         </div>
-
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">Client Mobile (WhatsApp)</label>
-            <input id="remMobile" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-mono font-bold" />
-          </div>
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">Client Email</label>
-            <input id="remEmail" type="email" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold" />
-          </div>
+          <input id="rPhone" type="text" placeholder="Mobile" class="border border-slate-300 rounded-xl px-3 py-2 font-mono font-bold" />
+          <input id="rEmail" type="email" placeholder="Email" class="border border-slate-300 rounded-xl px-3 py-2 font-bold" />
         </div>
-
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">Reminder Message</label>
-          <textarea id="remMessage" rows="5" class="w-full border border-slate-300 rounded-xl p-3 font-medium"></textarea>
-        </div>
-
-        <div class="flex flex-wrap gap-2 pt-1">
-          <button type="button" onclick="sendViaWhatsAppAndLog()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 rounded-xl shadow flex items-center justify-center gap-2">
-            <i class="fa-brands fa-whatsapp text-base"></i> WhatsApp Send &amp; Log
+        <textarea id="rText" rows="4" class="w-full border border-slate-300 rounded-xl p-3"></textarea>
+        <div class="flex gap-2 flex-wrap">
+          <button type="button" onclick="sendReminderWA()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 rounded-xl">
+            <i class="fa-brands fa-whatsapp mr-1"></i> WhatsApp Send
           </button>
-          <button type="button" onclick="sendViaEmailAndLog()" class="bg-brand-navy hover:bg-brand-lightBlue text-white font-black px-4 py-2.5 rounded-xl shadow flex items-center justify-center gap-1.5">
-            <i class="fa-solid fa-envelope"></i> Email App
+          <button type="button" onclick="sendReminderMail()" class="bg-brand-navy hover:bg-brand-lightBlue text-white font-black px-4 py-2.5 rounded-xl">
+            <i class="fa-solid fa-envelope mr-1"></i> Email
           </button>
-          <button type="button" onclick="logReminderOnly()" class="bg-slate-800 hover:bg-slate-900 text-white font-black px-4 py-2.5 rounded-xl">
+          <button type="button" onclick="logReminder('Manual')" class="bg-slate-800 text-white font-black px-4 py-2.5 rounded-xl">
             Mark Sent
           </button>
         </div>
@@ -364,8 +304,7 @@
     </div>
   </div>
 
-  <!-- Toast -->
-  <div id="toastBox" class="fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl text-xs font-bold hidden"></div>
+  <div id="toast" class="fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl text-xs font-bold hidden"></div>
 
   <script>
     const firebaseConfig = {
@@ -381,24 +320,18 @@
     const auth = firebase.auth();
     const db = firebase.firestore();
 
-    let currentTab = "quotations";
-    let quotationsData = [];
-    let claimsData = [];
-    let usersData = [];
-    let vehiclesData = [];
-    let remindersLog = [];
-    let activeReminderCtx = null;
+    let activeTab = "quotations";
+    let quotes = [], claims = [], users = [], vehicles = [], reminders = [];
+    let remCtx = null;
 
-    function showToast(msg) {
-      const box = document.getElementById("toastBox");
-      box.innerText = msg;
-      box.classList.remove("hidden");
-      clearTimeout(window._t);
-      window._t = setTimeout(() => box.classList.add("hidden"), 3200);
+    function toast(m) {
+      const el = document.getElementById("toast");
+      el.innerText = m; el.classList.remove("hidden");
+      clearTimeout(window._tt); window._tt = setTimeout(() => el.classList.add("hidden"), 3000);
     }
 
-    function parseDateFlexible(val) {
-      const s = String(val || "").trim();
+    function parseDate(v) {
+      const s = String(v || "").trim();
       if (!s) return null;
       let m = s.match(/^(\d{2})[-/](\d{2})[-/](\d{4})$/);
       if (m) return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
@@ -408,462 +341,301 @@
       return Number.isNaN(d.getTime()) ? null : d;
     }
 
-    function getDateStatus(expStr, matStr) {
-      const targetStr = expStr || matStr || "";
-      const kind = expStr ? "Expiry" : (matStr ? "Maturity" : "Date");
-      const dt = parseDateFlexible(targetStr);
-      if (!dt) return { kind, dateStr: "-", days: null, bucket: "MISSING", badge: '<span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 font-bold">N/A</span>' };
-      const today = new Date(); today.setHours(0, 0, 0, 0);
-      const t = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
-      const days = Math.round((t - today) / 86400000);
-      if (days < 0) return { kind, dateStr: targetStr, days, bucket: "EXPIRED", badge: `<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white font-black">EXPIRED (${Math.abs(days)}d)</span>` };
-      if (days <= 7) return { kind, dateStr: targetStr, days, bucket: "DUE_7", badge: `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-black">DUE ${days}d</span>` };
-      if (days <= 30) return { kind, dateStr: targetStr, days, bucket: "DUE_30", badge: `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-black">DUE ${days}d</span>` };
-      if (days <= 90) return { kind, dateStr: targetStr, days, bucket: "DUE_90", badge: `<span class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 font-black">${kind} ${days}d</span>` };
-      return { kind, dateStr: targetStr, days, bucket: "ACTIVE", badge: `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-black">ACTIVE (${days}d)</span>` };
+    function expMatCell(expStr, matStr) {
+      const target = expStr || matStr || "";
+      const kind = expStr ? "Exp" : (matStr ? "Mat" : "");
+      const dt = parseDate(target);
+      let badge = '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[10px] font-bold">N/A</span>';
+      if (dt) {
+        const today = new Date(); today.setHours(0, 0, 0, 0);
+        const days = Math.round((new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()) - today) / 86400000);
+        if (days < 0) badge = '<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black">EXPIRED</span>';
+        else if (days <= 30) badge = `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-black">DUE ${days}d</span>`;
+        else badge = '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black">ACTIVE</span>';
+      }
+      return `<div class="space-y-0.5">${badge}<div class="font-mono text-[11px] text-slate-700">${kind ? kind + ": " + target : "-"}</div></div>`;
     }
 
-    async function handleAdminLogin(e) {
+    async function loginAdmin(e) {
       e.preventDefault();
-      const email = document.getElementById("admEmail").value.trim();
-      const pass = document.getElementById("admPass").value;
-      const errEl = document.getElementById("admLoginError");
-      errEl.classList.add("hidden");
       try {
-        await auth.signInWithEmailAndPassword(email, pass);
+        await auth.signInWithEmailAndPassword(admEmail.value.trim(), admPass.value);
       } catch (err) {
-        errEl.innerText = err.message || "Login failed";
-        errEl.classList.remove("hidden");
+        admErr.innerText = err.message || "Login failed";
+        admErr.classList.remove("hidden");
       }
     }
+    function logoutAdmin() { auth.signOut(); }
 
-    function handleLogout() {
-      auth.signOut();
-    }
-
-    auth.onAuthStateChanged(async (user) => {
-      if (!user) {
-        document.getElementById("adminWorkspace").classList.add("hidden");
-        document.getElementById("adminLoginGate").classList.remove("hidden");
-        return;
-      }
-      document.getElementById("adminLoginGate").classList.add("hidden");
-      document.getElementById("adminWorkspace").classList.remove("hidden");
+    auth.onAuthStateChanged(async (u) => {
+      if (!u) { adminMain.classList.add("hidden"); adminLoginGate.classList.remove("hidden"); return; }
+      adminLoginGate.classList.add("hidden"); adminMain.classList.remove("hidden");
       await refreshAllData();
     });
 
     async function refreshAllData() {
-      try {
-        const [qSnap, cSnap, uSnap, vSnap, rSnap] = await Promise.all([
-          db.collection("quotations").limit(300).get().catch(() => ({ docs: [] })),
-          db.collection("claims").limit(200).get().catch(() => ({ docs: [] })),
-          db.collection("users").limit(200).get().catch(() => ({ docs: [] })),
-          db.collection("vehicles").limit(300).get().catch(() => ({ docs: [] })),
-          db.collection("reminders_log").limit(300).get().catch(() => ({ docs: [] }))
-        ]);
+      const [qS, cS, uS, vS, rS] = await Promise.all([
+        db.collection("quotations").limit(300).get().catch(() => ({ docs: [] })),
+        db.collection("claims").limit(200).get().catch(() => ({ docs: [] })),
+        db.collection("users").limit(200).get().catch(() => ({ docs: [] })),
+        db.collection("vehicles").limit(300).get().catch(() => ({ docs: [] })),
+        db.collection("reminders_log").limit(300).get().catch(() => ({ docs: [] }))
+      ]);
+      quotes = qS.docs.map(d => ({ id: d.id, ...d.data() }));
+      claims = cS.docs.map(d => ({ id: d.id, ...d.data() }));
+      users = uS.docs.map(d => ({ id: d.id, ...d.data() }));
+      vehicles = vS.docs.map(d => ({ id: d.id, ...d.data() }));
+      reminders = rS.docs.map(d => ({ id: d.id, ...d.data() }));
 
-        quotationsData = qSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-        claimsData = cSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-        usersData = uSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-        vehiclesData = vSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-        remindersLog = rSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-
-        updateKPIs();
-        renderCurrentView();
-        showToast("Admin data synced");
-      } catch (err) {
-        showToast("Sync error: " + (err.message || err.code));
-      }
+      kpiTotal.innerText = quotes.length;
+      kpiPaid.innerText = quotes.filter(q => /success|paid|done/i.test(q.paymentStatus || "")).length;
+      kpiProcess.innerText = quotes.filter(q => !/success|paid|done/i.test(q.paymentStatus || "")).length;
+      kpiRenewal.innerText = quotes.filter(q => q.renewalRequested || q.expDate || q.maturityDate).length;
+      vehCount.innerText = vehicles.length;
+      renderActiveTab();
+      toast("Synced");
     }
 
-    function updateKPIs() {
-      const combined = [
-        ...quotationsData.map(q => getDateStatus(q.expDate || q.policy_expiry_date, q.maturityDate || q.maturity_date)),
-        ...vehiclesData.map(v => getDateStatus(v.policy_expiry_date || v.expDate, v.maturity_date))
-      ];
-      document.getElementById("kpiTotal").innerText = quotationsData.length + vehiclesData.length;
-      document.getElementById("kpiActive").innerText = combined.filter(x => x.bucket === "ACTIVE").length;
-      document.getElementById("kpiDue30").innerText = combined.filter(x => x.bucket === "DUE_7" || x.bucket === "DUE_30").length;
-      document.getElementById("kpiExpired").innerText = combined.filter(x => x.bucket === "EXPIRED").length;
-      document.getElementById("kpiMaturity").innerText = quotationsData.filter(q => q.maturityDate || q.maturity_date).length;
-      document.getElementById("kpiReminders").innerText = remindersLog.length;
-    }
-
-    function switchTab(tab) {
-      currentTab = tab;
-      document.querySelectorAll(".adm-tab").forEach(btn => {
-        const active = btn.dataset.tab === tab;
-        btn.className = active
-          ? "adm-tab bg-brand-navy text-white font-black text-xs px-4 py-2.5 rounded-xl shadow flex items-center gap-2"
-          : "adm-tab bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-black text-xs px-4 py-2.5 rounded-xl flex items-center gap-2";
+    function switchTab(t) {
+      activeTab = t;
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        b.className = b.dataset.tab === t
+          ? "tab-btn bg-brand-navy text-white font-black text-xs px-4 py-2.5 rounded-xl shadow flex items-center gap-2"
+          : "tab-btn bg-white text-slate-700 border border-slate-200 font-black text-xs px-4 py-2.5 rounded-xl flex items-center gap-2";
       });
-      ["quotations", "expiry", "claims", "users", "vehicles"].forEach(k => {
-        document.getElementById("panel-" + k).classList.toggle("hidden", k !== tab);
+      ["quotations", "claims", "users", "vehicles"].forEach(k => {
+        document.getElementById("tab-" + k).classList.toggle("hidden", k !== t);
       });
-      renderCurrentView();
+      renderActiveTab();
     }
 
-    function quickFilterDue(val) {
-      document.getElementById("expiryFilter").value = val;
-      renderCurrentView();
-    }
-
-    function passesFilters(item) {
-      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-      const cat = document.getElementById("categoryFilter").value;
-      const expF = document.getElementById("expiryFilter").value;
-
-      const itemCat = String(item.insuranceType || item.vehicle_type || "").toUpperCase();
-      if (cat !== "ALL" && !itemCat.includes(cat)) return false;
-
-      const st = getDateStatus(item.expDate || item.policy_expiry_date, item.maturityDate || item.maturity_date);
-      if (expF !== "ALL" && st.bucket !== expF) return false;
-
-      if (!q) return true;
-      const hay = JSON.stringify(item).toLowerCase();
-      return hay.includes(q);
-    }
-
-    function getLastReminderLabel(refKey) {
-      const hit = remindersLog.find(r => r.refKey === refKey);
-      return hit ? `<span class="text-emerald-700 font-bold">${hit.channel || "Sent"} • ${hit.sentAtLabel || "Logged"}</span>` : `<span class="text-slate-400">Not sent</span>`;
-    }
-
-    function renderCurrentView() {
-      if (currentTab === "quotations") renderQuotations();
-      if (currentTab === "expiry") renderExpiryRadar();
-      if (currentTab === "claims") renderClaims();
-      if (currentTab === "users") renderUsers();
-      if (currentTab === "vehicles") renderVehicles();
-    }
-
-    function renderQuotations() {
-      const rows = quotationsData.filter(passesFilters);
-      const tbody = document.getElementById("quotationsTbody");
-      if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400">No matching quotations found.</td></tr>`;
-        return;
+    function matchFilter(obj) {
+      const q = (searchBox.value || "").trim().toLowerCase();
+      const cat = catFilter.value;
+      const sf = statusFilter.value;
+      if (cat !== "ALL" && !String(obj.insuranceType || "").toUpperCase().includes(cat)) return false;
+      const exp = obj.expDate || obj.policy_expiry_date || "";
+      const mat = obj.maturityDate || obj.maturity_date || "";
+      if (sf === "MATURITY" && !mat) return false;
+      if (sf === "EXPIRED" || sf === "DUE_30") {
+        const dt = parseDate(exp || mat);
+        if (!dt) return false;
+        const days = Math.round((dt - new Date().setHours(0,0,0,0)) / 86400000);
+        if (sf === "EXPIRED" && days >= 0) return false;
+        if (sf === "DUE_30" && (days < 0 || days > 30)) return false;
       }
-      tbody.innerHTML = rows.map(q => {
+      return !q || JSON.stringify(obj).toLowerCase().includes(q);
+    }
+
+    function renderActiveTab() {
+      if (activeTab === "quotations") renderQuotes();
+      if (activeTab === "claims") renderClaims();
+      if (activeTab === "users") renderUsers();
+      if (activeTab === "vehicles") renderVehicles();
+    }
+
+    function remBtn(coll, item) {
+      const ref = item.quotationNumber || item.vehicle_reg_no || item.id;
+      const name = item.holderName || item.customer_name || item.name || "Client";
+      const phone = item.holderPhone || item.customer_mobile || item.mobile || "";
+      const email = item.userEmail || item.customer_email || item.email || "";
+      const exp = item.expDate || item.policy_expiry_date || "";
+      const mat = item.maturityDate || item.maturity_date || "";
+      const payload = encodeURIComponent(JSON.stringify({ coll, id: item.id, ref, name, phone, email, exp, mat }));
+      return `<button type="button" onclick="openReminder('${payload}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black px-2.5 py-1.5 rounded-lg"><i class="fa-solid fa-bell"></i> Remind</button>`;
+    }
+
+    function renderQuotes() {
+      const rows = quotes.filter(matchFilter);
+      quotationsBody.innerHTML = rows.map(q => {
         const exp = q.expDate || q.policy_expiry_date || "";
         const mat = q.maturityDate || q.maturity_date || "";
-        const st = getDateStatus(exp, mat);
-        const refKey = q.quotationNumber || q.id;
+        const link = q.renewedDownloadLink || q.downloadLink || "";
+        const mPayload = encodeURIComponent(JSON.stringify({ coll: "quotations", ...q }));
         return `
-          <tr class="hover:bg-slate-50/80">
+          <tr>
             <td class="p-3.5 font-mono">
-              <div class="bg-slate-900 text-brand-gold font-black px-2 py-0.5 rounded inline-block">${refKey}</div>
+              <span class="bg-slate-900 text-brand-gold font-black px-2 py-0.5 rounded">${q.quotationNumber || q.id}</span>
               <div class="text-[10px] text-slate-400 mt-1">${q.createdAt || "-"}</div>
             </td>
             <td class="p-3.5">
-              <div class="font-black text-brand-navy">${q.holderName || q.customer_name || "-"}</div>
-              <div class="text-[11px] text-slate-500 font-mono">${q.holderPhone || q.customer_mobile || "-"}</div>
+              <div class="font-black text-brand-navy">${q.holderName || "-"}</div>
+              <div class="text-[11px] font-mono text-slate-500">${q.holderPhone || "-"}</div>
             </td>
             <td class="p-3.5">
               <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-900 font-black text-[10px]">${q.insuranceType || "POLICY"}</span>
-              <div class="text-[11px] text-slate-600 mt-1 max-w-xs truncate">${q.planName || "-"}</div>
+              <div class="text-[11px] text-slate-600 mt-1 truncate max-w-xs">${q.planName || "-"}</div>
             </td>
             <td class="p-3.5">
-              <div class="font-black text-slate-900">₹ ${Number(q.premium || 0).toLocaleString("en-IN")}</div>
-              <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">${q.paymentStatus || "Success"}</span>
+              <div class="font-black">₹ ${Number(q.premium || 0).toLocaleString("en-IN")}</div>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">${q.paymentStatus || "Success"}</span>
             </td>
-            <td class="p-3.5 space-y-1">
-              <div>${st.badge}</div>
-              <div class="text-[11px] font-mono text-slate-600">Exp: <strong>${exp || "-"}</strong></div>
-              ${mat ? `<div class="text-[11px] font-mono text-purple-700">Mat: <strong>${mat}</strong></div>` : ""}
-            </td>
-            <td class="p-3.5">${getLastReminderLabel(refKey)}</td>
-            <td class="p-3.5 text-right whitespace-nowrap space-x-1.5">
-              <button type="button" onclick='openReminderFromObj("quotations", ${JSON.stringify(q).replace(/'/g, "&#39;")})' class="bg-emerald-600 hover:bg-emerald-700 text-white font-black px-2.5 py-1.5 rounded-lg">
-                <i class="fa-solid fa-bell"></i> Remind
-              </button>
-              <button type="button" onclick='openEditModal("quotations", ${JSON.stringify(q).replace(/'/g, "&#39;")})' class="bg-brand-navy hover:bg-brand-lightBlue text-white font-black px-2.5 py-1.5 rounded-lg">
-                <i class="fa-solid fa-pen"></i> Manage
-              </button>
-            </td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    function renderExpiryRadar() {
-      const merged = [
-        ...quotationsData.map(q => ({
-          coll: "quotations",
-          raw: q,
-          key: q.quotationNumber || q.id,
-          title: `${q.holderName || "Client"} (${q.quotationNumber || q.id})`,
-          mobile: q.holderPhone || "",
-          email: q.userEmail || q.email || "",
-          type: q.insuranceType || "POLICY",
-          exp: q.expDate || q.policy_expiry_date || "",
-          mat: q.maturityDate || q.maturity_date || ""
-        })),
-        ...vehiclesData.map(v => ({
-          coll: "vehicles",
-          raw: v,
-          key: v.vehicle_reg_no || v.id,
-          title: `${v.vehicle_reg_no || v.id} • ${v.customer_name || "Vehicle"}`,
-          mobile: v.customer_mobile || "",
-          email: v.customer_email || "",
-          type: "VEHICLE",
-          exp: v.policy_expiry_date || v.expDate || "",
-          mat: v.maturity_date || ""
-        }))
-      ].filter(x => passesFilters(x.raw));
-
-      const tbody = document.getElementById("expiryRadarTbody");
-      if (!merged.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400">No expiry/maturity records match filter.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = merged.map(item => {
-        const st = getDateStatus(item.exp, item.mat);
-        return `
-          <tr class="hover:bg-slate-50">
-            <td class="p-3.5 font-black text-brand-navy">${item.title}</td>
-            <td class="p-3.5"><span class="px-2 py-0.5 rounded bg-slate-100 font-bold text-[10px]">${item.type}</span></td>
             <td class="p-3.5 font-mono">
-              <div>Exp: <strong>${item.exp || "-"}</strong></div>
-              ${item.mat ? `<div class="text-purple-700">Mat: <strong>${item.mat}</strong></div>` : ""}
+              <div>${q.policyNumber || "-"}</div>
+              ${link ? `<a href="${link}" target="_blank" class="text-emerald-700 font-bold hover:underline">View Policy</a>` : `<span class="text-slate-400">No PDF</span>`}
             </td>
-            <td class="p-3.5">${st.badge}</td>
-            <td class="p-3.5">${getLastReminderLabel(item.key)}</td>
-            <td class="p-3.5 text-right space-x-1.5 whitespace-nowrap">
-              <button type="button" onclick='openReminderFromObj("${item.coll}", ${JSON.stringify(item.raw).replace(/'/g, "&#39;")})' class="bg-emerald-600 hover:bg-emerald-700 text-white font-black px-3 py-1.5 rounded-lg">
-                Send Reminder
-              </button>
-              <button type="button" onclick='openEditModal("${item.coll}", ${JSON.stringify(item.raw).replace(/'/g, "&#39;")})' class="bg-slate-800 text-white font-bold px-2.5 py-1.5 rounded-lg">
-                Edit Date
-              </button>
+            <td class="p-3.5 font-mono">${q.renewedPolicyNumber || "Not Renewed"}</td>
+            <td class="p-3.5">${expMatCell(exp, mat)}</td>
+            <td class="p-3.5 text-right whitespace-nowrap space-x-1">
+              ${remBtn("quotations", q)}
+              <button type="button" onclick="openManage('${mPayload}')" class="bg-brand-navy text-white font-black px-2.5 py-1.5 rounded-lg"><i class="fa-solid fa-pen"></i> Manage</button>
             </td>
           </tr>
         `;
-      }).join("");
+      }).join("") || `<tr><td colspan="8" class="p-6 text-center text-slate-400">No records.</td></tr>`;
     }
 
     function renderClaims() {
-      const el = document.getElementById("claimsList");
-      if (!claimsData.length) {
-        el.innerHTML = `<div class="text-center text-slate-400 py-6">No claims records.</div>`;
-        return;
-      }
-      el.innerHTML = claimsData.map(c => `
+      claimsBody.innerHTML = claims.map(c => `
         <div class="border border-slate-200 rounded-2xl p-4 flex items-center justify-between gap-3 flex-wrap">
           <div>
             <div class="font-black text-brand-navy">${c.holderName || c.id} • <span class="font-mono">${c.policyNumber || "-"}</span></div>
-            <div class="text-slate-500">${c.claimType || "Claim"} • Status: <strong>${c.status || "Open"}</strong></div>
+            <div class="text-slate-500">${c.claimType || "Claim"} • ${c.status || "Open"}</div>
           </div>
-          <button type="button" onclick='openReminderFromObj("claims", ${JSON.stringify(c).replace(/'/g, "&#39;")})' class="bg-emerald-600 text-white font-black px-3 py-1.5 rounded-lg">
-            Send Update
-          </button>
+          ${remBtn("claims", c)}
         </div>
-      `).join("");
+      `).join("") || `<div class="text-center text-slate-400 py-6">No claims.</div>`;
     }
 
     function renderUsers() {
-      const tbody = document.getElementById("usersTbody");
-      tbody.innerHTML = usersData.map(u => `
+      usersBody.innerHTML = users.map(u => `
         <tr>
           <td class="p-3.5 font-bold">${u.name || "-"}</td>
           <td class="p-3.5 font-mono">${u.email || u.id}</td>
           <td class="p-3.5 font-mono">${u.mobile || "-"}</td>
           <td class="p-3.5">${u.authProvider || "email"}</td>
-          <td class="p-3.5 text-right">
-            <button type="button" onclick='openReminderFromObj("users", ${JSON.stringify(u).replace(/'/g, "&#39;")})' class="bg-emerald-600 text-white font-black px-3 py-1.5 rounded-lg">
-              Remind
-            </button>
-          </td>
+          <td class="p-3.5 text-right">${remBtn("users", u)}</td>
         </tr>
       `).join("") || `<tr><td colspan="5" class="p-6 text-center text-slate-400">No users.</td></tr>`;
     }
 
     function renderVehicles() {
-      const rows = vehiclesData.filter(passesFilters);
-      const tbody = document.getElementById("vehiclesTbody");
-      tbody.innerHTML = rows.map(v => {
+      vehiclesBody.innerHTML = vehicles.filter(matchFilter).map(v => {
         const exp = v.policy_expiry_date || v.expDate || "";
-        const st = getDateStatus(exp, v.maturity_date || "");
+        const mat = v.maturity_date || "";
+        const mPayload = encodeURIComponent(JSON.stringify({ coll: "vehicles", ...v }));
         return `
           <tr>
             <td class="p-3.5 font-mono font-black text-brand-navy">${v.vehicle_reg_no || v.id}</td>
-            <td class="p-3.5">
-              <div class="font-bold">${v.customer_name || "-"}</div>
-              <div class="text-[11px] font-mono text-slate-500">${v.customer_mobile || "-"}</div>
-            </td>
+            <td class="p-3.5"><div class="font-bold">${v.customer_name || "-"}</div><div class="font-mono text-[11px] text-slate-500">${v.customer_mobile || "-"}</div></td>
             <td class="p-3.5">${[v.make, v.model].filter(Boolean).join(" ") || v.vehicle_type || "Motor"}</td>
-            <td class="p-3.5 font-mono font-bold">${exp || "-"}</td>
-            <td class="p-3.5">${st.badge}</td>
-            <td class="p-3.5 text-right space-x-1.5 whitespace-nowrap">
-              <button type="button" onclick='openReminderFromObj("vehicles", ${JSON.stringify(v).replace(/'/g, "&#39;")})' class="bg-emerald-600 text-white font-black px-2.5 py-1.5 rounded-lg">Remind</button>
-              <button type="button" onclick='openEditModal("vehicles", ${JSON.stringify(v).replace(/'/g, "&#39;")})' class="bg-brand-navy text-white font-black px-2.5 py-1.5 rounded-lg">Edit</button>
+            <td class="p-3.5">${expMatCell(exp, mat)}</td>
+            <td class="p-3.5 text-right whitespace-nowrap space-x-1">
+              ${remBtn("vehicles", v)}
+              <button type="button" onclick="openManage('${mPayload}')" class="bg-brand-navy text-white font-black px-2.5 py-1.5 rounded-lg">Edit</button>
             </td>
           </tr>
         `;
-      }).join("") || `<tr><td colspan="6" class="p-6 text-center text-slate-400">No vehicles found.</td></tr>`;
+      }).join("") || `<tr><td colspan="5" class="p-6 text-center text-slate-400">No vehicles.</td></tr>`;
     }
 
-    function openEditModal(coll, item) {
-      document.getElementById("editCollection").value = coll;
-      document.getElementById("editDocId").value = item.id;
-      document.getElementById("editExpiryDate").value = item.expDate || item.policy_expiry_date || "";
-      document.getElementById("editMaturityDate").value = item.maturityDate || item.maturity_date || "";
-      document.getElementById("editPolicyNo").value = item.policyNumber || item.policy_number || "";
-      document.getElementById("editStatus").value = item.paymentStatus || "Success";
-      document.getElementById("editModal").classList.remove("hidden");
+    function openManage(enc) {
+      const item = JSON.parse(decodeURIComponent(enc));
+      mColl.value = item.coll || "quotations";
+      mId.value = item.id || "";
+      mPolicyNo.value = item.policyNumber || item.policy_number || "";
+      mRenewPolicyNo.value = item.renewedPolicyNumber || "";
+      mExpDate.value = item.expDate || item.policy_expiry_date || "";
+      mMatDate.value = item.maturityDate || item.maturity_date || "";
+      mPayStatus.value = item.paymentStatus || "Success";
+      mDownloadLink.value = item.renewedDownloadLink || item.downloadLink || "";
+      manageModal.classList.remove("hidden");
     }
+    function closeManageModal() { manageModal.classList.add("hidden"); }
 
-    function closeEditModal() {
-      document.getElementById("editModal").classList.add("hidden");
-    }
-
-    async function saveRecordEdit(e) {
+    async function saveManageForm(e) {
       e.preventDefault();
-      const coll = document.getElementById("editCollection").value;
-      const docId = document.getElementById("editDocId").value;
-      const expVal = document.getElementById("editExpiryDate").value.trim();
-      const matVal = document.getElementById("editMaturityDate").value.trim();
-      const polVal = document.getElementById("editPolicyNo").value.trim();
-      const stVal = document.getElementById("editStatus").value;
-
+      const coll = mColl.value, id = mId.value;
       const patch = coll === "vehicles"
-        ? { policy_expiry_date: expVal, maturity_date: matVal, policy_number: polVal }
-        : { expDate: expVal, maturityDate: matVal, policyNumber: polVal, paymentStatus: stVal };
-
-      try {
-        await db.collection(coll).doc(docId).set(patch, { merge: true });
-        closeEditModal();
-        await refreshAllData();
-        showToast("Record updated in Firestore");
-      } catch (err) {
-        showToast("Save failed: " + (err.message || err.code));
-      }
+        ? { policy_number: mPolicyNo.value.trim(), policy_expiry_date: mExpDate.value.trim(), maturity_date: mMatDate.value.trim() }
+        : {
+            policyNumber: mPolicyNo.value.trim(),
+            renewedPolicyNumber: mRenewPolicyNo.value.trim(),
+            expDate: mExpDate.value.trim(),
+            maturityDate: mMatDate.value.trim(),
+            paymentStatus: mPayStatus.value,
+            downloadLink: mDownloadLink.value.trim()
+          };
+      await db.collection(coll).doc(id).set(patch, { merge: true });
+      closeManageModal();
+      await refreshAllData();
+      toast("Saved");
     }
 
-    function openReminderFromObj(coll, item) {
-      const name = item.holderName || item.customer_name || item.name || "Client";
-      const mobile = item.holderPhone || item.customer_mobile || item.mobile || "";
-      const email = item.userEmail || item.customer_email || item.email || "";
-      const exp = item.expDate || item.policy_expiry_date || "";
-      const mat = item.maturityDate || item.maturity_date || "";
-      const refKey = item.quotationNumber || item.vehicle_reg_no || item.id;
+    function openReminder(enc) {
+      remCtx = JSON.parse(decodeURIComponent(enc));
+      rSub.innerText = `${remCtx.name} • ${remCtx.ref}`;
+      rPhone.value = remCtx.phone || "";
+      rEmail.value = remCtx.email || "";
+      setReminderMsg(remCtx.mat && !remCtx.exp ? "maturity" : "expiry");
+      reminderModal.classList.remove("hidden");
+    }
+    function closeReminderModal() { reminderModal.classList.add("hidden"); }
 
-      activeReminderCtx = { coll, docId: item.id, refKey, name, exp, mat };
-      document.getElementById("remSubtitle").innerText = `${name} • Ref: ${refKey}`;
-      document.getElementById("remMobile").value = mobile;
-      document.getElementById("remEmail").value = email;
-      applyReminderTemplate(mat && !exp ? "maturity" : "expiry");
-      document.getElementById("reminderModal").classList.remove("hidden");
+    function setReminderMsg(mode) {
+      const c = remCtx || {};
+      if (mode === "maturity") rText.value = `Namaste ${c.name} ji, KDS Insurance: Aapki policy (${c.ref}) ki Maturity Date ${c.mat || "upcoming"} hai. Sampark: 8440096343.`;
+      else if (mode === "claim") rText.value = `Namaste ${c.name} ji, KDS Insurance: Aapke claim (${c.ref}) ka update ready hai. Sampark: 8440096343.`;
+      else rText.value = `Namaste ${c.name} ji, KDS Insurance: Aapki policy (${c.ref}) ki Expiry Date ${c.exp || "upcoming"} hai. Renewal ke liye 8440096343 par call karein.`;
     }
 
-    function closeReminderModal() {
-      document.getElementById("reminderModal").classList.add("hidden");
-    }
-
-    function applyReminderTemplate(mode) {
-      const c = activeReminderCtx || {};
-      const name = c.name || "Client";
-      const refKey = c.refKey || "";
-      if (mode === "maturity") {
-        document.getElementById("remMessage").value = `Namaste ${name} ji,
-KDS Insurance Services se update: Aapki policy (${refKey}) ki Maturity Date ${c.mat || "upcoming"} hai. Settlement / payout assistance ke liye 8440096343 par sampark karein.`;
-      } else if (mode === "renewal") {
-        document.getElementById("remMessage").value = `Namaste ${name} ji,
-KDS Insurance Services: Aapke policy renewal (${refKey}, Expiry: ${c.exp || "upcoming"}) ke liye best quotes ready hain. Details ke liye reply karein ya 8440096343 par call karein.`;
-      } else {
-        document.getElementById("remMessage").value = `Namaste ${name} ji,
-KDS Insurance Services reminder: Aapki policy (${refKey}) ki Expiry Date ${c.exp || "upcoming"} hai. Samay par renewal ke liye 8440096343 par sampark karein.`;
-      }
-    }
-
-    function normalizeWhatsAppPhone(p) {
-      const digits = String(p || "").replace(/\D/g, "");
-      if (!digits) return "";
-      return digits.length === 10 ? "91" + digits : digits;
-    }
-
-    async function saveReminderLog(channel) {
-      if (!activeReminderCtx) return;
-      const now = new Date();
-      const entry = {
-        refKey: activeReminderCtx.refKey,
-        coll: activeReminderCtx.coll,
-        docId: activeReminderCtx.docId,
-        channel,
-        mobile: document.getElementById("remMobile").value.trim(),
-        email: document.getElementById("remEmail").value.trim(),
-        message: document.getElementById("remMessage").value.trim(),
-        sentAt: now.toISOString(),
-        sentAtLabel: now.toLocaleDateString("en-IN")
-      };
-      await db.collection("reminders_log").add(entry).catch(() => {});
-      remindersLog.unshift(entry);
-      updateKPIs();
-      renderCurrentView();
-    }
-
-    async function sendViaWhatsAppAndLog() {
-      const phone = normalizeWhatsAppPhone(document.getElementById("remMobile").value);
-      const msg = document.getElementById("remMessage").value.trim();
-      if (!phone) { showToast("Valid WhatsApp mobile number chahiye"); return; }
-      await saveReminderLog("WhatsApp");
-      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
-      showToast("WhatsApp reminder opened & logged");
-    }
-
-    async function sendViaEmailAndLog() {
-      const email = document.getElementById("remEmail").value.trim();
-      const msg = document.getElementById("remMessage").value.trim();
-      if (!email) { showToast("Client email missing"); return; }
-      await saveReminderLog("Email");
-      window.location.href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent("KDS Insurance Policy Reminder")}&body=${encodeURIComponent(msg)}`;
-    }
-
-    async function logReminderOnly() {
-      await saveReminderLog("Manual");
+    async function logReminder(channel) {
+      if (!remCtx) return;
+      await db.collection("reminders_log").add({ ...remCtx, channel, sentAt: new Date().toISOString() }).catch(() => {});
       closeReminderModal();
-      showToast("Reminder marked as sent");
+      toast("Reminder logged");
     }
 
-    function openBulkReminderModal() {
-      const due = quotationsData.filter(q => {
-        const st = getDateStatus(q.expDate || q.policy_expiry_date, q.maturityDate || q.maturity_date);
-        return st.bucket === "EXPIRED" || st.bucket === "DUE_7" || st.bucket === "DUE_30";
-      });
-      if (!due.length) {
-        showToast("Abhi 30 din ke andar koi due/expired quotation nahi hai");
-        return;
+    async function sendReminderWA() {
+      const d = String(rPhone.value || "").replace(/\D/g, "");
+      if (!d) return toast("Mobile missing");
+      const p = d.length === 10 ? "91" + d : d;
+      await logReminder("WhatsApp");
+      window.open(`https://wa.me/${p}?text=${encodeURIComponent(rText.value)}`, "_blank", "noopener");
+    }
+
+    async function sendReminderMail() {
+      if (!rEmail.value.trim()) return toast("Email missing");
+      await logReminder("Email");
+      window.location.href = `mailto:${encodeURIComponent(rEmail.value.trim())}?subject=${encodeURIComponent("KDS Insurance Reminder")}&body=${encodeURIComponent(rText.value)}`;
+    }
+
+    function openAddVehicleModal() {
+      const reg = prompt("Vehicle Number (e.g. GJ01RW6007):");
+      if (!reg) return;
+      openManage(encodeURIComponent(JSON.stringify({ coll: "vehicles", id: reg.replace(/[^A-Za-z0-9]/g, "").toUpperCase() })));
+    }
+
+    async function handleCsvUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const lines = (await file.text()).split(/\r?\n/).filter(Boolean);
+      const headers = lines.shift().split(",").map(h => h.trim());
+      for (const line of lines) {
+        const cols = line.split(",").map(c => c.trim());
+        const row = Object.fromEntries(headers.map((h, i) => [h, cols[i] || ""]));
+        const id = String(row.vehicle_reg_no || row.reg_no || "").replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+        if (id) await db.collection("vehicles").doc(id).set({ ...row, vehicle_reg_no: id }, { merge: true });
       }
-      openReminderFromObj("quotations", due[0]);
-      showToast(`Showing first of ${due.length} due/expired policies`);
+      await refreshAllData();
+      toast("CSV imported");
     }
 
-    function exportFilteredExcel() {
-      const rows = quotationsData.filter(passesFilters);
-      const header = ["Quotation", "Name", "Mobile", "Category", "Plan", "Premium", "ExpiryDate", "MaturityDate", "Status"];
-      const lines = [
-        header.join("\t"),
-        ...rows.map(q => [
-          q.quotationNumber || q.id,
-          q.holderName || "",
-          q.holderPhone || "",
-          q.insuranceType || "",
-          q.planName || "",
-          q.premium || 0,
-          q.expDate || q.policy_expiry_date || "",
-          q.maturityDate || q.maturity_date || "",
-          q.paymentStatus || ""
-        ].map(v => String(v).replace(/\t|\n/g, " ")).join("\t"))
-      ];
-      const blob = new Blob([lines.join("\n")], { type: "application/vnd.ms-excel;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
+    function downloadTsv(filename, headers, rows) {
+      const tsv = [headers.join("\t"), ...rows.map(r => r.map(v => String(v || "").replace(/\t|\n/g, " ")).join("\t"))].join("\n");
       const a = document.createElement("a");
-      a.href = url;
-      a.download = "kds-expiry-maturity-report.xls";
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast("Excel report downloaded");
+      a.href = URL.createObjectURL(new Blob([tsv], { type: "application/vnd.ms-excel;charset=utf-8;" }));
+      a.download = filename; a.click();
+    }
+    function exportQuotationsExcel() {
+      downloadTsv("kds-quotations.xls", ["Quote", "Name", "Phone", "Type", "Premium", "Expiry", "Maturity", "Status"],
+        quotes.filter(matchFilter).map(q => [q.quotationNumber||q.id, q.holderName, q.holderPhone, q.insuranceType, q.premium, q.expDate||q.policy_expiry_date, q.maturityDate||q.maturity_date, q.paymentStatus]));
+    }
+    function exportUsersExcel() {
+      downloadTsv("kds-users.xls", ["Name", "Email", "Mobile", "Provider"], users.map(u => [u.name, u.email||u.id, u.mobile, u.authProvider]));
+    }
+    function exportVehiclesExcel() {
+      downloadTsv("kds-vehicles.xls", ["VehicleNo", "Customer", "Mobile", "Expiry", "Maturity"], vehicles.map(v => [v.vehicle_reg_no||v.id, v.customer_name, v.customer_mobile, v.policy_expiry_date||v.expDate, v.maturity_date]));
     }
   </script>
 </body>
