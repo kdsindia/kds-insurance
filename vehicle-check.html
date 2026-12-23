@@ -122,7 +122,6 @@
     function parseExpiryDate(expStr) {
       const s = String(expStr || "").trim();
       if (!s) return null;
-      // Supports DD-MM-YYYY, DD/MM/YYYY, YYYY-MM-DD
       let m = s.match(/^(\d{2})[-/](\d{2})[-/](\d{4})$/);
       if (m) return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
       m = s.match(/^(\d{4})[-/](\d{2})[-/](\d{2})$/);
@@ -168,7 +167,6 @@
         lockBox.classList.add("hidden");
         form.classList.remove("hidden");
 
-        // Auto-check if ?reg= is present after login
         const qReg = new URLSearchParams(location.search).get("reg");
         if (qReg && !document.getElementById("regInput").value) {
           document.getElementById("regInput").value = normReg(qReg);
@@ -197,7 +195,6 @@
       const vehicleLabel = [payload.make, payload.model, payload.variant_body].filter(Boolean).join(" ") || payload.vehicle_type || "Motor";
       const policyNo = payload.policy_number || payload.renewedPolicyNumber || payload.policyNumber || "Under Process";
 
-      // Big EXPIRED Banner + Renewal Request CTA
       let expiredBanner = "";
       if (expired) {
         expiredBanner = `
@@ -277,14 +274,12 @@
       btn.disabled = true;
 
       try {
-        // 1. Primary Firestore lookup: /vehicles/{reg}
         const vDoc = await db.collection("vehicles").doc(reg).get();
         if (vDoc.exists) {
           renderResultCard(reg, vDoc.data() || {}, "Firestore: vehicles");
           return;
         }
 
-        // 2. Fallback Firestore lookup: /quotations (MOTOR records matching reg in planName or policyNumber)
         const qSnap = await db.collection("quotations").where("insuranceType", "==", "MOTOR").limit(100).get();
         let matchedQuote = null;
         qSnap.forEach((doc) => {
@@ -298,7 +293,6 @@
           return;
         }
 
-        // 3. LocalStorage fallback
         let localList = [];
         try { localList = JSON.parse(localStorage.getItem("kds_saved_quotations") || "[]"); } catch (_) {}
         const localMatch = localList.find(x => normReg(`${x.vehicleNo || ""} ${x.regNo || ""} ${x.planName || ""} ${x.policyNumber || ""}`).includes(reg));
@@ -307,7 +301,6 @@
           return;
         }
 
-        // 4. Apps Script Sheet fallback
         const email = (currentUser.email || "").trim();
         if (email) {
           const resp = await fetch(`${SHEET_API}?action=getUserQuotations&email=${encodeURIComponent(email)}`).then(r => r.json());
