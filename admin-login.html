@@ -3,20 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KDS Insurance Admin Workspace</title>
-  <meta name="robots" content="noindex, nofollow" />
-  <link rel="icon" href="favicon.ico" type="image/x-icon" />
-
-  <meta http-equiv="X-Content-Type-Options" content="nosniff">
-  <meta http-equiv="X-Frame-Options" content="DENY">
-  <meta http-equiv="X-XSS-Protection" content="1; mode=block">
-  
-  <!-- Tailwind CSS & Font Awesome Icons -->
+  <title>KDS Insurance Admin Workspace | Expiry & Reminder Operations</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
 
-  <!-- Firebase SDKs -->
+  <!-- Firebase Compat SDKs -->
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
@@ -25,7 +17,7 @@
     tailwind.config = {
       theme: {
         extend: {
-          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          fontFamily: { sans: ['Inter', 'Noto Sans Devanagari', 'sans-serif'] },
           colors: {
             brand: {
               dark: '#001A33',
@@ -36,1592 +28,843 @@
           }
         }
       }
-    }
+    };
   </script>
 </head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col">
 
-<body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen">
-
-  <!-- ================= 1. SECURE LOGIN SCREEN ================= -->
-  <div id="loginSection" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-brand-dark to-slate-900 relative overflow-hidden">
-    <div class="absolute -top-32 -left-32 w-96 h-96 bg-brand-lightBlue/20 rounded-full blur-3xl pointer-events-none"></div>
-    <div class="absolute -bottom-32 -right-32 w-96 h-96 bg-brand-gold/15 rounded-full blur-3xl pointer-events-none"></div>
-
-    <div class="bg-white/95 backdrop-blur-xl rounded-3xl max-w-md w-full shadow-2xl border border-white/20 p-8 sm:p-9 space-y-6 relative z-10">
-      <div class="text-center space-y-3">
-        <div class="inline-flex items-center justify-center p-2 rounded-2xl bg-slate-50 border border-slate-200 shadow-sm mx-auto">
-          <img src="logo.png" onerror="this.onerror=null; this.src='kds-logo.png'; this.classList.add('hidden'); document.getElementById('loginShieldLogo').classList.remove('hidden');" alt="KDS Logo" class="h-14 w-auto object-contain mx-auto" />
-          <div id="loginShieldLogo" class="hidden w-14 h-14 rounded-xl bg-brand-navy text-brand-gold flex items-center justify-center text-2xl font-black shadow-lg">
-            <i class="fa-solid fa-shield-halved"></i>
-          </div>
+  <!-- Top Bar -->
+  <header class="bg-gradient-to-r from-brand-dark via-brand-navy to-brand-lightBlue text-white sticky top-0 z-40 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3 flex-wrap">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center text-brand-gold text-xl font-black">
+          <i class="fa-solid fa-shield-halved"></i>
         </div>
         <div>
-          <span class="inline-block px-3 py-1 bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-black rounded-full uppercase tracking-wider mb-1">
-            <i class="fa-solid fa-lock text-brand-gold mr-1"></i> Authorized Workspace
-          </span>
-          <h2 class="text-2xl font-black text-brand-navy tracking-tight">KDS Operations Panel</h2>
-          <p class="text-xs text-slate-500 font-medium">Digital Services & Claim Management</p>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-black tracking-tight">KDS Insurance Operations Panel</h1>
+            <span class="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300">
+              <i class="fa-solid fa-lock mr-1"></i>Firebase Auth Secure
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-200">Expiry / Maturity Tracker • WhatsApp &amp; Email Reminder Engine • Quotations, Claims &amp; Vehicles</p>
         </div>
       </div>
-      <form id="adminLoginForm" onsubmit="handleAdminLogin(event)" class="space-y-4 text-xs font-bold">
+
+      <div class="flex items-center gap-2">
+        <span id="adminBadgeText" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-bold bg-white/10 px-3 py-1.5 rounded-xl border border-white/15">
+          <i class="fa-solid fa-user-shield text-brand-gold"></i> Authorized Account
+        </span>
+        <button type="button" onclick="refreshAllData()" class="bg-brand-gold hover:bg-amber-400 text-brand-dark font-black text-xs px-3.5 py-2 rounded-xl shadow transition flex items-center gap-1.5">
+          <i class="fa-solid fa-rotate"></i> Refresh Data
+        </button>
+        <button type="button" onclick="handleLogout()" class="bg-rose-600 hover:bg-rose-700 text-white font-black text-xs px-3.5 py-2 rounded-xl shadow transition flex items-center gap-1.5">
+          <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Admin Login Gate (shown until verified admin signs in) -->
+  <section id="adminLoginGate" class="max-w-md mx-auto w-full px-4 py-14 flex-grow flex items-center">
+    <div class="bg-white rounded-3xl shadow-xl border border-slate-200 p-7 w-full space-y-5">
+      <div class="text-center space-y-1.5">
+        <div class="w-14 h-14 rounded-2xl bg-brand-navy text-brand-gold mx-auto flex items-center justify-center text-2xl shadow">
+          <i class="fa-solid fa-user-lock"></i>
+        </div>
+        <h2 class="text-xl font-black text-brand-navy">Admin Workspace Login</h2>
+        <p class="text-xs text-slate-500">केवल अधिकृत एडमिन खाते से लॉगिन करें।</p>
+      </div>
+      <form onsubmit="handleAdminLogin(event)" class="space-y-3 text-xs">
         <div>
-          <label class="block text-slate-700 mb-1.5 uppercase tracking-wider text-[11px]">Admin Username / Email</label>
-          <div class="relative">
-            <i class="fa-solid fa-user text-slate-400 absolute left-3.5 top-3.5 text-sm"></i>
-            <input type="text" id="adminUser" required value="admin@kdsinsurance.in" placeholder="admin@kdsinsurance.in" class="w-full bg-slate-50 border border-slate-300 rounded-xl py-3 pl-10 pr-3 text-sm focus:ring-2 focus:ring-brand-lightBlue focus:outline-none" />
-          </div>
+          <label class="block font-bold text-slate-700 mb-1">Admin Email</label>
+          <input id="admEmail" type="email" required placeholder="admin@kdsinsurance.in" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 font-bold" />
         </div>
-
         <div>
-          <label class="block text-slate-700 mb-1.5 uppercase tracking-wider text-[11px]">Secure Password</label>
-          <div class="relative">
-            <i class="fa-solid fa-key text-slate-400 absolute left-3.5 top-3.5 text-sm"></i>
-            <input type="password" id="adminPass" required placeholder="••••••••••••" class="w-full bg-slate-50 border border-slate-300 rounded-xl py-3 pl-10 pr-10 text-sm focus:ring-2 focus:ring-brand-lightBlue focus:outline-none" />
-            <button type="button" onclick="togglePassVisibility()" class="absolute right-3.5 top-3 text-slate-400 hover:text-slate-600">
-              <i id="eyeIcon" class="fa-solid fa-eye text-sm"></i>
-            </button>
-          </div>
+          <label class="block font-bold text-slate-700 mb-1">Password</label>
+          <input id="admPass" type="password" required placeholder="••••••••" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 font-bold" />
         </div>
-
-        <button type="submit" id="btnLogin" class="w-full bg-gradient-to-r from-brand-navy to-brand-lightBlue hover:from-brand-lightBlue hover:to-brand-navy text-white font-black py-3.5 rounded-xl text-sm transition-all shadow-lg hover:shadow-brand-navy/30 flex items-center justify-center gap-2">
-          <i class="fa-solid fa-unlock-keyhole text-brand-gold"></i>
-          <span>Secure Sign In &rarr;</span>
+        <button id="btnAdmLogin" type="submit" class="w-full bg-brand-navy hover:bg-brand-lightBlue text-white font-black py-3 rounded-xl text-sm shadow transition">
+          Login to Workspace
         </button>
-      </form>
-
-      <div class="text-center pt-2 border-t border-slate-100">
-        <a href="index.html" class="text-xs font-bold text-slate-400 hover:text-brand-navy transition">
-          &larr; Wapas Main Website Par Jaayein
-        </a>
-      </div>
-    </div>
-  </div>
-
-  <!-- ================= 2. ADVANCED ADMIN DASHBOARD ================= -->
-  <div id="dashboardSection" class="hidden min-h-screen flex flex-col">
-    <!-- Top Navbar -->
-    <header class="bg-brand-navy text-white sticky top-0 z-40 border-b border-brand-lightBlue shadow-md">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex justify-between items-center gap-3">
-        <div class="flex items-center gap-3">
-          <div class="bg-white px-2.5 py-1.5 rounded-xl shadow-md border border-white/30 flex items-center justify-center">
-            <img src="logo.png" onerror="this.onerror=null; this.src='kds-logo.png'; this.classList.add('hidden'); document.getElementById('dashShieldLogo').classList.remove('hidden');" alt="KDS Insurance" class="h-10 sm:h-12 w-auto max-w-[140px] sm:max-w-[180px] object-contain" />
-            <div id="dashShieldLogo" class="hidden w-11 h-11 rounded-lg bg-brand-navy text-brand-gold flex items-center justify-center text-xl font-black">
-              <i class="fa-solid fa-shield-halved"></i>
-            </div>
-          </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <h1 class="text-base sm:text-lg font-black leading-tight">KDS Insurance Operations Panel</h1>
-              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Firebase Auth Secure
-              </span>
-            </div>
-            <p class="text-[11px] text-slate-300">Live Database Connected • Quotations, Claims & User Requests</p>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-2.5">
-          <button onclick="refreshCurrentTab()" class="bg-white/10 hover:bg-white/20 text-white font-bold px-3 py-2 rounded-xl text-xs flex items-center gap-1.5 transition">
-            <i class="fa-solid fa-rotate text-brand-gold"></i> <span class="hidden sm:inline">Refresh Data</span>
-          </button>
-          <button onclick="adminLogout()" class="bg-rose-600 hover:bg-rose-700 text-white font-black px-3.5 py-2 rounded-xl text-xs flex items-center gap-1.5 transition shadow">
-            <i class="fa-solid fa-power-off"></i> <span>Logout</span>
-          </button>
-        </div>
-      </div>
-    </header>
-
-    <!-- Main Workspace -->
-    <main class="max-w-7xl mx-auto px-3 sm:px-6 py-6 w-full flex-grow space-y-6">
-      
-      <!-- Navigation Tabs -->
-      <div class="flex gap-2 border-b border-slate-200 pb-2 overflow-x-auto">
-        <button id="tabLeadsBtn" onclick="switchDashboardTab('leads')" class="px-5 py-2.5 rounded-xl font-black text-xs transition bg-brand-navy text-white shadow flex items-center gap-2 shrink-0">
-          <i class="fa-solid fa-file-invoice"></i> Quotations & Leads
-        </button>
-        <button id="tabClaimsBtn" onclick="switchDashboardTab('claims')" class="px-5 py-2.5 rounded-xl font-black text-xs transition bg-white text-slate-700 hover:bg-slate-200 flex items-center gap-2 border border-slate-200 shrink-0">
-          <i class="fa-solid fa-triangle-exclamation text-amber-500"></i> Claims Management
-        </button>
-        <button id="tabUsersBtn" onclick="switchDashboardTab('users')" class="px-5 py-2.5 rounded-xl font-black text-xs transition bg-white text-slate-700 hover:bg-slate-200 flex items-center gap-2 border border-slate-200 shrink-0">
-          <i class="fa-solid fa-users text-blue-600"></i> User Mobile Requests
-        </button>
-        <button id="tabVehiclesBtn" onclick="switchDashboardTab('vehicles')" class="px-5 py-2.5 rounded-xl font-black text-xs transition bg-white text-slate-700 hover:bg-slate-200 flex items-center gap-2 border border-slate-200 shrink-0">
-          <i class="fa-solid fa-car text-emerald-600"></i> Vehicle Check
-        </button>
-      </div>
-
-      <!-- Quotations / Leads View -->
-      <div id="leadsTabView" class="space-y-6">
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-3">
-            <div class="w-11 h-11 rounded-xl bg-blue-50 text-brand-lightBlue flex items-center justify-center text-lg"><i class="fa-solid fa-folder-open"></i></div>
-            <div>
-              <p class="text-[11px] font-bold text-slate-500 uppercase">Total Records</p>
-              <h3 id="statTotal" class="text-xl font-black text-slate-800">0</h3>
-            </div>
-          </div>
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-3">
-            <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg"><i class="fa-solid fa-circle-check"></i></div>
-            <div>
-              <p class="text-[11px] font-bold text-slate-500 uppercase">Paid / Done</p>
-              <h3 id="statPaid" class="text-xl font-black text-emerald-700">0</h3>
-            </div>
-          </div>
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-3">
-            <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg"><i class="fa-solid fa-clock-rotate-left"></i></div>
-            <div>
-              <p class="text-[11px] font-bold text-slate-500 uppercase">Under Process</p>
-              <h3 id="statPending" class="text-xl font-black text-amber-600">0</h3>
-            </div>
-          </div>
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-3">
-            <div class="w-11 h-11 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-lg"><i class="fa-solid fa-arrows-rotate"></i></div>
-            <div>
-              <p class="text-[11px] font-bold text-slate-500 uppercase">Renewal Requests</p>
-              <h3 id="statRenewals" class="text-xl font-black text-purple-700">0</h3>
-            </div>
-          </div>
-        </div>
-
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row gap-3 justify-between items-center">
-          <div class="relative w-full md:w-96">
-            <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-3.5 top-3 text-xs"></i>
-            <input type="text" id="searchInput" oninput="applyFilters()" placeholder="Naam, Mobile, Policy No ya Quote No se khojein..." class="w-full bg-slate-50 border border-slate-300 rounded-xl py-2 pl-9 pr-3 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-lightBlue" />
-          </div>
-
-          <div class="flex items-center gap-2 w-full md:w-auto flex-wrap justify-end">
-            <select id="typeFilter" onchange="applyFilters()" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 focus:outline-none">
-              <option value="ALL">All Categories</option>
-              <option value="LIC">LIC Life</option>
-              <option value="MOTOR">Motor Insurance</option>
-              <option value="HEALTH">Health Mediclaim</option>
-              <option value="CSC">CSC Life</option>
-            </select>
-
-            <select id="statusFilter" onchange="applyFilters()" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 focus:outline-none">
-              <option value="ALL">All Status</option>
-              <option value="PAID">Paid / Success</option>
-              <option value="UNPAID">Unpaid / Pending</option>
-              <option value="RENEWAL">Renewal Requested</option>
-            </select>
-
-            <button type="button" onclick="exportLeadsToExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black px-3.5 py-2 rounded-xl text-xs transition shadow flex items-center gap-1.5">
-              <i class="fa-solid fa-file-excel"></i> <span>Export Excel</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="flex justify-end">
-          <button type="button" onclick="exportUsersToExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black px-3.5 py-2 rounded-xl text-xs transition shadow flex items-center gap-1.5">
-            <i class="fa-solid fa-file-excel"></i> <span>Export Users Excel</span>
-          </button>
-        </div>
-        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs border-collapse min-w-[950px]">
-              <thead class="bg-slate-50 text-slate-700 border-b border-slate-200 font-black uppercase text-[11px] tracking-wider">
-                <tr>
-                  <th class="p-3.5">Quotation No / Date</th>
-                  <th class="p-3.5">Customer & Contact</th>
-                  <th class="p-3.5">Category & Scheme</th>
-                  <th class="p-3.5">Payment</th>
-                  <th class="p-3.5">Original Policy</th>
-                  <th class="p-3.5">Renewal / New Policy</th>
-                  <th class="p-3.5 text-center">Action</th>
-                </tr>
-              </thead>
-              <tbody id="adminTableBody" class="divide-y divide-slate-100">
-                <tr>
-                  <td colspan="7" class="text-center py-12 text-slate-400 font-bold">
-                    <i class="fa-solid fa-spinner fa-spin text-2xl mb-2 block text-brand-navy"></i>
-                    Data load ho raha hai...
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- Claims View -->
-      <div id="claimsTabView" class="hidden space-y-6">
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-3">
-            <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg"><i class="fa-solid fa-file-shield"></i></div>
-            <div>
-              <p class="text-[11px] font-bold text-slate-500 uppercase">Total Claims</p>
-              <h3 id="statTotalClaims" class="text-xl font-black text-slate-800">0</h3>
-            </div>
-          </div>
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-3">
-            <div class="w-11 h-11 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center text-lg"><i class="fa-solid fa-clock"></i></div>
-            <div>
-              <p class="text-[11px] font-bold text-slate-500 uppercase">Pending Verification</p>
-              <h3 id="statPendingClaims" class="text-xl font-black text-orange-600">0</h3>
-            </div>
-          </div>
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-3">
-            <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg"><i class="fa-solid fa-spinner"></i></div>
-            <div>
-              <p class="text-[11px] font-bold text-slate-500 uppercase">In Process / Approved</p>
-              <h3 id="statProcessingClaims" class="text-xl font-black text-blue-600">0</h3>
-            </div>
-          </div>
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-3">
-            <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg"><i class="fa-solid fa-circle-check"></i></div>
-            <div>
-              <p class="text-[11px] font-bold text-slate-500 uppercase">Settled</p>
-              <h3 id="statSettledClaims" class="text-xl font-black text-emerald-700">0</h3>
-            </div>
-          </div>
-        </div>
-
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row gap-3 justify-between items-center">
-          <div class="relative w-full md:w-96">
-            <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-3.5 top-3 text-xs"></i>
-            <input type="text" id="claimSearchInput" oninput="applyClaimFilters()" placeholder="Claim ID, Policy No, Naam ya Mobile..." class="w-full bg-slate-50 border border-slate-300 rounded-xl py-2 pl-9 pr-3 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-lightBlue" />
-          </div>
-          <button type="button" onclick="exportClaimsToExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black px-3.5 py-2 rounded-xl text-xs transition shadow flex items-center gap-1.5">
-            <i class="fa-solid fa-file-excel"></i> <span>Export Claims Excel</span>
-          </button>
-        </div>
-
-        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs border-collapse min-w-[950px]">
-              <thead class="bg-slate-50 text-slate-700 border-b border-slate-200 font-black uppercase text-[11px] tracking-wider">
-                <tr>
-                  <th class="p-3.5">Claim ID / Date</th>
-                  <th class="p-3.5">Claimant & Contact</th>
-                  <th class="p-3.5">Policy & Product</th>
-                  <th class="p-3.5">Category & Claim Type</th>
-                  <th class="p-3.5">Description</th>
-                  <th class="p-3.5">Status</th>
-                  <th class="p-3.5 text-center">Action</th>
-                </tr>
-              </thead>
-              <tbody id="claimsTableBody" class="divide-y divide-slate-100">
-                <tr>
-                  <td colspan="7" class="text-center py-12 text-slate-400 font-bold">
-                    <i class="fa-solid fa-spinner fa-spin text-2xl mb-2 block text-brand-navy"></i>
-                    Claims load ho rahe hain...
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- Users Mobile Requests View -->
-      <div id="usersTabView" class="hidden space-y-6">
-        <div class="grid grid-cols-2 lg:grid-cols-2 gap-3 sm:gap-4 max-w-xl">
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-3">
-            <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg"><i class="fa-solid fa-users"></i></div>
-            <div>
-              <p class="text-[11px] font-bold text-slate-500 uppercase">Total Registered Users</p>
-              <h3 id="statTotalUsers" class="text-xl font-black text-slate-800">0</h3>
-            </div>
-          </div>
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-3">
-            <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg"><i class="fa-solid fa-phone-volume"></i></div>
-            <div>
-              <p class="text-[11px] font-bold text-slate-500 uppercase">Pending Mobile Requests</p>
-              <h3 id="statPendingMobReqs" class="text-xl font-black text-amber-600">0</h3>
-            </div>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs border-collapse min-w-[750px]">
-              <thead class="bg-slate-50 text-slate-700 border-b border-slate-200 font-black uppercase text-[11px] tracking-wider">
-                <tr>
-                  <th class="p-3.5">User Name & Email</th>
-                  <th class="p-3.5">Mobile Numbers</th>
-                  <th class="p-3.5">Request Status</th>
-                  <th class="p-3.5">Updated Date</th>
-                  <th class="p-3.5 text-center">Action / Approve</th>
-                </tr>
-              </thead>
-              <tbody id="usersTableBody" class="divide-y divide-slate-100">
-                <tr>
-                  <td colspan="5" class="text-center py-12 text-slate-400 font-bold">
-                    <i class="fa-solid fa-spinner fa-spin text-2xl mb-2 block text-brand-navy"></i>
-                    Users data load ho raha hai...
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-
-      <!-- Vehicle Check View (Bulk Upload + Single Update + Excel Export) -->
-      <div id="vehiclesTabView" class="hidden space-y-6">
-        <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 max-w-3xl">
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-3">
-            <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg"><i class="fa-solid fa-car"></i></div>
-            <div>
-              <p class="text-[11px] font-bold text-slate-500 uppercase">Total Vehicles</p>
-              <h3 id="statTotalVehicles" class="text-xl font-black text-slate-800">0</h3>
-            </div>
-          </div>
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-3">
-            <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg"><i class="fa-solid fa-shield-check"></i></div>
-            <div>
-              <p class="text-[11px] font-bold text-slate-500 uppercase">With Expiry Date</p>
-              <h3 id="statVehiclesWithExpiry" class="text-xl font-black text-blue-700">0</h3>
-            </div>
-          </div>
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-3">
-            <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg"><i class="fa-solid fa-file-csv"></i></div>
-            <div>
-              <p class="text-[11px] font-bold text-slate-500 uppercase">Collection</p>
-              <h3 class="text-sm font-black text-slate-800 font-mono">/vehicles</h3>
-            </div>
-          </div>
-        </div>
-
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col lg:flex-row gap-3 justify-between items-stretch lg:items-center">
-          <div class="relative w-full lg:w-80">
-            <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-3.5 top-3 text-xs"></i>
-            <input type="text" id="vehicleSearchInput" oninput="applyVehicleFilters()" placeholder="Gadi No, Name, Insurer ya Policy No..." class="w-full bg-slate-50 border border-slate-300 rounded-xl py-2 pl-9 pr-3 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-lightBlue" />
-          </div>
-
-          <div class="flex items-center gap-2 flex-wrap justify-end">
-            <input type="file" id="vehicleCsvInput" accept=".csv" class="hidden" onchange="handleVehicleCsvUpload(event)" />
-            <button type="button" onclick="document.getElementById('vehicleCsvInput').click()" class="bg-brand-navy hover:bg-brand-lightBlue text-white font-black px-3.5 py-2 rounded-xl text-xs transition shadow flex items-center gap-1.5">
-              <i class="fa-solid fa-upload text-brand-gold"></i> <span>Bulk CSV Upload</span>
-            </button>
-            <button type="button" onclick="openVehicleModal()" class="bg-amber-500 hover:bg-amber-600 text-white font-black px-3.5 py-2 rounded-xl text-xs transition shadow flex items-center gap-1.5">
-              <i class="fa-solid fa-plus"></i> <span>Add / Update Vehicle</span>
-            </button>
-            <button type="button" onclick="exportVehiclesToExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black px-3.5 py-2 rounded-xl text-xs transition shadow flex items-center gap-1.5">
-              <i class="fa-solid fa-file-excel"></i> <span>Export Vehicles Excel</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs border-collapse min-w-[950px]">
-              <thead class="bg-slate-50 text-slate-700 border-b border-slate-200 font-black uppercase text-[11px] tracking-wider">
-                <tr>
-                  <th class="p-3.5">Vehicle No. (Doc ID)</th>
-                  <th class="p-3.5">Customer & Mobile</th>
-                  <th class="p-3.5">Make / Model / Type</th>
-                  <th class="p-3.5">Insurer & Policy No.</th>
-                  <th class="p-3.5">Expiry Date</th>
-                  <th class="p-3.5 text-center">Action</th>
-                </tr>
-              </thead>
-              <tbody id="vehiclesTableBody" class="divide-y divide-slate-100">
-                <tr>
-                  <td colspan="6" class="text-center py-12 text-slate-400 font-bold">
-                    <i class="fa-solid fa-spinner fa-spin text-2xl mb-2 block text-brand-navy"></i>
-                    Vehicles data load ho raha hai...
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-    </main>
-  </div>
-
-  <!-- EDIT POLICY & RENEWAL MODAL -->
-  <div id="editPolicyModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
-    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
-      <div class="bg-brand-navy text-white p-5 flex justify-between items-center border-b border-brand-lightBlue">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-brand-gold text-brand-dark flex items-center justify-center font-black text-lg">
-            <i class="fa-solid fa-pen-to-square"></i>
-          </div>
-          <div>
-            <h3 class="text-base font-black">Manage & Update Record</h3>
-            <p id="modalQuoteNumber" class="text-xs text-slate-300 font-mono">KDS-XXXXX</p>
-          </div>
-        </div>
-        <button onclick="closeEditModal()" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-
-      <form id="editRecordForm" onsubmit="handleRecordSubmit(event)" class="p-5 sm:p-6 overflow-y-auto space-y-4 text-xs font-bold">
-        <input type="hidden" id="editRowId" />
-
-        <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 grid grid-cols-2 gap-3 text-slate-700">
-          <div>Client: <span id="modalClientName" class="font-black text-brand-navy">-</span></div>
-          <div>Mobile: <span id="modalClientPhone" class="font-black text-slate-900">-</span></div>
-          <div class="col-span-2">Plan: <span id="modalPlanDetails" class="font-black text-slate-900">-</span></div>
-        </div>
-
-        <div class="space-y-3 pt-1">
-          <h4 class="text-[11px] font-black uppercase text-brand-lightBlue tracking-wider border-b pb-1">1. Payment & Primary Policy Details</h4>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-slate-700 mb-1">Premium Amount (₹)</label>
-              <input type="number" id="editPremium" min="0" step="1" placeholder="उदा. 5004" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-mono" />
-            </div>
-            <div>
-              <label class="block text-slate-700 mb-1">Policy Start Date</label>
-              <input type="text" id="editStartDate" placeholder="DD/MM/YYYY" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-mono" />
-            </div>
-            <div>
-              <label class="block text-slate-700 mb-1">Policy Expiry Date</label>
-              <input type="text" id="editExpDate" placeholder="DD/MM/YYYY" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-mono" />
-            </div>
-            <div>
-              <label class="block text-slate-700 mb-1">Payment Status</label>
-              <select id="editPaymentStatus" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5">
-                <option value="UNPAID">UNPAID (Pending Verification)</option>
-                <option value="Success">Success / Paid</option>
-                <option value="Done">Done</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-slate-700 mb-1">Primary Policy Number</label>
-              <input type="text" id="editPolicyNumber" placeholder="उदा. 16725419" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-mono" />
-            </div>
-            <div class="sm:col-span-2">
-              <label class="block text-slate-700 mb-1">Primary Policy PDF Link (Google Drive)</label>
-              <input type="url" id="editDownloadLink" placeholder="https://drive.google.com/file/d/..." class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-normal" />
-            </div>
-          </div>
-        </div>
-
-        <div class="space-y-3 pt-2">
-          <h4 class="text-[11px] font-black uppercase text-purple-700 tracking-wider border-b pb-1">2. Renewal Management (Motor / Health / LIC)</h4>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-slate-700 mb-1">Renewed Policy Number</label>
-              <input type="text" id="editRenewedPolicyNumber" placeholder="Naya Policy Number" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-mono" />
-            </div>
-            <div>
-              <label class="block text-slate-700 mb-1">Renewal Request Status</label>
-              <select id="editRenewalRequest" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5">
-                <option value="No">No Request</option>
-                <option value="Requested">Requested</option>
-                <option value="Done">Done / Renewed</option>
-              </select>
-            </div>
-            <div class="sm:col-span-2">
-              <label class="block text-slate-700 mb-1">Renewed Policy PDF Link (Google Drive)</label>
-              <input type="url" id="editRenewedDownloadLink" placeholder="https://drive.google.com/file/d/... (Nayi Policy Link)" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-normal" />
-            </div>
-          </div>
-        </div>
-
-        <div class="pt-3 border-t border-slate-200 flex justify-end gap-2.5">
-          <button type="button" onclick="closeEditModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 transition">Radd Karein</button>
-          <button type="submit" id="btnSaveRecord" class="px-6 py-2.5 rounded-xl bg-brand-navy hover:bg-brand-lightBlue text-white font-black transition shadow flex items-center gap-1.5">
-            <i class="fa-solid fa-cloud-arrow-up text-brand-gold"></i> <span>Firebase Me Update Karein</span>
-          </button>
-        </div>
+        <p id="admLoginError" class="text-rose-700 font-bold text-center hidden"></p>
       </form>
     </div>
-  </div>
+  </section>
 
-  <!-- EDIT CLAIM MODAL -->
-  <div id="editClaimModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
-    <div class="bg-white rounded-3xl max-w-lg w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
-      <div class="bg-brand-navy text-white p-5 flex justify-between items-center border-b border-brand-lightBlue">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center font-black text-lg">
-            <i class="fa-solid fa-shield-halved"></i>
-          </div>
-          <div>
-            <h3 class="text-base font-black">Manage Claim Request</h3>
-            <p id="claimModalClaimId" class="text-xs text-amber-300 font-mono">CLM-XXXX</p>
-          </div>
-        </div>
-        <button onclick="closeEditClaimModal()" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
+  <!-- Main Workspace -->
+  <main id="adminWorkspace" class="hidden max-w-7xl mx-auto w-full px-4 py-6 flex-grow space-y-6">
 
-      <form id="editClaimForm" onsubmit="handleClaimSubmit(event)" class="p-5 sm:p-6 overflow-y-auto space-y-4 text-xs font-bold">
-        <input type="hidden" id="claimEditRowId" />
-        <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-1.5 text-slate-700">
-          <div>Claimant: <span id="claimModalName" class="font-black text-brand-navy">-</span> (<span id="claimModalPhone" class="font-mono text-slate-800">-</span>)</div>
-          <div>Policy No: <span id="claimModalPolicyNo" class="font-mono font-black text-slate-900">-</span></div>
-          <div>Type: <span id="claimModalType" class="font-black text-slate-800">-</span></div>
-          <div class="text-[11px] text-slate-500">Customer Description: <span id="claimModalRemarks" class="font-normal italic">-</span></div>
-        </div>
-
-        <div class="space-y-3 pt-1">
-          <div>
-            <label class="block text-slate-700 mb-1">Claim Status</label>
-            <select id="claimEditStatus" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-slate-800 font-bold focus:ring-2 focus:ring-brand-lightBlue">
-              <option value="Pending Verification">Pending Verification</option>
-              <option value="In Process">In Process</option>
-              <option value="Approved">Approved</option>
-              <option value="Settled">Settled</option>
-              <option value="Rejected">Rejected</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="block text-slate-700 mb-1">Admin Action Note / Remarks</label>
-            <textarea id="claimEditAdminRemarks" rows="3" placeholder="Surveyor assigned, Documents verified, etc..." class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-normal"></textarea>
-          </div>
-        </div>
-
-        <div class="pt-3 border-t border-slate-200 flex justify-end gap-2.5">
-          <button type="button" onclick="closeEditClaimModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 transition">Radd Karein</button>
-          <button type="submit" id="btnSaveClaim" class="px-6 py-2.5 rounded-xl bg-brand-navy hover:bg-brand-lightBlue text-white font-black transition shadow flex items-center gap-1.5">
-            <i class="fa-solid fa-cloud-arrow-up text-brand-gold"></i> <span>Claim Status Update Karein</span>
-          </button>
-        </div>
-      </form>
+    <!-- Navigation Tabs -->
+    <div class="flex items-center gap-2 flex-wrap">
+      <button type="button" data-tab="quotations" onclick="switchTab('quotations')" class="adm-tab bg-brand-navy text-white font-black text-xs px-4 py-2.5 rounded-xl shadow flex items-center gap-2">
+        <i class="fa-solid fa-file-lines"></i> Quotations &amp; Leads
+      </button>
+      <button type="button" data-tab="expiry" onclick="switchTab('expiry')" class="adm-tab bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-black text-xs px-4 py-2.5 rounded-xl flex items-center gap-2">
+        <i class="fa-solid fa-bell text-amber-600"></i> Expiry &amp; Maturity Radar
+      </button>
+      <button type="button" data-tab="claims" onclick="switchTab('claims')" class="adm-tab bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-black text-xs px-4 py-2.5 rounded-xl flex items-center gap-2">
+        <i class="fa-solid fa-triangle-exclamation text-rose-600"></i> Claims Management
+      </button>
+      <button type="button" data-tab="users" onclick="switchTab('users')" class="adm-tab bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-black text-xs px-4 py-2.5 rounded-xl flex items-center gap-2">
+        <i class="fa-solid fa-users text-brand-lightBlue"></i> User Mobile Requests
+      </button>
+      <button type="button" data-tab="vehicles" onclick="switchTab('vehicles')" class="adm-tab bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-black text-xs px-4 py-2.5 rounded-xl flex items-center gap-2">
+        <i class="fa-solid fa-car text-emerald-600"></i> Vehicle Check
+      </button>
     </div>
-  </div>
 
-  <!-- ADD / UPDATE SINGLE VEHICLE MODAL -->
-  <div id="editVehicleModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
-    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
-      <div class="bg-brand-navy text-white p-5 flex justify-between items-center border-b border-brand-lightBlue">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center font-black text-lg">
-            <i class="fa-solid fa-car"></i>
-          </div>
-          <div>
-            <h3 class="text-base font-black">Add / Update Vehicle Record</h3>
-            <p class="text-xs text-slate-300 font-mono">Firestore /vehicles/{vehicle_reg_no}</p>
-          </div>
+    <!-- KPI Cards -->
+    <section class="grid grid-cols-2 lg:grid-cols-6 gap-3">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <div class="text-[10px] font-black uppercase text-slate-400">Total Records</div>
+        <div id="kpiTotal" class="text-2xl font-black text-brand-navy mt-1">0</div>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <div class="text-[10px] font-black uppercase text-emerald-600">Active / Paid</div>
+        <div id="kpiActive" class="text-2xl font-black text-emerald-700 mt-1">0</div>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <div class="text-[10px] font-black uppercase text-amber-600">Due ≤ 30 Days</div>
+        <div id="kpiDue30" class="text-2xl font-black text-amber-600 mt-1">0</div>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <div class="text-[10px] font-black uppercase text-rose-600">Expired</div>
+        <div id="kpiExpired" class="text-2xl font-black text-rose-700 mt-1">0</div>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <div class="text-[10px] font-black uppercase text-purple-600">Maturity Alerts</div>
+        <div id="kpiMaturity" class="text-2xl font-black text-purple-700 mt-1">0</div>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <div class="text-[10px] font-black uppercase text-brand-lightBlue">Reminders Sent</div>
+        <div id="kpiReminders" class="text-2xl font-black text-brand-lightBlue mt-1">0</div>
+      </div>
+    </section>
+
+    <!-- Filter & Action Toolbar -->
+    <section class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+      <div class="flex flex-col sm:flex-row gap-2.5 flex-1">
+        <div class="relative flex-1">
+          <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-3.5"></i>
+          <input id="searchInput" type="text" oninput="renderCurrentView()" placeholder="Naam, Mobile, Policy No, Vehicle No, Quote No khojein..."
+            class="w-full pl-9 pr-3.5 py-2.5 border border-slate-300 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-brand-lightBlue" />
         </div>
-        <button onclick="closeVehicleModal()" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
+        <select id="categoryFilter" onchange="renderCurrentView()" class="border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-bold bg-white">
+          <option value="ALL">All Categories</option>
+          <option value="MOTOR">MOTOR</option>
+          <option value="LIC">LIC</option>
+          <option value="HEALTH">HEALTH</option>
+          <option value="TERM">TERM</option>
+        </select>
+        <select id="expiryFilter" onchange="renderCurrentView()" class="border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-bold bg-white">
+          <option value="ALL">All Expiry / Maturity</option>
+          <option value="EXPIRED">Expired Only</option>
+          <option value="DUE_7">Due in 7 Days</option>
+          <option value="DUE_30">Due in 30 Days</option>
+          <option value="DUE_90">Maturity / Due in 90 Days</option>
+          <option value="ACTIVE">Active</option>
+          <option value="MISSING">Date Missing</option>
+        </select>
       </div>
 
-      <form id="editVehicleForm" onsubmit="handleVehicleSubmit(event)" class="p-5 sm:p-6 overflow-y-auto space-y-3 text-xs font-bold">
+      <div class="flex items-center gap-2 flex-wrap">
+        <button type="button" onclick="openBulkReminderModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs px-3.5 py-2.5 rounded-xl shadow transition flex items-center gap-1.5">
+          <i class="fa-brands fa-whatsapp"></i> Bulk Reminder Queue
+        </button>
+        <button type="button" onclick="exportFilteredExcel()" class="bg-brand-navy hover:bg-brand-lightBlue text-white font-black text-xs px-3.5 py-2.5 rounded-xl shadow transition flex items-center gap-1.5">
+          <i class="fa-solid fa-file-excel"></i> Export Excel (.xls)
+        </button>
+      </div>
+    </section>
+
+    <!-- TAB 1: QUOTATIONS & LEADS (with Expiry / Maturity + Send Reminder) -->
+    <section id="panel-quotations" class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="bg-slate-50 border-b border-slate-200 text-[10px] font-black uppercase text-slate-500">
+            <tr>
+              <th class="p-3.5">Quotation / Date</th>
+              <th class="p-3.5">Customer &amp; Contact</th>
+              <th class="p-3.5">Category &amp; Scheme</th>
+              <th class="p-3.5">Payment</th>
+              <th class="p-3.5">Expiry / Maturity Dt</th>
+              <th class="p-3.5">Reminder Status</th>
+              <th class="p-3.5 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="quotationsTbody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 2: EXPIRY & MATURITY RADAR -->
+    <section id="panel-expiry" class="hidden space-y-4">
+      <div class="bg-gradient-to-r from-amber-50 via-white to-rose-50 rounded-3xl border border-amber-200 p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-base font-black text-brand-navy">Smart Expiry &amp; Maturity Radar</h2>
+          <p class="text-xs text-slate-600">Motor/Health Expiry aur LIC/Savings Maturity dates ko countdown ke saath track karein aur 1-click WhatsApp/Email/Log reminder bhejein.</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" onclick="quickFilterDue('EXPIRED')" class="bg-rose-600 text-white font-black text-[11px] px-3 py-2 rounded-xl">Expired</button>
+          <button type="button" onclick="quickFilterDue('DUE_30')" class="bg-amber-500 text-white font-black text-[11px] px-3 py-2 rounded-xl">≤ 30 Days</button>
+          <button type="button" onclick="quickFilterDue('DUE_90')" class="bg-purple-600 text-white font-black text-[11px] px-3 py-2 rounded-xl">Maturity ≤ 90d</button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-slate-50 border-b border-slate-200 text-[10px] font-black uppercase text-slate-500">
+              <tr>
+                <th class="p-3.5">Client / Vehicle</th>
+                <th class="p-3.5">Type</th>
+                <th class="p-3.5">Expiry / Maturity Date</th>
+                <th class="p-3.5">Countdown</th>
+                <th class="p-3.5">Last Reminder</th>
+                <th class="p-3.5 text-right">Send Reminder</th>
+              </tr>
+            </thead>
+            <tbody id="expiryRadarTbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CLAIMS -->
+    <section id="panel-claims" class="hidden bg-white rounded-3xl border border-slate-200 shadow-sm p-5">
+      <div id="claimsList" class="space-y-3 text-xs"></div>
+    </section>
+
+    <!-- TAB 4: USERS -->
+    <section id="panel-users" class="hidden bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="bg-slate-50 border-b border-slate-200 text-[10px] font-black uppercase text-slate-500">
+            <tr>
+              <th class="p-3.5">Name</th>
+              <th class="p-3.5">Email</th>
+              <th class="p-3.5">Mobile</th>
+              <th class="p-3.5">Provider</th>
+              <th class="p-3.5 text-right">Reminder</th>
+            </tr>
+          </thead>
+          <tbody id="usersTbody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 5: VEHICLES -->
+    <section id="panel-vehicles" class="hidden bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="bg-slate-50 border-b border-slate-200 text-[10px] font-black uppercase text-slate-500">
+            <tr>
+              <th class="p-3.5">Vehicle No (Doc ID)</th>
+              <th class="p-3.5">Customer &amp; Mobile</th>
+              <th class="p-3.5">Vehicle</th>
+              <th class="p-3.5">Expiry Date</th>
+              <th class="p-3.5">Status</th>
+              <th class="p-3.5 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="vehiclesTbody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Edit Expiry / Maturity & Policy Modal -->
+  <div id="editModal" class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-black text-brand-navy">Update Policy / Expiry / Maturity</h3>
+        <button type="button" onclick="closeEditModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form onsubmit="saveRecordEdit(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="editCollection" />
+        <input type="hidden" id="editDocId" />
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-slate-700 mb-1">Vehicle Reg No. (Doc ID) *</label>
-            <input type="text" id="vehRegNo" required placeholder="GJ27CM4828" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-mono uppercase" />
+            <label class="block font-bold text-slate-700 mb-1">Expiry Date (DD/MM/YYYY)</label>
+            <input id="editExpiryDate" type="text" placeholder="19/12/2027" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-mono font-bold" />
           </div>
           <div>
-            <label class="block text-slate-700 mb-1">Display Reg No.</label>
-            <input type="text" id="vehRegDisplay" placeholder="GJ-27-CM-4828" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-mono" />
+            <label class="block font-bold text-slate-700 mb-1">Maturity Date (LIC / Savings)</label>
+            <input id="editMaturityDate" type="text" placeholder="15/08/2035" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-mono font-bold" />
           </div>
           <div>
-            <label class="block text-slate-700 mb-1">Vehicle Type</label>
-            <input type="text" id="vehType" placeholder="Private Car / Two Wheeler" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5" />
+            <label class="block font-bold text-slate-700 mb-1">Policy Number</label>
+            <input id="editPolicyNo" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-mono font-bold" />
           </div>
           <div>
-            <label class="block text-slate-700 mb-1">Insurance Expiry Date</label>
-            <input type="text" id="vehExpiry" placeholder="DD-MM-YYYY" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-mono" />
-          </div>
-          <div>
-            <label class="block text-slate-700 mb-1">Make</label>
-            <input type="text" id="vehMake" placeholder="Maruti Suzuki" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5" />
-          </div>
-          <div>
-            <label class="block text-slate-700 mb-1">Model</label>
-            <input type="text" id="vehModel" placeholder="Baleno" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5" />
-          </div>
-          <div>
-            <label class="block text-slate-700 mb-1">Fuel Type</label>
-            <input type="text" id="vehFuel" placeholder="Petrol / Diesel" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5" />
-          </div>
-          <div>
-            <label class="block text-slate-700 mb-1">RTO Location</label>
-            <input type="text" id="vehRto" placeholder="Ahmedabad East" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5" />
-          </div>
-          <div>
-            <label class="block text-slate-700 mb-1">Insurer Name</label>
-            <input type="text" id="vehInsurer" placeholder="SBI General Insurance" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5" />
-          </div>
-          <div>
-            <label class="block text-slate-700 mb-1">Policy Number</label>
-            <input type="text" id="vehPolicyNo" placeholder="POPMCAR..." class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-mono" />
-          </div>
-          <div>
-            <label class="block text-slate-700 mb-1">Customer Name</label>
-            <input type="text" id="vehCustName" placeholder="Customer Name" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5" />
-          </div>
-          <div>
-            <label class="block text-slate-700 mb-1">Customer Mobile</label>
-            <input type="text" id="vehCustMobile" placeholder="10-digit mobile" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-mono" />
-          </div>
-          <div class="sm:col-span-2">
-            <label class="block text-slate-700 mb-1">Customer Email</label>
-            <input type="email" id="vehCustEmail" placeholder="email@example.com" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5" />
+            <label class="block font-bold text-slate-700 mb-1">Payment / Status</label>
+            <select id="editStatus" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold bg-white">
+              <option value="Success">Success</option>
+              <option value="Pending">Pending</option>
+              <option value="Renewal Due">Renewal Due</option>
+              <option value="Matured">Matured</option>
+            </select>
           </div>
         </div>
-
-        <div class="pt-3 border-t border-slate-200 flex justify-end gap-2.5">
-          <button type="button" onclick="closeVehicleModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 transition">Cancel</button>
-          <button type="submit" id="btnSaveVehicle" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black transition shadow flex items-center gap-1.5">
-            <i class="fa-solid fa-cloud-arrow-up"></i> <span>Save / Merge to Firestore</span>
-          </button>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeEditModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-bold">Cancel</button>
+          <button type="submit" class="bg-brand-navy hover:bg-brand-lightBlue text-white font-black px-5 py-2 rounded-xl shadow">Save Changes</button>
         </div>
       </form>
     </div>
   </div>
 
-  <div id="toastNotification" class="fixed bottom-6 right-6 z-50 bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-2xl border border-slate-700 text-xs font-bold hidden flex items-center gap-3">
-    <i class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
-    <span id="toastMessage">Success</span>
+  <!-- Send Reminder Modal (WhatsApp + Email + Firestore Log) -->
+  <div id="reminderModal" class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-base font-black text-brand-navy"><i class="fa-solid fa-bell text-amber-500 mr-1.5"></i>Send Reminder</h3>
+          <p id="remSubtitle" class="text-[11px] text-slate-500">-</p>
+        </div>
+        <button type="button" onclick="closeReminderModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div class="flex gap-2 flex-wrap">
+          <button type="button" onclick="applyReminderTemplate('expiry')" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-black">Expiry Template</button>
+          <button type="button" onclick="applyReminderTemplate('maturity')" class="px-3 py-1.5 rounded-lg bg-purple-50 text-purple-700 border border-purple-200 font-black">Maturity Template</button>
+          <button type="button" onclick="applyReminderTemplate('renewal')" class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-black">Renewal Offer</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Client Mobile (WhatsApp)</label>
+            <input id="remMobile" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-mono font-bold" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Client Email</label>
+            <input id="remEmail" type="email" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Reminder Message</label>
+          <textarea id="remMessage" rows="5" class="w-full border border-slate-300 rounded-xl p-3 font-medium"></textarea>
+        </div>
+
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button type="button" onclick="sendViaWhatsAppAndLog()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 rounded-xl shadow flex items-center justify-center gap-2">
+            <i class="fa-brands fa-whatsapp text-base"></i> WhatsApp Send &amp; Log
+          </button>
+          <button type="button" onclick="sendViaEmailAndLog()" class="bg-brand-navy hover:bg-brand-lightBlue text-white font-black px-4 py-2.5 rounded-xl shadow flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-envelope"></i> Email App
+          </button>
+          <button type="button" onclick="logReminderOnly()" class="bg-slate-800 hover:bg-slate-900 text-white font-black px-4 py-2.5 rounded-xl">
+            Mark Sent
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <!-- ================= JAVASCRIPT LOGIC (SECURE FIREBASE AUTH) ================= -->
+  <!-- Toast -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl text-xs font-bold hidden"></div>
+
   <script>
-    // Firebase Initialization
     const firebaseConfig = {
-      apiKey: "AIzaSyAe9RcZahxiBAOInkANaJ5lxtWOVQbwUd8",
+      apiKey: "AIzaSyByZCEr6FYkDh3pBOS8wfqi6bQLXcRYDGU",
       authDomain: "kds-insurance.firebaseapp.com",
       projectId: "kds-insurance",
       storageBucket: "kds-insurance.firebasestorage.app",
       messagingSenderId: "418446717578",
-      appId: "1:418446717578:web:74c9722a1f23d22522b373"
+      appId: "1:418446717578:web:74c9722a1f23d22522b373",
+      measurementId: "G-53QR0D3MQH"
     };
-    if (!firebase.apps.length) {
-      firebase.initializeApp(firebaseConfig);
-    }
-    const db = firebase.firestore();
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
     const auth = firebase.auth();
-    const GOOGLE_SHEET_API_URL = "https://script.google.com/macros/s/AKfycbwMJOgO-FJFf9zOxHrilfkLM5CNqo8cR2HzLZNsozG5QlAN7rDEnv1ZG1AzMj6ig_Nw/exec";
+    const db = firebase.firestore();
 
-    let adminCachedData = [];
-    let claimsCachedData = [];
-    let usersCachedData = [];
-    let vehiclesCachedData = [];
-    let activeDashboardTab = 'leads';
+    let currentTab = "quotations";
+    let quotationsData = [];
+    let claimsData = [];
+    let usersData = [];
+    let vehiclesData = [];
+    let remindersLog = [];
+    let activeReminderCtx = null;
 
-    function togglePassVisibility() {
-      const p = document.getElementById('adminPass');
-      const icon = document.getElementById('eyeIcon');
-      if (p.type === 'password') {
-        p.type = 'text';
-        icon.className = 'fa-solid fa-eye-slash text-sm';
-      } else {
-        p.type = 'password';
-        icon.className = 'fa-solid fa-eye text-sm';
-      }
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      box.innerText = msg;
+      box.classList.remove("hidden");
+      clearTimeout(window._t);
+      window._t = setTimeout(() => box.classList.add("hidden"), 3200);
     }
 
-    const ADMIN_EMAIL_ALLOWLIST = ["admin@kdsinsurance.in"];
-
-    async function verifyIsAdmin(user) {
-      if (!user || !user.email) return false;
-      const email = user.email.trim().toLowerCase();
-      if (!ADMIN_EMAIL_ALLOWLIST.includes(email)) return false;
-
-      // Check Firestore /admins/{uid} first (recommended), fallback to /admins/{email}
-      const byUid = await db.collection("admins").doc(user.uid).get().catch(() => null);
-      if (byUid && byUid.exists && byUid.data()?.active === true) return true;
-
-      const byEmail = await db.collection("admins").doc(email).get().catch(() => null);
-      return !!(byEmail && byEmail.exists && byEmail.data()?.active === true);
+    function parseDateFlexible(val) {
+      const s = String(val || "").trim();
+      if (!s) return null;
+      let m = s.match(/^(\d{2})[-/](\d{2})[-/](\d{4})$/);
+      if (m) return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+      m = s.match(/^(\d{4})[-/](\d{2})[-/](\d{2})$/);
+      if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      const d = new Date(s);
+      return Number.isNaN(d.getTime()) ? null : d;
     }
 
-    async function enterAdminWorkspace(user, toastMsg = "Admin login successful!") {
-      const ok = await verifyIsAdmin(user);
-      if (!ok) {
-        await auth.signOut().catch(() => {});
-        showToast("Access Denied: Yeh account Admin ke liye authorized nahi hai.");
-        return false;
-      }
-      showDashboardView();
-      fetchAdminData();
-      fetchClaimsData();
-      fetchUsersData();
-      fetchVehiclesData();
-      if (toastMsg) showToast(toastMsg);
-      return true;
+    function getDateStatus(expStr, matStr) {
+      const targetStr = expStr || matStr || "";
+      const kind = expStr ? "Expiry" : (matStr ? "Maturity" : "Date");
+      const dt = parseDateFlexible(targetStr);
+      if (!dt) return { kind, dateStr: "-", days: null, bucket: "MISSING", badge: '<span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 font-bold">N/A</span>' };
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const t = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
+      const days = Math.round((t - today) / 86400000);
+      if (days < 0) return { kind, dateStr: targetStr, days, bucket: "EXPIRED", badge: `<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white font-black">EXPIRED (${Math.abs(days)}d)</span>` };
+      if (days <= 7) return { kind, dateStr: targetStr, days, bucket: "DUE_7", badge: `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-black">DUE ${days}d</span>` };
+      if (days <= 30) return { kind, dateStr: targetStr, days, bucket: "DUE_30", badge: `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-black">DUE ${days}d</span>` };
+      if (days <= 90) return { kind, dateStr: targetStr, days, bucket: "DUE_90", badge: `<span class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 font-black">${kind} ${days}d</span>` };
+      return { kind, dateStr: targetStr, days, bucket: "ACTIVE", badge: `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-black">ACTIVE (${days}d)</span>` };
     }
 
-    // 1. Secure Firebase Auth Login (Email/Password only; SMS MFA billing disabled)
-    function handleAdminLogin(e) {
+    async function handleAdminLogin(e) {
       e.preventDefault();
-      let inputVal = document.getElementById('adminUser').value.trim();
-      const password = document.getElementById('adminPass').value.trim();
-      const btn = document.getElementById('btnLogin');
-
-      let loginEmail = inputVal;
-      if (!loginEmail.includes('@')) {
-        loginEmail = inputVal + '@kdsinsurance.in';
+      const email = document.getElementById("admEmail").value.trim();
+      const pass = document.getElementById("admPass").value;
+      const errEl = document.getElementById("admLoginError");
+      errEl.classList.add("hidden");
+      try {
+        await auth.signInWithEmailAndPassword(email, pass);
+      } catch (err) {
+        errEl.innerText = err.message || "Login failed";
+        errEl.classList.remove("hidden");
       }
-
-      btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Authenticating Securely...';
-
-      auth.signInWithEmailAndPassword(loginEmail, password)
-        .then(async (cred) => {
-          await enterAdminWorkspace(cred.user, "Admin login successful!");
-        })
-        .catch((error) => {
-          console.error("Firebase Auth Error Code:", error.code, error.message);
-          if (error.code === 'auth/multi-factor-auth-required') {
-            showToast("Account par MFA enabled hai — Firebase Console se MFA/SMS billing off karein.");
-          } else {
-            showToast("Login Error: " + (error.code || error.message));
-          }
-        })
-        .finally(() => {
-          btn.disabled = false;
-          btn.innerHTML = '<i class="fa-solid fa-unlock-keyhole text-brand-gold"></i> <span>Secure Sign In &rarr;</span>';
-        });
     }
 
-    // 2. Firebase Auth State Check
-    function checkAdminSession() {
-      auth.onAuthStateChanged(async (user) => {
-        if (!user) return;
-        await enterAdminWorkspace(user, "");
+    function handleLogout() {
+      auth.signOut();
+    }
+
+    auth.onAuthStateChanged(async (user) => {
+      if (!user) {
+        document.getElementById("adminWorkspace").classList.add("hidden");
+        document.getElementById("adminLoginGate").classList.remove("hidden");
+        return;
+      }
+      document.getElementById("adminLoginGate").classList.add("hidden");
+      document.getElementById("adminWorkspace").classList.remove("hidden");
+      await refreshAllData();
+    });
+
+    async function refreshAllData() {
+      try {
+        const [qSnap, cSnap, uSnap, vSnap, rSnap] = await Promise.all([
+          db.collection("quotations").limit(300).get().catch(() => ({ docs: [] })),
+          db.collection("claims").limit(200).get().catch(() => ({ docs: [] })),
+          db.collection("users").limit(200).get().catch(() => ({ docs: [] })),
+          db.collection("vehicles").limit(300).get().catch(() => ({ docs: [] })),
+          db.collection("reminders_log").limit(300).get().catch(() => ({ docs: [] }))
+        ]);
+
+        quotationsData = qSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        claimsData = cSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        usersData = uSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        vehiclesData = vSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        remindersLog = rSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+        updateKPIs();
+        renderCurrentView();
+        showToast("Admin data synced");
+      } catch (err) {
+        showToast("Sync error: " + (err.message || err.code));
+      }
+    }
+
+    function updateKPIs() {
+      const combined = [
+        ...quotationsData.map(q => getDateStatus(q.expDate || q.policy_expiry_date, q.maturityDate || q.maturity_date)),
+        ...vehiclesData.map(v => getDateStatus(v.policy_expiry_date || v.expDate, v.maturity_date))
+      ];
+      document.getElementById("kpiTotal").innerText = quotationsData.length + vehiclesData.length;
+      document.getElementById("kpiActive").innerText = combined.filter(x => x.bucket === "ACTIVE").length;
+      document.getElementById("kpiDue30").innerText = combined.filter(x => x.bucket === "DUE_7" || x.bucket === "DUE_30").length;
+      document.getElementById("kpiExpired").innerText = combined.filter(x => x.bucket === "EXPIRED").length;
+      document.getElementById("kpiMaturity").innerText = quotationsData.filter(q => q.maturityDate || q.maturity_date).length;
+      document.getElementById("kpiReminders").innerText = remindersLog.length;
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll(".adm-tab").forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? "adm-tab bg-brand-navy text-white font-black text-xs px-4 py-2.5 rounded-xl shadow flex items-center gap-2"
+          : "adm-tab bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-black text-xs px-4 py-2.5 rounded-xl flex items-center gap-2";
       });
-    }
-
-    // 3. Secure Logout
-    function adminLogout() {
-      auth.signOut().then(() => {
-        location.reload();
+      ["quotations", "expiry", "claims", "users", "vehicles"].forEach(k => {
+        document.getElementById("panel-" + k).classList.toggle("hidden", k !== tab);
       });
+      renderCurrentView();
     }
 
-    function showDashboardView() {
-      document.getElementById('loginSection').classList.add('hidden');
-      document.getElementById('dashboardSection').classList.remove('hidden');
+    function quickFilterDue(val) {
+      document.getElementById("expiryFilter").value = val;
+      renderCurrentView();
     }
 
-    function switchDashboardTab(tab) {
-      activeDashboardTab = tab;
-      const leadsTab = document.getElementById('leadsTabView');
-      const claimsTab = document.getElementById('claimsTabView');
-      const usersTab = document.getElementById('usersTabView');
-      const vehiclesTab = document.getElementById('vehiclesTabView');
-      
-      const tabLeadsBtn = document.getElementById('tabLeadsBtn');
-      const tabClaimsBtn = document.getElementById('tabClaimsBtn');
-      const tabUsersBtn = document.getElementById('tabUsersBtn');
-      const tabVehiclesBtn = document.getElementById('tabVehiclesBtn');
+    function passesFilters(item) {
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const cat = document.getElementById("categoryFilter").value;
+      const expF = document.getElementById("expiryFilter").value;
 
-      leadsTab.classList.add('hidden');
-      claimsTab.classList.add('hidden');
-      usersTab.classList.add('hidden');
-      vehiclesTab.classList.add('hidden');
+      const itemCat = String(item.insuranceType || item.vehicle_type || "").toUpperCase();
+      if (cat !== "ALL" && !itemCat.includes(cat)) return false;
 
-      const idleTabCls = "px-5 py-2.5 rounded-xl font-black text-xs transition bg-white text-slate-700 hover:bg-slate-200 flex items-center gap-2 border border-slate-200 shrink-0";
-      const activeTabCls = "px-5 py-2.5 rounded-xl font-black text-xs transition bg-brand-navy text-white shadow flex items-center gap-2 shrink-0";
+      const st = getDateStatus(item.expDate || item.policy_expiry_date, item.maturityDate || item.maturity_date);
+      if (expF !== "ALL" && st.bucket !== expF) return false;
 
-      tabLeadsBtn.className = idleTabCls;
-      tabClaimsBtn.className = idleTabCls;
-      tabUsersBtn.className = idleTabCls;
-      tabVehiclesBtn.className = idleTabCls;
+      if (!q) return true;
+      const hay = JSON.stringify(item).toLowerCase();
+      return hay.includes(q);
+    }
 
-      if (tab === 'leads') {
-        leadsTab.classList.remove('hidden');
-        tabLeadsBtn.className = activeTabCls;
-      } else if (tab === 'claims') {
-        claimsTab.classList.remove('hidden');
-        tabClaimsBtn.className = activeTabCls;
-        if (claimsCachedData.length === 0) fetchClaimsData();
-      } else if (tab === 'users') {
-        usersTab.classList.remove('hidden');
-        tabUsersBtn.className = activeTabCls;
-        fetchUsersData();
-      } else if (tab === 'vehicles') {
-        vehiclesTab.classList.remove('hidden');
-        tabVehiclesBtn.className = activeTabCls;
-        fetchVehiclesData();
+    function getLastReminderLabel(refKey) {
+      const hit = remindersLog.find(r => r.refKey === refKey);
+      return hit ? `<span class="text-emerald-700 font-bold">${hit.channel || "Sent"} • ${hit.sentAtLabel || "Logged"}</span>` : `<span class="text-slate-400">Not sent</span>`;
+    }
+
+    function renderCurrentView() {
+      if (currentTab === "quotations") renderQuotations();
+      if (currentTab === "expiry") renderExpiryRadar();
+      if (currentTab === "claims") renderClaims();
+      if (currentTab === "users") renderUsers();
+      if (currentTab === "vehicles") renderVehicles();
+    }
+
+    function renderQuotations() {
+      const rows = quotationsData.filter(passesFilters);
+      const tbody = document.getElementById("quotationsTbody");
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400">No matching quotations found.</td></tr>`;
+        return;
       }
+      tbody.innerHTML = rows.map(q => {
+        const exp = q.expDate || q.policy_expiry_date || "";
+        const mat = q.maturityDate || q.maturity_date || "";
+        const st = getDateStatus(exp, mat);
+        const refKey = q.quotationNumber || q.id;
+        return `
+          <tr class="hover:bg-slate-50/80">
+            <td class="p-3.5 font-mono">
+              <div class="bg-slate-900 text-brand-gold font-black px-2 py-0.5 rounded inline-block">${refKey}</div>
+              <div class="text-[10px] text-slate-400 mt-1">${q.createdAt || "-"}</div>
+            </td>
+            <td class="p-3.5">
+              <div class="font-black text-brand-navy">${q.holderName || q.customer_name || "-"}</div>
+              <div class="text-[11px] text-slate-500 font-mono">${q.holderPhone || q.customer_mobile || "-"}</div>
+            </td>
+            <td class="p-3.5">
+              <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-900 font-black text-[10px]">${q.insuranceType || "POLICY"}</span>
+              <div class="text-[11px] text-slate-600 mt-1 max-w-xs truncate">${q.planName || "-"}</div>
+            </td>
+            <td class="p-3.5">
+              <div class="font-black text-slate-900">₹ ${Number(q.premium || 0).toLocaleString("en-IN")}</div>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">${q.paymentStatus || "Success"}</span>
+            </td>
+            <td class="p-3.5 space-y-1">
+              <div>${st.badge}</div>
+              <div class="text-[11px] font-mono text-slate-600">Exp: <strong>${exp || "-"}</strong></div>
+              ${mat ? `<div class="text-[11px] font-mono text-purple-700">Mat: <strong>${mat}</strong></div>` : ""}
+            </td>
+            <td class="p-3.5">${getLastReminderLabel(refKey)}</td>
+            <td class="p-3.5 text-right whitespace-nowrap space-x-1.5">
+              <button type="button" onclick='openReminderFromObj("quotations", ${JSON.stringify(q).replace(/'/g, "&#39;")})' class="bg-emerald-600 hover:bg-emerald-700 text-white font-black px-2.5 py-1.5 rounded-lg">
+                <i class="fa-solid fa-bell"></i> Remind
+              </button>
+              <button type="button" onclick='openEditModal("quotations", ${JSON.stringify(q).replace(/'/g, "&#39;")})' class="bg-brand-navy hover:bg-brand-lightBlue text-white font-black px-2.5 py-1.5 rounded-lg">
+                <i class="fa-solid fa-pen"></i> Manage
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
     }
 
-    function refreshCurrentTab() {
-      if (activeDashboardTab === 'leads') {
-        fetchAdminData();
-      } else if (activeDashboardTab === 'claims') {
-        fetchClaimsData();
-      } else if (activeDashboardTab === 'vehicles') {
-        fetchVehiclesData();
-      } else {
-        fetchUsersData();
+    function renderExpiryRadar() {
+      const merged = [
+        ...quotationsData.map(q => ({
+          coll: "quotations",
+          raw: q,
+          key: q.quotationNumber || q.id,
+          title: `${q.holderName || "Client"} (${q.quotationNumber || q.id})`,
+          mobile: q.holderPhone || "",
+          email: q.userEmail || q.email || "",
+          type: q.insuranceType || "POLICY",
+          exp: q.expDate || q.policy_expiry_date || "",
+          mat: q.maturityDate || q.maturity_date || ""
+        })),
+        ...vehiclesData.map(v => ({
+          coll: "vehicles",
+          raw: v,
+          key: v.vehicle_reg_no || v.id,
+          title: `${v.vehicle_reg_no || v.id} • ${v.customer_name || "Vehicle"}`,
+          mobile: v.customer_mobile || "",
+          email: v.customer_email || "",
+          type: "VEHICLE",
+          exp: v.policy_expiry_date || v.expDate || "",
+          mat: v.maturity_date || ""
+        }))
+      ].filter(x => passesFilters(x.raw));
+
+      const tbody = document.getElementById("expiryRadarTbody");
+      if (!merged.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400">No expiry/maturity records match filter.</td></tr>`;
+        return;
       }
+
+      tbody.innerHTML = merged.map(item => {
+        const st = getDateStatus(item.exp, item.mat);
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="p-3.5 font-black text-brand-navy">${item.title}</td>
+            <td class="p-3.5"><span class="px-2 py-0.5 rounded bg-slate-100 font-bold text-[10px]">${item.type}</span></td>
+            <td class="p-3.5 font-mono">
+              <div>Exp: <strong>${item.exp || "-"}</strong></div>
+              ${item.mat ? `<div class="text-purple-700">Mat: <strong>${item.mat}</strong></div>` : ""}
+            </td>
+            <td class="p-3.5">${st.badge}</td>
+            <td class="p-3.5">${getLastReminderLabel(item.key)}</td>
+            <td class="p-3.5 text-right space-x-1.5 whitespace-nowrap">
+              <button type="button" onclick='openReminderFromObj("${item.coll}", ${JSON.stringify(item.raw).replace(/'/g, "&#39;")})' class="bg-emerald-600 hover:bg-emerald-700 text-white font-black px-3 py-1.5 rounded-lg">
+                Send Reminder
+              </button>
+              <button type="button" onclick='openEditModal("${item.coll}", ${JSON.stringify(item.raw).replace(/'/g, "&#39;")})' class="bg-slate-800 text-white font-bold px-2.5 py-1.5 rounded-lg">
+                Edit Date
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
     }
 
-    // --- QUOTATIONS & LEADS ---
-    function fetchAdminData() {
-      const tbody = document.getElementById('adminTableBody');
-      tbody.innerHTML = `
+    function renderClaims() {
+      const el = document.getElementById("claimsList");
+      if (!claimsData.length) {
+        el.innerHTML = `<div class="text-center text-slate-400 py-6">No claims records.</div>`;
+        return;
+      }
+      el.innerHTML = claimsData.map(c => `
+        <div class="border border-slate-200 rounded-2xl p-4 flex items-center justify-between gap-3 flex-wrap">
+          <div>
+            <div class="font-black text-brand-navy">${c.holderName || c.id} • <span class="font-mono">${c.policyNumber || "-"}</span></div>
+            <div class="text-slate-500">${c.claimType || "Claim"} • Status: <strong>${c.status || "Open"}</strong></div>
+          </div>
+          <button type="button" onclick='openReminderFromObj("claims", ${JSON.stringify(c).replace(/'/g, "&#39;")})' class="bg-emerald-600 text-white font-black px-3 py-1.5 rounded-lg">
+            Send Update
+          </button>
+        </div>
+      `).join("");
+    }
+
+    function renderUsers() {
+      const tbody = document.getElementById("usersTbody");
+      tbody.innerHTML = usersData.map(u => `
         <tr>
-          <td colspan="7" class="text-center py-12 text-slate-400 font-bold">
-            <i class="fa-solid fa-spinner fa-spin text-2xl mb-2 block text-brand-navy"></i>
-            Firebase se live data fetch ho raha hai...
-          </td>
-        </tr>
-      `;
-
-      db.collection("quotations").get()
-        .then((querySnapshot) => {
-          let list = [];
-          querySnapshot.forEach((doc) => {
-            let d = doc.data();
-            d.rowId = doc.id;
-            list.push(d);
-          });
-          adminCachedData = list;
-          updateMetrics(adminCachedData);
-          renderAdminTable(adminCachedData);
-        })
-        .catch(() => {
-          tbody.innerHTML = `<tr><td colspan="7" class="text-center py-8 text-rose-500 font-bold">Data load nahi hua.</td></tr>`;
-        });
-    }
-
-    function updateMetrics(list) {
-      document.getElementById('statTotal').innerText = list.length;
-      let paidCount = 0;
-      let pendingCount = 0;
-      let renewalCount = 0;
-
-      list.forEach(item => {
-        const pStatus = (item.paymentStatus || '').toLowerCase();
-        if (pStatus.indexOf('success') > -1 || pStatus.indexOf('paid') > -1 || pStatus.indexOf('done') > -1) {
-          paidCount++;
-        } else {
-          pendingCount++;
-        }
-        if (item.renewalRequest && item.renewalRequest.toLowerCase() === 'requested') {
-          renewalCount++;
-        }
-      });
-
-      document.getElementById('statPaid').innerText = paidCount;
-      document.getElementById('statPending').innerText = pendingCount;
-      document.getElementById('statRenewals').innerText = renewalCount;
-    }
-
-    function applyFilters() {
-      const q = document.getElementById('searchInput').value.trim().toLowerCase();
-      const type = document.getElementById('typeFilter').value;
-      const status = document.getElementById('statusFilter').value;
-
-      const filtered = adminCachedData.filter(item => {
-        const matchesQ = !q || 
-          (item.holderName && item.holderName.toLowerCase().indexOf(q) > -1) ||
-          (item.holderPhone && item.holderPhone.indexOf(q) > -1) ||
-          (item.quotationNumber && item.quotationNumber.toLowerCase().indexOf(q) > -1) ||
-          (item.policyNumber && item.policyNumber.toLowerCase().indexOf(q) > -1);
-
-        const matchesType = (type === 'ALL') || (item.insuranceType && item.insuranceType.toUpperCase() === type);
-
-        let matchesStatus = true;
-        const pStatus = (item.paymentStatus || '').toLowerCase();
-        const isPaid = (pStatus.indexOf('success') > -1 || pStatus.indexOf('paid') > -1 || pStatus.indexOf('done') > -1);
-
-        if (status === 'PAID') matchesStatus = isPaid;
-        if (status === 'UNPAID') matchesStatus = !isPaid;
-        if (status === 'RENEWAL') matchesStatus = (item.renewalRequest && item.renewalRequest.toLowerCase() === 'requested');
-
-        return matchesQ && matchesType && matchesStatus;
-      });
-
-      renderAdminTable(filtered);
-    }
-
-    function renderAdminTable(dataList) {
-      const tbody = document.getElementById('adminTableBody');
-
-      if (!dataList || dataList.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="text-center py-10 text-slate-400 font-bold">Koi record match nahi hua.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = dataList.map(item => {
-        const isPaid = (item.paymentStatus || '').toLowerCase().indexOf('success') > -1 || (item.paymentStatus || '').toLowerCase().indexOf('paid') > -1 || (item.paymentStatus || '').toLowerCase().indexOf('done') > -1;
-        const badgeColor = isPaid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800';
-        const categoryBadge = item.insuranceType === 'MOTOR' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' :
-                              (item.insuranceType === 'HEALTH' ? 'bg-rose-50 text-rose-800 border-rose-200' : 'bg-blue-50 text-blue-900 border-blue-200');
-
-        const hasOriginalLink = item.downloadLink && item.downloadLink.trim() !== '';
-        const hasRenewedLink = item.renewedDownloadLink && item.renewedDownloadLink.trim() !== '';
-
-        return `
-          <tr class="hover:bg-slate-50 transition border-b border-slate-100">
-            <td class="p-3.5">
-              <span class="inline-block bg-slate-900 text-amber-400 font-mono font-black text-xs px-2 py-0.5 rounded shadow-xs">${item.quotationNumber || 'N/A'}</span>
-              <div class="text-[10px] text-slate-500 font-bold mt-1"><i class="fa-regular fa-calendar-days mr-1"></i>${item.date || ''}</div>
-            </td>
-
-            <td class="p-3.5">
-              <div class="font-black text-slate-900 text-xs">${item.holderName || 'Client'}</div>
-              <div class="text-[11px] text-slate-500 font-bold mt-0.5 flex items-center gap-2">
-                <span><i class="fa-solid fa-phone text-emerald-600 mr-1"></i>${item.holderPhone || ''}</span>
-                <a href="https://wa.me/91${(item.holderPhone || '').replace(/[^0-9]/g,'')}" target="_blank" class="text-emerald-600 hover:text-emerald-700" title="Chat on WhatsApp">
-                  <i class="fa-brands fa-whatsapp text-sm"></i>
-                </a>
-              </div>
-              <div class="text-[10px] text-slate-400 truncate max-w-[150px]">${item.address || ''}</div>
-            </td>
-
-            <td class="p-3.5">
-              <span class="border px-1.5 py-0.5 rounded font-black text-[10px] ${categoryBadge} mr-1">${item.insuranceType || 'LIC'}</span>
-              <div class="text-slate-800 font-bold mt-1 max-w-[220px] line-clamp-2">${item.planName || ''}</div>
-            </td>
-
-            <td class="p-3.5">
-              <div class="font-black text-slate-900">₹ ${Number(item.premium || 0).toLocaleString('en-IN')}</div>
-              <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-black ${badgeColor}">
-                ${item.paymentStatus || 'UNPAID'}
-              </span>
-            </td>
-
-            <td class="p-3.5">
-              <div class="font-mono font-bold text-xs text-blue-900">${item.policyNumber || 'Under Process'}</div>
-              ${hasOriginalLink ? `
-                <a href="${item.downloadLink}" target="_blank" class="text-[10.5px] font-bold text-emerald-600 hover:underline inline-flex items-center gap-1 mt-1">
-                  <i class="fa-solid fa-file-pdf"></i> View Policy
-                </a>` : '<span class="text-[10px] text-slate-400">No PDF uploaded</span>'}
-            </td>
-
-            <td class="p-3.5">
-              ${item.renewedPolicyNumber ? `<div class="font-mono font-bold text-xs text-emerald-800">${item.renewedPolicyNumber}</div>` : '<span class="text-[10px] text-slate-400">Not Renewed</span>'}
-              
-              ${item.renewalRequest && item.renewalRequest.toLowerCase() === 'requested' ? `
-                <span class="block bg-purple-100 text-purple-800 text-[10px] font-black px-1.5 py-0.5 rounded mt-1">Renewal Requested!</span>
-              ` : ''}
-
-              ${hasRenewedLink ? `
-                <a href="${item.renewedDownloadLink}" target="_blank" class="text-[10.5px] font-bold text-emerald-700 hover:underline inline-flex items-center gap-1 mt-0.5">
-                  <i class="fa-solid fa-file-pdf"></i> View Renewal PDF
-                </a>` : ''}
-            </td>
-
-            <td class="p-3.5 text-center">
-              <button onclick="openEditModal('${item.rowId}')" class="bg-brand-navy hover:bg-brand-lightBlue text-white font-black px-3.5 py-2 rounded-xl text-xs transition shadow-sm inline-flex items-center gap-1.5">
-                <i class="fa-solid fa-pen-to-square text-brand-gold"></i> Manage
-              </button>
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function openEditModal(rowId) {
-      const item = adminCachedData.find(x => x.rowId === rowId);
-      if (!item) return;
-
-      document.getElementById('editRowId').value = item.rowId;
-      document.getElementById('modalQuoteNumber').innerText = item.quotationNumber || 'KDS-RECORD';
-      document.getElementById('modalClientName').innerText = item.holderName || '-';
-      document.getElementById('modalClientPhone').innerText = item.holderPhone || '-';
-      document.getElementById('modalPlanDetails').innerText = `${item.insuranceType || ''}: ${item.planName || ''}`;
-
-      document.getElementById('editPremium').value = item.premium || '';
-      document.getElementById('editStartDate').value = item.startDate || '';
-      document.getElementById('editExpDate').value = item.expDate || '';
-      document.getElementById('editPaymentStatus').value = item.paymentStatus || 'UNPAID';
-      document.getElementById('editPolicyNumber').value = (item.policyNumber === 'Under Process') ? '' : (item.policyNumber || '');
-      document.getElementById('editDownloadLink').value = item.downloadLink || '';
-
-      document.getElementById('editRenewedPolicyNumber').value = item.renewedPolicyNumber || '';
-      document.getElementById('editRenewalRequest').value = item.renewalRequest || 'No';
-      document.getElementById('editRenewedDownloadLink').value = item.renewedDownloadLink || '';
-
-      document.getElementById('editPolicyModal').classList.remove('hidden');
-    }
-
-    function closeEditModal() {
-      document.getElementById('editPolicyModal').classList.add('hidden');
-    }
-
-    function handleRecordSubmit(e) {
-      e.preventDefault();
-      const rowId = document.getElementById('editRowId').value;
-      const btn = document.getElementById('btnSaveRecord');
-
-      btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Updating Firebase...';
-
-      const premium = Number(document.getElementById('editPremium').value || 0);
-      const startDate = document.getElementById('editStartDate').value.trim();
-      const expDate = document.getElementById('editExpDate').value.trim();
-      const paymentStatus = document.getElementById('editPaymentStatus').value;
-      const policyNumber = document.getElementById('editPolicyNumber').value || 'Under Process';
-      const downloadLink = document.getElementById('editDownloadLink').value;
-      const renewedPolicyNumber = document.getElementById('editRenewedPolicyNumber').value;
-      const renewalRequest = document.getElementById('editRenewalRequest').value;
-      const renewedDownloadLink = document.getElementById('editRenewedDownloadLink').value;
-
-      db.collection("quotations").doc(rowId).update({
-        premium: premium,
-        startDate: startDate,
-        expDate: expDate,
-        paymentStatus: paymentStatus,
-        policyNumber: policyNumber,
-        downloadLink: downloadLink,
-        renewedPolicyNumber: renewedPolicyNumber,
-        renewalRequest: renewalRequest,
-        renewedDownloadLink: renewedDownloadLink
-      })
-      .then(() => {
-        const item = adminCachedData.find(x => x.rowId === rowId);
-        if (item && item.quotationNumber) {
-          const fd = new FormData();
-          fd.append("action", "updateQuotation");
-          fd.append("quotationNumber", item.quotationNumber);
-          fd.append("premium", String(premium));
-          fd.append("startDate", startDate);
-          fd.append("expDate", expDate);
-          fd.append("paymentStatus", paymentStatus);
-          fd.append("policyNumber", policyNumber);
-          fd.append("downloadLink", downloadLink);
-          fd.append("renewedPolicyNumber", renewedPolicyNumber);
-          fd.append("renewalRequest", renewalRequest);
-          fd.append("renewedDownloadLink", renewedDownloadLink);
-          fetch(GOOGLE_SHEET_API_URL, { method: "POST", mode: "no-cors", body: fd }).catch(() => {});
-        }
-        showToast('Firebase aur Google Sheet dono me update ho gaya!');
-        closeEditModal();
-        setTimeout(fetchAdminData, 800);
-      })
-      .catch(() => {
-        showToast('Update error!');
-      })
-      .finally(() => {
-        btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up text-brand-gold"></i> <span>Firebase Me Update Karein</span>';
-      });
-    }
-
-    // --- CLAIMS MANAGEMENT ---
-    function fetchClaimsData() {
-      const tbody = document.getElementById('claimsTableBody');
-      db.collection("claims").get()
-        .then((querySnapshot) => {
-          let list = [];
-          querySnapshot.forEach((doc) => {
-            let d = doc.data();
-            d.rowId = doc.id;
-            list.push(d);
-          });
-          claimsCachedData = list;
-          updateClaimMetrics(claimsCachedData);
-          renderClaimsTable(claimsCachedData);
-        })
-        .catch(() => {
-          tbody.innerHTML = `<tr><td colspan="7" class="text-center py-8 text-rose-500 font-bold">Claims load nahi hue.</td></tr>`;
-        });
-    }
-
-    function updateClaimMetrics(list) {
-      document.getElementById('statTotalClaims').innerText = list.length;
-      let pending = 0;
-      let inProcess = 0;
-      let settled = 0;
-
-      list.forEach(c => {
-        const s = (c.status || '').toLowerCase();
-        if (s.indexOf('pending') > -1) pending++;
-        else if (s.indexOf('settled') > -1 || s.indexOf('approved') > -1) settled++;
-        else inProcess++;
-      });
-
-      document.getElementById('statPendingClaims').innerText = pending;
-      document.getElementById('statProcessingClaims').innerText = inProcess;
-      document.getElementById('statSettledClaims').innerText = settled;
-    }
-
-    function applyClaimFilters() {
-      const q = document.getElementById('claimSearchInput').value.trim().toLowerCase();
-      const filtered = claimsCachedData.filter(item => {
-        return !q ||
-          (item.claimId && item.claimId.toLowerCase().indexOf(q) > -1) ||
-          (item.name && item.name.toLowerCase().indexOf(q) > -1) ||
-          (item.phone && item.phone.indexOf(q) > -1) ||
-          (item.policyNo && item.policyNo.toLowerCase().indexOf(q) > -1);
-      });
-      renderClaimsTable(filtered);
-    }
-
-    function renderClaimsTable(dataList) {
-      const tbody = document.getElementById('claimsTableBody');
-      if (!dataList || dataList.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="text-center py-10 text-slate-400 font-bold">Koi claim record nahi mila.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = dataList.map(item => {
-        let badgeColor = 'bg-amber-100 text-amber-800';
-        const st = (item.status || '').toLowerCase();
-        if (st.indexOf('settled') > -1 || st.indexOf('approved') > -1) {
-          badgeColor = 'bg-emerald-100 text-emerald-800';
-        } else if (st.indexOf('process') > -1) {
-          badgeColor = 'bg-blue-100 text-blue-800';
-        } else if (st.indexOf('reject') > -1) {
-          badgeColor = 'bg-rose-100 text-rose-800';
-        }
-
-        return `
-          <tr class="hover:bg-slate-50 transition border-b border-slate-100">
-            <td class="p-3.5">
-              <span class="inline-block bg-slate-900 text-amber-400 font-mono font-black text-xs px-2 py-0.5 rounded shadow-xs">${item.claimId || 'N/A'}</span>
-              <div class="text-[10px] text-slate-500 font-bold mt-1"><i class="fa-regular fa-calendar-days mr-1"></i>${item.date || ''}</div>
-            </td>
-            <td class="p-3.5">
-              <div class="font-black text-slate-900 text-xs">${item.name || 'Claimant'}</div>
-              <div class="text-[11px] text-slate-500 font-bold mt-0.5">
-                <span><i class="fa-solid fa-phone text-emerald-600 mr-1"></i>${item.phone || ''}</span>
-              </div>
-              <div class="text-[10px] text-slate-400 truncate max-w-[150px]">${item.address || ''}</div>
-            </td>
-            <td class="p-3.5">
-              <div class="font-mono font-bold text-xs text-blue-900">${item.policyNo || 'N/A'}</div>
-              <div class="text-slate-700 font-bold text-[11px] mt-0.5">${item.product || ''}</div>
-            </td>
-            <td class="p-3.5">
-              <span class="bg-slate-100 text-slate-700 font-bold text-[10px] px-2 py-0.5 rounded border border-slate-200">${item.category || 'General'}</span>
-              <div class="text-slate-800 font-black text-[11px] mt-1">${item.claimType || 'Claim'}</div>
-            </td>
-            <td class="p-3.5 max-w-[200px]">
-              <p class="text-slate-600 text-[11px] font-normal truncate">${item.remarks || '-'}</p>
-              ${item.adminRemarks ? `<p class="text-brand-lightBlue text-[10px] font-bold mt-1"><i class="fa-solid fa-user-pen mr-1"></i>Note: ${item.adminRemarks}</p>` : ''}
-            </td>
-            <td class="p-3.5">
-              <span class="inline-block px-2.5 py-1 rounded-full text-[10px] font-black ${badgeColor}">
-                ${item.status || 'Pending Verification'}
-              </span>
-            </td>
-            <td class="p-3.5 text-center">
-              <button onclick="openEditClaimModal('${item.rowId}')" class="bg-amber-500 hover:bg-amber-600 text-white font-black px-3.5 py-2 rounded-xl text-xs transition shadow-sm inline-flex items-center gap-1.5">
-                <i class="fa-solid fa-pen-to-square"></i> Update
-              </button>
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function openEditClaimModal(rowId) {
-      const item = claimsCachedData.find(x => x.rowId === rowId);
-      if (!item) return;
-
-      document.getElementById('claimEditRowId').value = item.rowId;
-      document.getElementById('claimModalClaimId').innerText = item.claimId || 'CLM-RECORD';
-      document.getElementById('claimModalName').innerText = item.name || '-';
-      document.getElementById('claimModalPhone').innerText = item.phone || '-';
-      document.getElementById('claimModalPolicyNo').innerText = item.policyNo || '-';
-      document.getElementById('claimModalType').innerText = `${item.category || ''} / ${item.claimType || ''}`;
-      document.getElementById('claimModalRemarks').innerText = item.remarks || 'None';
-
-      document.getElementById('claimEditStatus').value = item.status || 'Pending Verification';
-      document.getElementById('claimEditAdminRemarks').value = item.adminRemarks || '';
-
-      document.getElementById('editClaimModal').classList.remove('hidden');
-    }
-
-    function closeEditClaimModal() {
-      document.getElementById('editClaimModal').classList.add('hidden');
-    }
-
-    function handleClaimSubmit(e) {
-      e.preventDefault();
-      const rowId = document.getElementById('claimEditRowId').value;
-      const btn = document.getElementById('btnSaveClaim');
-
-      btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Updating Firebase...';
-
-      const newStatus = document.getElementById('claimEditStatus').value;
-      const adminRemarks = document.getElementById('claimEditAdminRemarks').value;
-
-      db.collection("claims").doc(rowId).update({
-        status: newStatus,
-        adminRemarks: adminRemarks
-      })
-      .then(() => {
-        const claimItem = claimsCachedData.find(x => x.rowId === rowId);
-        const fd = new FormData();
-        fd.append("action", "updateClaim");
-        fd.append("claimId", (claimItem && claimItem.claimId) ? claimItem.claimId : rowId);
-        fd.append("policyNo", (claimItem && claimItem.policyNo) ? claimItem.policyNo : "");
-        fd.append("status", newStatus);
-        fd.append("adminRemarks", adminRemarks);
-        fetch(GOOGLE_SHEET_API_URL, { method: "POST", mode: "no-cors", body: fd }).catch(() => {});
-        showToast('Claim status Firebase aur Google Sheet dono me update ho gaya!');
-        closeEditClaimModal();
-        setTimeout(fetchClaimsData, 800);
-      })
-      .catch(() => {
-        showToast('Claim update error!');
-      })
-      .finally(() => {
-        btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up text-brand-gold"></i> <span>Claim Status Update Karein</span>';
-      });
-    }
-
-    // --- USER MOBILE REQUESTS MANAGEMENT ---
-    function fetchUsersData() {
-      const tbody = document.getElementById('usersTableBody');
-      db.collection("users").get()
-        .then((querySnapshot) => {
-          let list = [];
-          querySnapshot.forEach((doc) => {
-            let d = doc.data();
-            d.rowId = doc.id;
-            list.push(d);
-          });
-          usersCachedData = list;
-          updateUserMetrics(usersCachedData);
-          renderUsersTable(usersCachedData);
-        })
-        .catch(() => {
-          tbody.innerHTML = `<tr><td colspan="5" class="text-center py-8 text-rose-500 font-bold">Users load nahi hue.</td></tr>`;
-        });
-    }
-
-    function updateUserMetrics(list) {
-      const pendingReqs = list.filter(u => (u.mobileRequestStatus || '').toLowerCase() === 'pending');
-      document.getElementById('statTotalUsers').innerText = list.length;
-      document.getElementById('statPendingMobReqs').innerText = pendingReqs.length;
-    }
-
-    function renderUsersTable(dataList) {
-      const tbody = document.getElementById('usersTableBody');
-      if (!dataList || dataList.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" class="text-center py-10 text-slate-400 font-bold">Koi user record nahi mila.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = dataList.map(item => {
-        const status = item.mobileRequestStatus || 'No Request';
-        const badgeColor = status.toLowerCase() === 'pending' ? 'bg-amber-100 text-amber-800' :
-                           status.toLowerCase() === 'approved' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700';
-
-        return `
-          <tr class="hover:bg-slate-50 transition border-b border-slate-100">
-            <td class="p-3.5">
-              <div class="font-black text-slate-900 text-xs">${item.name || 'User'}</div>
-              <div class="text-[11px] text-slate-500 font-mono">${item.email || ''}</div>
-            </td>
-            <td class="p-3.5">
-              <div class="font-mono font-bold text-xs text-brand-navy"><i class="fa-solid fa-phone text-emerald-600 mr-1"></i>${item.mobile || item.mobile1 || 'N/A'}</div>
-              <div class="text-[10px] text-slate-400">Alt: ${item.altMobile || item.mobile2 || 'None'}</div>
-            </td>
-            <td class="p-3.5">
-              <span class="inline-block px-2.5 py-1 rounded-full text-[10px] font-black ${badgeColor}">
-                ${status}
-              </span>
-            </td>
-            <td class="p-3.5 text-xs text-slate-500">
-              ${item.updatedAt || 'N/A'}
-            </td>
-            <td class="p-3.5 text-center">
-              ${status.toLowerCase() === 'pending' ? `
-                <button onclick="approveMobileRequest('${item.rowId}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black px-3.5 py-2 rounded-xl text-xs transition shadow-sm inline-flex items-center gap-1.5">
-                  <i class="fa-solid fa-check"></i> Approve
-                </button>
-              ` : `
-                <span class="text-emerald-700 font-bold text-xs"><i class="fa-solid fa-circle-check"></i> Approved</span>
-              `}
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function approveMobileRequest(rowId) {
-      if (!confirm("Kya aap is mobile number update request ko approve karna chahte hain?")) return;
-
-      db.collection("users").doc(rowId).update({
-        mobileRequestStatus: "Approved"
-      })
-      .then(() => {
-        const userItem = usersCachedData.find(u => u.rowId === rowId);
-        const fd = new FormData();
-        fd.append("action", "approveMobileRequest");
-        fd.append("email", (userItem && userItem.email) ? userItem.email : rowId);
-        fd.append("mobile1", (userItem && (userItem.mobile || userItem.mobile1)) ? (userItem.mobile || userItem.mobile1) : "");
-        fd.append("mobile2", (userItem && (userItem.altMobile || userItem.mobile2)) ? (userItem.altMobile || userItem.mobile2) : "");
-        fd.append("status", "Approved");
-        fetch(GOOGLE_SHEET_API_URL, { method: "POST", mode: "no-cors", body: fd }).catch(() => {});
-        showToast("Mobile update request Firebase aur Sheet dono me approve ho gayi!");
-        fetchUsersData();
-      })
-      .catch(() => {
-        showToast("Approval error!");
-      });
-    }
-
-
-    // --- EXCEL (.XLS / CSV) EXPORT HELPERS ---
-    function downloadExcelXml(filename, sheetName, headers, rows) {
-      const esc = v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      let xml = '<?xml version="1.0"?>\n<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">\n';
-      xml += `<Worksheet ss:Name="${esc(sheetName)}"><Table>\n<Row>`;
-      headers.forEach(h => { xml += `<Cell><Data ss:Type="String">${esc(h)}</Data></Cell>`; });
-      xml += '</Row>\n';
-      rows.forEach(r => {
-        xml += '<Row>';
-        r.forEach(val => {
-          const isNum = typeof val === 'number' && !Number.isNaN(val);
-          xml += `<Cell><Data ss:Type="${isNum ? 'Number' : 'String'}">${esc(val)}</Data></Cell>`;
-        });
-        xml += '</Row>\n';
-      });
-      xml += '</Table></Worksheet></Workbook>';
-      const blob = new Blob([xml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }
-
-    function exportLeadsToExcel() {
-      const headers = ['Quotation No', 'Date', 'Holder Name', 'Phone', 'Address', 'Type', 'Plan Name', 'Premium', 'Payment Status', 'Policy No', 'Start Date', 'Expiry Date', 'Renewal Policy No', 'Renewal Status'];
-      const rows = adminCachedData.map(i => [
-        i.quotationNumber || '', i.date || '', i.holderName || '', i.holderPhone || '', i.address || '',
-        i.insuranceType || '', i.planName || '', Number(i.premium || 0), i.paymentStatus || '',
-        i.policyNumber || '', i.startDate || '', i.expDate || '', i.renewedPolicyNumber || '', i.renewalRequest || ''
-      ]);
-      downloadExcelXml('KDS_Quotations_Export.xls', 'Quotations', headers, rows);
-      showToast('Quotations Excel download ho gayi!');
-    }
-
-    function exportClaimsToExcel() {
-      const headers = ['Claim ID', 'Date', 'Name', 'Phone', 'Address', 'Policy No', 'Product', 'Category', 'Claim Type', 'Status', 'Remarks', 'Admin Remarks'];
-      const rows = claimsCachedData.map(c => [
-        c.claimId || '', c.date || '', c.name || '', c.phone || '', c.address || '',
-        c.policyNo || '', c.product || '', c.category || '', c.claimType || '',
-        c.status || '', c.remarks || '', c.adminRemarks || ''
-      ]);
-      downloadExcelXml('KDS_Claims_Export.xls', 'Claims', headers, rows);
-      showToast('Claims Excel download ho gayi!');
-    }
-
-    function exportUsersToExcel() {
-      const headers = ['Name', 'Email', 'Mobile 1', 'Mobile 2', 'Request Status', 'Updated At'];
-      const rows = usersCachedData.map(u => [
-        u.name || '', u.email || '', u.mobile || u.mobile1 || '', u.altMobile || u.mobile2 || '',
-        u.mobileRequestStatus || 'No Request', u.updatedAt || ''
-      ]);
-      downloadExcelXml('KDS_Users_Export.xls', 'Users', headers, rows);
-      showToast('Users Excel download ho gayi!');
-    }
-
-    function exportVehiclesToExcel() {
-      const headers = ['Vehicle Reg No', 'Display Reg No', 'Vehicle Type', 'Make', 'Model', 'Fuel Type', 'RTO Location', 'Insurer', 'Policy No', 'Expiry Date', 'Customer Name', 'Customer Mobile', 'Customer Email'];
-      const rows = vehiclesCachedData.map(v => [
-        v.vehicle_reg_no || v.rowId || '', v.vehicle_reg_display || '', v.vehicle_type || '', v.make || '', v.model || '',
-        v.fuel_type || '', v.rto_location || '', v.insurer_name || '', v.policy_number || '', v.policy_expiry_date || '',
-        v.customer_name || '', v.customer_mobile || '', v.customer_email || ''
-      ]);
-      downloadExcelXml('KDS_Vehicles_Export.xls', 'Vehicles', headers, rows);
-      showToast('Vehicles Excel download ho gayi!');
-    }
-
-    // --- VEHICLE CHECK (BULK CSV + SINGLE UPDATE) ---
-    function normRegNo(v) {
-      return String(v || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
-    }
-
-    function parseCsvLine(line) {
-      const out = [];
-      let cur = '', inQuotes = false;
-      for (let i = 0; i < line.length; i++) {
-        const ch = line[i];
-        if (ch === '"') { inQuotes = !inQuotes; continue; }
-        if (ch === ',' && !inQuotes) { out.push(cur.trim()); cur = ''; continue; }
-        cur += ch;
-      }
-      out.push(cur.trim());
-      return out;
-    }
-
-    function fetchVehiclesData() {
-      const tbody = document.getElementById('vehiclesTableBody');
-      if (!tbody) return;
-      db.collection('vehicles').get()
-        .then((snap) => {
-          const list = [];
-          snap.forEach((doc) => {
-            const d = doc.data() || {};
-            d.rowId = doc.id;
-            d.vehicle_reg_no = normRegNo(d.vehicle_reg_no || doc.id);
-            list.push(d);
-          });
-          vehiclesCachedData = list;
-          document.getElementById('statTotalVehicles').innerText = list.length;
-          document.getElementById('statVehiclesWithExpiry').innerText = list.filter(v => (v.policy_expiry_date || '').trim() !== '').length;
-          renderVehiclesTable(list);
-        })
-        .catch(() => {
-          tbody.innerHTML = `<tr><td colspan="6" class="text-center py-8 text-rose-500 font-bold">Vehicles load nahi hue.</td></tr>`;
-        });
-    }
-
-    function applyVehicleFilters() {
-      const q = (document.getElementById('vehicleSearchInput')?.value || '').trim().toLowerCase();
-      const filtered = vehiclesCachedData.filter(v => {
-        if (!q) return true;
-        return [v.vehicle_reg_no, v.vehicle_reg_display, v.customer_name, v.customer_mobile, v.insurer_name, v.policy_number]
-          .some(x => String(x || '').toLowerCase().includes(q));
-      });
-      renderVehiclesTable(filtered);
-    }
-
-    function renderVehiclesTable(list) {
-      const tbody = document.getElementById('vehiclesTableBody');
-      if (!tbody) return;
-      if (!list || list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-10 text-slate-400 font-bold">Koi vehicle record nahi mila. CSV upload karein ya Add/Update karein.</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = list.map(v => `
-        <tr class="hover:bg-slate-50 transition border-b border-slate-100">
-          <td class="p-3.5 font-mono font-black text-brand-navy">${v.vehicle_reg_no || v.rowId}</td>
-          <td class="p-3.5">
-            <div class="font-black text-slate-900">${v.customer_name || '-'}</div>
-            <div class="text-[11px] text-slate-500 font-mono">${v.customer_mobile || ''}</div>
-          </td>
-          <td class="p-3.5">
-            <div class="font-bold text-slate-800">${[v.make, v.model].filter(Boolean).join(' ') || '-'}</div>
-            <div class="text-[10px] text-slate-500">${v.vehicle_type || ''} • ${v.fuel_type || ''}</div>
-          </td>
-          <td class="p-3.5">
-            <div class="font-bold text-slate-800">${v.insurer_name || '-'}</div>
-            <div class="text-[10px] font-mono text-blue-900">${v.policy_number || ''}</div>
-          </td>
-          <td class="p-3.5 font-mono font-bold text-emerald-700">${v.policy_expiry_date || 'N/A'}</td>
-          <td class="p-3.5 text-center">
-            <button type="button" onclick="openVehicleModal('${v.rowId}')" class="bg-brand-navy hover:bg-brand-lightBlue text-white font-black px-3 py-1.5 rounded-xl text-xs">
-              <i class="fa-solid fa-pen-to-square text-brand-gold"></i> Edit
+          <td class="p-3.5 font-bold">${u.name || "-"}</td>
+          <td class="p-3.5 font-mono">${u.email || u.id}</td>
+          <td class="p-3.5 font-mono">${u.mobile || "-"}</td>
+          <td class="p-3.5">${u.authProvider || "email"}</td>
+          <td class="p-3.5 text-right">
+            <button type="button" onclick='openReminderFromObj("users", ${JSON.stringify(u).replace(/'/g, "&#39;")})' class="bg-emerald-600 text-white font-black px-3 py-1.5 rounded-lg">
+              Remind
             </button>
           </td>
         </tr>
-      `).join('');
+      `).join("") || `<tr><td colspan="5" class="p-6 text-center text-slate-400">No users.</td></tr>`;
     }
 
-    function openVehicleModal(docId = '') {
-      const v = docId ? vehiclesCachedData.find(x => x.rowId === docId) : null;
-      document.getElementById('vehRegNo').value = v ? (v.vehicle_reg_no || v.rowId) : '';
-      document.getElementById('vehRegNo').readOnly = !!v;
-      document.getElementById('vehRegDisplay').value = v ? (v.vehicle_reg_display || '') : '';
-      document.getElementById('vehType').value = v ? (v.vehicle_type || '') : '';
-      document.getElementById('vehExpiry').value = v ? (v.policy_expiry_date || '') : '';
-      document.getElementById('vehMake').value = v ? (v.make || '') : '';
-      document.getElementById('vehModel').value = v ? (v.model || '') : '';
-      document.getElementById('vehFuel').value = v ? (v.fuel_type || '') : '';
-      document.getElementById('vehRto').value = v ? (v.rto_location || '') : '';
-      document.getElementById('vehInsurer').value = v ? (v.insurer_name || '') : '';
-      document.getElementById('vehPolicyNo').value = v ? (v.policy_number || '') : '';
-      document.getElementById('vehCustName').value = v ? (v.customer_name || '') : '';
-      document.getElementById('vehCustMobile').value = v ? (v.customer_mobile || '') : '';
-      document.getElementById('vehCustEmail').value = v ? (v.customer_email || '') : '';
-      document.getElementById('editVehicleModal').classList.remove('hidden');
+    function renderVehicles() {
+      const rows = vehiclesData.filter(passesFilters);
+      const tbody = document.getElementById("vehiclesTbody");
+      tbody.innerHTML = rows.map(v => {
+        const exp = v.policy_expiry_date || v.expDate || "";
+        const st = getDateStatus(exp, v.maturity_date || "");
+        return `
+          <tr>
+            <td class="p-3.5 font-mono font-black text-brand-navy">${v.vehicle_reg_no || v.id}</td>
+            <td class="p-3.5">
+              <div class="font-bold">${v.customer_name || "-"}</div>
+              <div class="text-[11px] font-mono text-slate-500">${v.customer_mobile || "-"}</div>
+            </td>
+            <td class="p-3.5">${[v.make, v.model].filter(Boolean).join(" ") || v.vehicle_type || "Motor"}</td>
+            <td class="p-3.5 font-mono font-bold">${exp || "-"}</td>
+            <td class="p-3.5">${st.badge}</td>
+            <td class="p-3.5 text-right space-x-1.5 whitespace-nowrap">
+              <button type="button" onclick='openReminderFromObj("vehicles", ${JSON.stringify(v).replace(/'/g, "&#39;")})' class="bg-emerald-600 text-white font-black px-2.5 py-1.5 rounded-lg">Remind</button>
+              <button type="button" onclick='openEditModal("vehicles", ${JSON.stringify(v).replace(/'/g, "&#39;")})' class="bg-brand-navy text-white font-black px-2.5 py-1.5 rounded-lg">Edit</button>
+            </td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="6" class="p-6 text-center text-slate-400">No vehicles found.</td></tr>`;
     }
 
-    function closeVehicleModal() {
-      document.getElementById('editVehicleModal').classList.add('hidden');
+    function openEditModal(coll, item) {
+      document.getElementById("editCollection").value = coll;
+      document.getElementById("editDocId").value = item.id;
+      document.getElementById("editExpiryDate").value = item.expDate || item.policy_expiry_date || "";
+      document.getElementById("editMaturityDate").value = item.maturityDate || item.maturity_date || "";
+      document.getElementById("editPolicyNo").value = item.policyNumber || item.policy_number || "";
+      document.getElementById("editStatus").value = item.paymentStatus || "Success";
+      document.getElementById("editModal").classList.remove("hidden");
     }
 
-    async function handleVehicleSubmit(e) {
+    function closeEditModal() {
+      document.getElementById("editModal").classList.add("hidden");
+    }
+
+    async function saveRecordEdit(e) {
       e.preventDefault();
-      const regNo = normRegNo(document.getElementById('vehRegNo').value);
-      if (!regNo) { showToast('Vehicle Reg No zaroori hai.'); return; }
-      const btn = document.getElementById('btnSaveVehicle');
-      btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+      const coll = document.getElementById("editCollection").value;
+      const docId = document.getElementById("editDocId").value;
+      const expVal = document.getElementById("editExpiryDate").value.trim();
+      const matVal = document.getElementById("editMaturityDate").value.trim();
+      const polVal = document.getElementById("editPolicyNo").value.trim();
+      const stVal = document.getElementById("editStatus").value;
 
-      const payload = {
-        vehicle_reg_no: regNo,
-        vehicle_reg_display: document.getElementById('vehRegDisplay').value.trim() || regNo,
-        vehicle_type: document.getElementById('vehType').value.trim(),
-        policy_expiry_date: document.getElementById('vehExpiry').value.trim(),
-        make: document.getElementById('vehMake').value.trim(),
-        model: document.getElementById('vehModel').value.trim(),
-        fuel_type: document.getElementById('vehFuel').value.trim(),
-        rto_location: document.getElementById('vehRto').value.trim(),
-        insurer_name: document.getElementById('vehInsurer').value.trim(),
-        policy_number: document.getElementById('vehPolicyNo').value.trim(),
-        customer_name: document.getElementById('vehCustName').value.trim(),
-        customer_mobile: document.getElementById('vehCustMobile').value.trim(),
-        customer_email: document.getElementById('vehCustEmail').value.trim().toLowerCase(),
-        updatedAt: new Date().toISOString()
-      };
+      const patch = coll === "vehicles"
+        ? { policy_expiry_date: expVal, maturity_date: matVal, policy_number: polVal }
+        : { expDate: expVal, maturityDate: matVal, policyNumber: polVal, paymentStatus: stVal };
 
       try {
-        await db.collection('vehicles').doc(regNo).set(payload, { merge: true });
-        showToast(`Vehicle ${regNo} Firestore me merge/save ho gaya!`);
-        closeVehicleModal();
-        fetchVehiclesData();
+        await db.collection(coll).doc(docId).set(patch, { merge: true });
+        closeEditModal();
+        await refreshAllData();
+        showToast("Record updated in Firestore");
       } catch (err) {
-        showToast('Vehicle save error: ' + (err.code || err.message));
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> <span>Save / Merge to Firestore</span>';
+        showToast("Save failed: " + (err.message || err.code));
       }
     }
 
-    async function handleVehicleCsvUpload(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const text = (await file.text()).replace(/^\uFEFF/, '');
-      const lines = text.split(/\r?\n/).filter(l => l.trim());
-      if (lines.length < 2) { showToast('CSV khali hai.'); return; }
+    function openReminderFromObj(coll, item) {
+      const name = item.holderName || item.customer_name || item.name || "Client";
+      const mobile = item.holderPhone || item.customer_mobile || item.mobile || "";
+      const email = item.userEmail || item.customer_email || item.email || "";
+      const exp = item.expDate || item.policy_expiry_date || "";
+      const mat = item.maturityDate || item.maturity_date || "";
+      const refKey = item.quotationNumber || item.vehicle_reg_no || item.id;
 
-      const headers = parseCsvLine(lines[0]);
-      let batch = db.batch();
-      let count = 0, ops = 0;
+      activeReminderCtx = { coll, docId: item.id, refKey, name, exp, mat };
+      document.getElementById("remSubtitle").innerText = `${name} • Ref: ${refKey}`;
+      document.getElementById("remMobile").value = mobile;
+      document.getElementById("remEmail").value = email;
+      applyReminderTemplate(mat && !exp ? "maturity" : "expiry");
+      document.getElementById("reminderModal").classList.remove("hidden");
+    }
 
-      for (let i = 1; i < lines.length; i++) {
-        const vals = parseCsvLine(lines[i]);
-        const row = {};
-        headers.forEach((h, idx) => { row[h] = vals[idx] ?? ''; });
-        const regNo = normRegNo(row.vehicle_reg_no || row.vehicle_reg_display);
-        if (!regNo) continue;
+    function closeReminderModal() {
+      document.getElementById("reminderModal").classList.add("hidden");
+    }
 
-        const ref = db.collection('vehicles').doc(regNo);
-        batch.set(ref, {
-          vehicle_reg_no: regNo,
-          vehicle_reg_display: row.vehicle_reg_display || regNo,
-          vehicle_type: row.vehicle_type || '',
-          make: row.make || '',
-          model: row.model || '',
-          variant_body: row.variant_body || '',
-          mfg_year: row.mfg_year || '',
-          reg_date_month: row.reg_date_month || '',
-          fuel_type: row.fuel_type || '',
-          cc_kw: row.cc_kw || '',
-          seating_capacity: row.seating_capacity || '',
-          rto_location: row.rto_location || '',
-          policy_expiry_date: row.policy_expiry_date || '',
-          insurer_name: row.insurer_name || '',
-          policy_number: row.policy_number || '',
-          customer_name: row.customer_name || '',
-          customer_email: (row.customer_email || '').toLowerCase(),
-          customer_mobile: row.customer_mobile || '',
-          updatedAt: new Date().toISOString()
-        }, { merge: true });
-        count++; ops++;
-        if (ops >= 400) { await batch.commit(); batch = db.batch(); ops = 0; }
+    function applyReminderTemplate(mode) {
+      const c = activeReminderCtx || {};
+      const name = c.name || "Client";
+      const refKey = c.refKey || "";
+      if (mode === "maturity") {
+        document.getElementById("remMessage").value = `Namaste ${name} ji,
+KDS Insurance Services se update: Aapki policy (${refKey}) ki Maturity Date ${c.mat || "upcoming"} hai. Settlement / payout assistance ke liye 8440096343 par sampark karein.`;
+      } else if (mode === "renewal") {
+        document.getElementById("remMessage").value = `Namaste ${name} ji,
+KDS Insurance Services: Aapke policy renewal (${refKey}, Expiry: ${c.exp || "upcoming"}) ke liye best quotes ready hain. Details ke liye reply karein ya 8440096343 par call karein.`;
+      } else {
+        document.getElementById("remMessage").value = `Namaste ${name} ji,
+KDS Insurance Services reminder: Aapki policy (${refKey}) ki Expiry Date ${c.exp || "upcoming"} hai. Samay par renewal ke liye 8440096343 par sampark karein.`;
       }
-      if (ops > 0) await batch.commit();
-      event.target.value = '';
-      showToast(`${count} vehicles CSV se Firestore me merge/import ho gaye!`);
-      fetchVehiclesData();
     }
 
-    function showToast(msg) {
-      const toast = document.getElementById('toastNotification');
-      document.getElementById('toastMessage').innerText = msg;
-      toast.classList.remove('hidden');
-      clearTimeout(window._kdsToastTimer);
-      window._kdsToastTimer = setTimeout(() => toast.classList.add('hidden'), 4000);
+    function normalizeWhatsAppPhone(p) {
+      const digits = String(p || "").replace(/\D/g, "");
+      if (!digits) return "";
+      return digits.length === 10 ? "91" + digits : digits;
     }
 
-    window.addEventListener('DOMContentLoaded', checkAdminSession);
+    async function saveReminderLog(channel) {
+      if (!activeReminderCtx) return;
+      const now = new Date();
+      const entry = {
+        refKey: activeReminderCtx.refKey,
+        coll: activeReminderCtx.coll,
+        docId: activeReminderCtx.docId,
+        channel,
+        mobile: document.getElementById("remMobile").value.trim(),
+        email: document.getElementById("remEmail").value.trim(),
+        message: document.getElementById("remMessage").value.trim(),
+        sentAt: now.toISOString(),
+        sentAtLabel: now.toLocaleDateString("en-IN")
+      };
+      await db.collection("reminders_log").add(entry).catch(() => {});
+      remindersLog.unshift(entry);
+      updateKPIs();
+      renderCurrentView();
+    }
+
+    async function sendViaWhatsAppAndLog() {
+      const phone = normalizeWhatsAppPhone(document.getElementById("remMobile").value);
+      const msg = document.getElementById("remMessage").value.trim();
+      if (!phone) { showToast("Valid WhatsApp mobile number chahiye"); return; }
+      await saveReminderLog("WhatsApp");
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+      showToast("WhatsApp reminder opened & logged");
+    }
+
+    async function sendViaEmailAndLog() {
+      const email = document.getElementById("remEmail").value.trim();
+      const msg = document.getElementById("remMessage").value.trim();
+      if (!email) { showToast("Client email missing"); return; }
+      await saveReminderLog("Email");
+      window.location.href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent("KDS Insurance Policy Reminder")}&body=${encodeURIComponent(msg)}`;
+    }
+
+    async function logReminderOnly() {
+      await saveReminderLog("Manual");
+      closeReminderModal();
+      showToast("Reminder marked as sent");
+    }
+
+    function openBulkReminderModal() {
+      const due = quotationsData.filter(q => {
+        const st = getDateStatus(q.expDate || q.policy_expiry_date, q.maturityDate || q.maturity_date);
+        return st.bucket === "EXPIRED" || st.bucket === "DUE_7" || st.bucket === "DUE_30";
+      });
+      if (!due.length) {
+        showToast("Abhi 30 din ke andar koi due/expired quotation nahi hai");
+        return;
+      }
+      openReminderFromObj("quotations", due[0]);
+      showToast(`Showing first of ${due.length} due/expired policies`);
+    }
+
+    function exportFilteredExcel() {
+      const rows = quotationsData.filter(passesFilters);
+      const header = ["Quotation", "Name", "Mobile", "Category", "Plan", "Premium", "ExpiryDate", "MaturityDate", "Status"];
+      const lines = [
+        header.join("\t"),
+        ...rows.map(q => [
+          q.quotationNumber || q.id,
+          q.holderName || "",
+          q.holderPhone || "",
+          q.insuranceType || "",
+          q.planName || "",
+          q.premium || 0,
+          q.expDate || q.policy_expiry_date || "",
+          q.maturityDate || q.maturity_date || "",
+          q.paymentStatus || ""
+        ].map(v => String(v).replace(/\t|\n/g, " ")).join("\t"))
+      ];
+      const blob = new Blob([lines.join("\n")], { type: "application/vnd.ms-excel;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "kds-expiry-maturity-report.xls";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Excel report downloaded");
+    }
   </script>
 </body>
 </html>
