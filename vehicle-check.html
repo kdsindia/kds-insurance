@@ -33,7 +33,7 @@
       <div class="flex items-center justify-between gap-2 flex-wrap">
         <div>
           <h1 class="text-xl font-black text-brand-navy">Vehicle Number Insurance Check</h1>
-          <p class="text-xs text-slate-500">लॉगिन के बाद किसी भी गाड़ी नंबर का Insurance Expiry Date और Status चेक करें।</p>
+          <p class="text-xs text-slate-500">mParivahan style masked preview — केवल Expiry Date पूरी दिखेगी, बाकी विवरण आंशिक रूप से छिपे रहेंगे।</p>
         </div>
         <a href="dashboard.html" class="text-xs font-bold text-brand-lightBlue hover:underline">&larr; Dashboard</a>
       </div>
@@ -57,7 +57,7 @@
       <div id="resultBox" class="hidden rounded-2xl border p-4 text-xs space-y-3 bg-slate-50"></div>
 
       <div class="pt-3 border-t border-slate-100 text-[11px] text-slate-500 space-y-1.5">
-        <p><strong>नोट:</strong> गोपनीयता के लिए केवल Vehicle Number, Insurance Expiry Date और Expiry Status दिखाया जाता है।</p>
+        <p><strong>नोट:</strong> सत्यापन से पहले संवेदनशील जानकारी आंशिक रूप से छिपी रहती है; केवल Insurance Expiry Date और Status स्पष्ट रूप से दिखते हैं।</p>
         <div class="flex flex-wrap gap-4 pt-1">
           <a href="https://vahan.parivahan.gov.in/" target="_blank" rel="noopener" class="text-brand-lightBlue font-bold hover:underline">Parivahan / Vahan</a>
           <a href="https://iib.gov.in/" target="_blank" rel="noopener" class="text-brand-lightBlue font-bold hover:underline">IIB India</a>
@@ -94,12 +94,13 @@
   <script src="layout.js"></script>
   <script>
     const firebaseConfig = {
-      apiKey: "AIzaSyAe9RcZahxiBAOInkANaJ5lxtWOVQbwUd8",
+      apiKey: "AIzaSyByZCEr6FYkDh3pBOS8wfqi6bQLXcRYDGU",
       authDomain: "kds-insurance.firebaseapp.com",
       projectId: "kds-insurance",
       storageBucket: "kds-insurance.firebasestorage.app",
       messagingSenderId: "418446717578",
-      appId: "1:418446717578:web:74c9722a1f23d22522b373"
+      appId: "1:418446717578:web:74c9722a1f23d22522b373",
+      measurementId: "G-53QR0D3MQH"
     };
     if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
     const auth = firebase.auth();
@@ -148,6 +149,49 @@
       if (diffDays < 0) return { state: "expired", days: diffDays, badge: '<span class="px-3 py-1 rounded-full bg-rose-600 text-white font-black">EXPIRED</span>' };
       if (diffDays <= 30) return { state: "expiring", days: diffDays, badge: `<span class="px-3 py-1 rounded-full bg-amber-500 text-white font-black">EXPIRING IN ${diffDays}d</span>` };
       return { state: "active", days: diffDays, badge: '<span class="px-3 py-1 rounded-full bg-emerald-600 text-white font-black">ACTIVE</span>' };
+    }
+
+    function getVehicleVisual(payload) {
+      const raw = `${payload.vehicle_type || ""} ${payload.make || ""} ${payload.model || ""} ${payload.variant_body || ""}`.toLowerCase();
+      if (/truck|lorry|commercial|tempo|bus|goods/.test(raw)) {
+        return { emoji: "🚚", label: "Commercial / Truck", icon: "fa-truck" };
+      }
+      if (/auto|rickshaw|e-rickshaw|three/.test(raw)) {
+        return { emoji: "🛺", label: "Three Wheeler", icon: "fa-van-shuttle" };
+      }
+      if (/bike|motorcycle|scooter|activa|splendor|two/.test(raw)) {
+        return { emoji: "🏍️", label: "Two Wheeler", icon: "fa-motorcycle" };
+      }
+      if (/suv|xuv|fortuner|innova|thar|creta/.test(raw)) {
+        return { emoji: "🚙", label: "SUV / MUV", icon: "fa-car-side" };
+      }
+      return { emoji: "🚗", label: "Private Car", icon: "fa-car" };
+    }
+
+    function maskHalfText(val) {
+      const str = String(val || "").trim();
+      if (!str) return "••••";
+      if (str.length <= 2) return str[0] + "•";
+      const keep = Math.max(2, Math.ceil(str.length * 0.45));
+      return str.slice(0, keep) + "•".repeat(Math.min(6, str.length - keep));
+    }
+
+    function maskRegHalf(reg) {
+      const r = normReg(reg);
+      if (r.length <= 4) return r;
+      return r.slice(0, 4) + "••" + r.slice(-2);
+    }
+
+    function maskOwnerName(name) {
+      const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+      if (!parts.length) return "••••••";
+      return parts.map(p => p.slice(0, 2) + "•".repeat(Math.max(2, p.length - 2))).join(" ");
+    }
+
+    function maskMobile(phone) {
+      const digits = String(phone || "").replace(/\D/g, "");
+      if (digits.length < 4) return "••••••";
+      return "••••••" + digits.slice(-4);
     }
 
     function buildLoginNextUrl(regValue) {
@@ -211,11 +255,19 @@
       return m ? normReg(m[1]) : "";
     }
 
-    function renderMinimalStatusCard(reg, expDate) {
-      const cleanExp = String(expDate || "N/A").trim() || "N/A";
+    function renderParivahanPreviewCard(reg, payload) {
+      const cleanExp = String(payload.policy_expiry_date || payload.expDate || payload.expiryDate || "N/A").trim() || "N/A";
       const expInfo = getExpiryInfo(cleanExp);
       const expired = expInfo.state === "expired";
       const expiringSoon = expInfo.state === "expiring";
+      const visual = getVehicleVisual(payload);
+
+      const ownerMasked = maskOwnerName(payload.customer_name || payload.holderName || "");
+      const mobileMasked = maskMobile(payload.customer_mobile || payload.holderPhone || "");
+      const insurerMasked = maskHalfText(payload.insurer_name || payload.insuranceType || "Policy");
+      const policyMasked = maskHalfText(payload.policy_number || payload.renewedPolicyNumber || payload.policyNumber || "POL000");
+      const modelMasked = maskHalfText([payload.make, payload.model].filter(Boolean).join(" ") || payload.vehicle_type || "Vehicle");
+      const rtoMasked = maskHalfText(payload.rto_location || reg.slice(0, 4));
 
       const expiredBanner = expired
         ? `<div class="rounded-2xl border-2 border-rose-500 bg-rose-50 p-4 text-center space-y-2.5">
@@ -236,32 +288,73 @@
       box.classList.remove("hidden");
       box.innerHTML = `
         ${expiredBanner}
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
-          <div class="flex items-center justify-between gap-2 flex-wrap border-b border-slate-100 pb-3">
-            <div>
-              <div class="text-[10px] uppercase font-black text-slate-400">Vehicle Number</div>
-              <div class="text-lg font-black text-brand-navy font-mono">${reg}</div>
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+          <div class="bg-gradient-to-r from-brand-dark via-brand-navy to-brand-lightBlue text-white p-4 flex items-center justify-between gap-3 flex-wrap">
+            <div class="flex items-center gap-3">
+              <div class="w-14 h-14 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center text-3xl select-none" aria-hidden="true">
+                ${visual.emoji}
+              </div>
+              <div>
+                <div class="text-[10px] uppercase tracking-wider font-black text-brand-gold flex items-center gap-1.5">
+                  <i class="fa-solid ${visual.icon}"></i> ${visual.label}
+                </div>
+                <div class="text-lg font-black font-mono tracking-wide">${reg}</div>
+                <div class="text-[11px] text-slate-200 font-mono">RC Preview: ${maskRegHalf(reg)}</div>
+              </div>
             </div>
             <div>${expInfo.badge}</div>
           </div>
-          <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-100 flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-slate-600">Insurance Expiry Date</span>
-            <strong class="text-sm font-mono ${expired ? 'text-rose-700' : 'text-emerald-700'}">${cleanExp}</strong>
+
+          <div class="p-4 space-y-3">
+            <div class="rounded-2xl border-2 ${expired ? 'border-rose-200 bg-rose-50/70' : 'border-emerald-200 bg-emerald-50/70'} p-4 flex items-center justify-between gap-3 flex-wrap">
+              <div>
+                <div class="text-[10px] uppercase font-black tracking-wider text-slate-500">Insurance Expiry Date (Full Visible)</div>
+                <div class="text-xl font-black font-mono ${expired ? 'text-rose-700' : 'text-emerald-700'}">${cleanExp}</div>
+              </div>
+              <div class="text-right">
+                <div class="text-[10px] uppercase font-black text-slate-400">Vehicle No.</div>
+                <div class="text-sm font-black font-mono text-brand-navy">${reg}</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-slate-700">
+              <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80 flex items-center justify-between">
+                <span class="text-[11px] font-bold text-slate-500">Owner Name</span>
+                <span class="font-mono font-bold text-slate-700">${ownerMasked}</span>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80 flex items-center justify-between">
+                <span class="text-[11px] font-bold text-slate-500">Mobile</span>
+                <span class="font-mono font-bold text-slate-700">${mobileMasked}</span>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80 flex items-center justify-between">
+                <span class="text-[11px] font-bold text-slate-500">Insurer</span>
+                <span class="font-mono font-bold text-slate-700">${insurerMasked}</span>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80 flex items-center justify-between">
+                <span class="text-[11px] font-bold text-slate-500">Policy No.</span>
+                <span class="font-mono font-bold text-slate-700">${policyMasked}</span>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80 flex items-center justify-between">
+                <span class="text-[11px] font-bold text-slate-500">Model</span>
+                <span class="font-mono font-bold text-slate-700">${visual.emoji} ${modelMasked}</span>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80 flex items-center justify-between">
+                <span class="text-[11px] font-bold text-slate-500">RTO Code</span>
+                <span class="font-mono font-bold text-slate-700">${rtoMasked}</span>
+              </div>
+            </div>
           </div>
         </div>
       `;
     }
 
     async function findInVehiclesCollection(reg) {
-      // 1. Direct Doc ID lookup
       const direct = await db.collection("vehicles").doc(reg).get();
       if (direct.exists) return direct.data() || {};
 
-      // 2. Field lookup for vehicle_reg_no
       const byField = await db.collection("vehicles").where("vehicle_reg_no", "==", reg).limit(1).get();
       if (!byField.empty) return byField.docs[0].data() || {};
 
-      // 3. Fallback scan across /vehicles (handles any un-normalized doc IDs in imported CSVs)
       const allSnap = await db.collection("vehicles").limit(500).get();
       let matched = null;
       allSnap.forEach((doc) => {
@@ -291,15 +384,13 @@
       btn.disabled = true;
 
       try {
-        // 1. Check Firestore /vehicles for ANY vehicle (not restricted to owner)
-        if (currentUser) {
-          const vData = await findInVehiclesCollection(reg);
-          if (vData) {
-            renderMinimalStatusCard(reg, vData.policy_expiry_date || vData.expDate || "");
-            return;
-          }
+        const vData = await findInVehiclesCollection(reg);
+        if (vData) {
+          renderParivahanPreviewCard(reg, vData);
+          return;
+        }
 
-          // 2. Fallback: Firestore /quotations MOTOR records matching reg
+        if (currentUser) {
           const qSnap = await db.collection("quotations").where("insuranceType", "==", "MOTOR").limit(200).get();
           let qMatch = null;
           qSnap.forEach((doc) => {
@@ -309,25 +400,23 @@
             if (hay.includes(reg)) qMatch = d;
           });
           if (qMatch) {
-            renderMinimalStatusCard(reg, qMatch.expDate || qMatch.policy_expiry_date || "");
+            renderParivahanPreviewCard(reg, qMatch);
             return;
           }
         }
 
-        // 3. LocalStorage fallback
         let localList = [];
         try { localList = JSON.parse(localStorage.getItem("kds_saved_quotations") || "[]"); } catch (_) {}
         const localMatch = localList.find(x => normReg(`${extractRegFromQuote(x)} ${x.planName || ""} ${x.policyNumber || ""}`).includes(reg));
         if (localMatch) {
-          renderMinimalStatusCard(reg, localMatch.expDate || localMatch.policy_expiry_date || "");
+          renderParivahanPreviewCard(reg, localMatch);
           return;
         }
 
-        // 4. Apps Script Sheet fallback
         const resp = await fetch(`${SHEET_API}?action=getUserQuotations&email=${encodeURIComponent(active.email)}`).then(r => r.json());
         const sheetMatch = (resp?.quotations || []).find(x => normReg(`${extractRegFromQuote(x)} ${x.planName || ""} ${x.policyNumber || ""}`).includes(reg));
         if (sheetMatch) {
-          renderMinimalStatusCard(reg, sheetMatch.expDate || sheetMatch.policy_expiry_date || "");
+          renderParivahanPreviewCard(reg, sheetMatch);
           return;
         }
 
